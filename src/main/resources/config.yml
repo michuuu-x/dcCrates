@@ -1,0 +1,87 @@
+# Wersja pliku - nie edytuj, służy do automatycznej migracji
+version: 2
+
+# Poziomy logów w konsoli
+logging:
+  info: true # Informacje (np. wykryte integracje "Detected: ...")
+  debug: false # Szczegółowe logi diagnostyczne
+  warn: true # Ostrzeżenia o problemach
+
+database:
+  file: "data.db" # Nazwa pliku bazy SQLite w folderze pluginu
+
+crate:
+  # Maksymalny zasięg (w blokach), w jakim admin może wskazać blok do powiązania ze skrzynką
+  block-bind-range: 6
+  # Siła odrzutu gracza od skrzyni, gdy "Odrzucenie od Bloku" jest włączone dla skrzynki
+  knockback-horizontal-strength: 0.6 # Składowa pozioma (prędkość)
+  knockback-vertical-strength: 0.3 # Składowa pionowa (prędkość)
+
+animation:
+  # Domyślny tryb animacji otwierania (LPM): GUI lub WORLD. Można nadpisać per skrzynka w edytorze
+  type: GUI
+  duration-ticks: 60 # Czas "kręcenia" nagrodami w GUI (20 ticków = 1 sekunda)
+  interval-ticks: 2 # Co ile ticków zmienia się item podczas animacji w GUI
+  roulette-slots: [10, 11, 12, 13, 14, 15, 16] # Sloty GUI, po których "leci" ruletka
+  final-slot: 13 # Slot, na którym zatrzymuje się wylosowana nagroda
+  sound-tick: "UI_BUTTON_CLICK" # Dźwięk przełączenia itemu
+  sound-tick-volume: 0.6 # Głośność dźwięku przełączenia
+  sound-tick-pitch: 1.0 # Wysokość dźwięku przełączenia
+  sound-finish: "ENTITY_PLAYER_LEVELUP" # Dźwięk po wylosowaniu nagrody
+  sound-finish-volume: 1.0 # Głośność dźwięku końcowego
+  sound-finish-pitch: 1.0 # Wysokość dźwięku końcowego
+
+  # Animacja WORLD - ruletka z encji ItemDisplay nad blokiem skrzynki, zwalnia stopniowo,
+  # a finałowy item powiększa się z cząsteczkami i dźwiękiem
+  world:
+    item-count: 5 # Liczba encji w ruletce (środkowa = slot docelowy)
+    max-width: 1.0 # Maksymalny zasięg ruletki w lewo i w prawo od skrzynki (w blokach)
+    height-offset: 1.6 # Wysokość encji nad blokiem
+    forward-offset: 0.0 # Przesunięcie do przodu (dodatnie = dalej od gracza), w blokach
+    side-offset: 0.0 # Przesunięcie w bok, w blokach
+    steps: 24 # Liczba przełączeń itemów podczas animacji
+    start-interval-ticks: 2 # Najkrótszy odstęp między przełączeniami (początek)
+    max-interval-ticks: 10 # Najdłuższy odstęp między przełączeniami (koniec, efekt zwolnienia)
+    scale-normal: 0.6 # Skala niewylosowanych itemów
+    scale-final: 1.1 # Docelowa skala wylosowanej nagrody
+    scale-interpolation-ticks: 10 # Czas płynnego powiększenia nagrody (ticki)
+    particle: HAPPY_VILLAGER # Cząsteczki wokół nagrody
+    particle-count: 25 # Liczba cząsteczek
+    particle-offset-x: 0.25 # Rozrzut cząsteczek X (w blokach)
+    particle-offset-y: 0.25 # Rozrzut cząsteczek Y (w blokach)
+    particle-offset-z: 0.25 # Rozrzut cząsteczek Z (w blokach)
+    particle-speed: 0.01 # Prędkość cząsteczek
+    sound-finish-volume: 1.0 # Głośność dźwięku końcowego
+    sound-finish-pitch: 1.0 # Wysokość dźwięku końcowego
+    despawn-delay-ticks: 30 # Po ilu tickach od zatrzymania encje znikają i gracz dostaje nagrodę
+
+rewards:
+  # Dwuetapowe losowanie "Rarity Weights": najpierw rzadkość wg wagi z rarities.yml, potem
+  # nagroda w jej obrębie wg szansy. Można nadpisać per skrzynka w edytorze
+  rarity-weights-enabled: false
+
+mass-open:
+  max-amount: 5 # Maksymalna liczba skrzynek otwieranych naraz (zawsze najwyżej 5 - limit rozmiaru GUI)
+  confirm-enabled: true # Ekran potwierdzenia przed masowym otwarciem
+  sound-tick-volume: 0.5 # Głośność dźwięku przełączenia w animacji masowej
+  sound-tick-pitch: 1.0 # Wysokość dźwięku przełączenia w animacji masowej
+
+# Hologram (TextDisplay) nad blokiem skrzynki
+hologram:
+  enabled: true # Czy w ogóle pokazywać hologramy
+  line-spacing: 0.28 # Odstęp między liniami, w blokach
+  # "transparent", "default" (vanilla dark box) or a hex ARGB color like "#80000000"
+  background: transparent
+  shadow: true # Shadow under the text
+  see-through: false # Text visible through blocks
+  scale: 1.0 # Text size multiplier
+  offset: # Shift from the anchor location, in blocks
+    x: 0.0
+    y: 1.6
+    z: 0.0
+  facing: NORTH # NORTH | EAST | SOUTH | WEST: the side the text's front (the readable side, with billboard: FIXED) points to
+  billboard-type: CENTER # FIXED, CENTER, HORIZONTAL, VERTICAL
+  alignment: CENTER # LEFT, CENTER, RIGHT
+  # The distance, in blocks, from which players can see this hologram
+  visibility-distance: 10
+  update-interval-ticks: 20 # How often (in ticks) the text and its placeholders refresh

@@ -1,0 +1,26 @@
+version: 1
+
+# Pole "weight" (waga) jest wykorzystywane przez system "Rarity Weights" (zobacz
+# config.yml -> rewards.rarity-weights-enabled). Im wyższa waga względem innych
+# rzadkości, tym częściej ta rzadkość będzie losowana jako pierwszy etap losowania.
+rarities:
+  common:
+    display-name: "<gray>Common"
+    glow: false
+    weight: 70
+  uncommon:
+    display-name: "<color:#05fa11>Uncommon"
+    glow: false
+    weight: 45
+  rare:
+    display-name: "<color:#3b9dff>Rare"
+    glow: true
+    weight: 20
+  epic:
+    display-name: "<color:#b83bff>Epic"
+    glow: true
+    weight: 8
+  legendary:
+    display-name: "<color:#ffaa00>Legendary"
+    glow: true
+    weight: 2

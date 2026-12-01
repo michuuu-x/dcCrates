@@ -1,0 +1,248 @@
+# Wersja pliku - nie edytuj, służy do automatycznej migracji
+version: 2
+
+# Każda wiadomość to sekcja z kanałami (pomiń klucz, aby nie używać kanału):
+#   message       - linia na czacie (prefix dodawany automatycznie)
+#   message-list  - kilka linii na czacie (bez auto-prefixu, użyj <prefix> w wybranej linii)
+#   actionbar     - tekst nad paskiem zdrowia
+#   title / subtitle - duży / mały tekst na środku ekranu
+#   time-title / time-subtitle - czasy "pojawienie;trwanie;znikanie" w sekundach, np. "0.5;2;0.5"
+# Wszędzie działa MiniMessage, kolory hex i placeholdery PlaceholderAPI (%...%).
+
+# Prefix wiadomości (dostępny też jako <prefix>)
+prefix: "<gradient:#FF6E1B:#FFAC27><bold>DCCRATES |</bold></gradient> <reset>"
+
+general:
+  reload-success: # Po /crates reload
+    message: "<color:#05fa11>Konfiguracja została przeładowana<dark_gray>.</dark_gray>"
+  no-permission: # Brak uprawnień
+    message: "<color:#f01f1f>Nie masz uprawnień do wykonania tej czynności<dark_gray>.</dark_gray>"
+  player-only: # Komenda tylko dla graczy
+    message: "<color:#f01f1f>Ta komenda dostępna jest tylko dla graczy<dark_gray>.</dark_gray>"
+  unknown-crate: # Nieznane ID skrzynki (<id>)
+    message: "<color:#f01f1f>Skrzynka o ID <white><id></white> nie istnieje<dark_gray>.</dark_gray>"
+  unknown-key: # Nieznane ID klucza (<id>)
+    message: "<color:#f01f1f>Klucz o ID <white><id></white> nie istnieje<dark_gray>.</dark_gray>"
+  invalid-number: # Argument nie jest liczbą
+    message: "<color:#f01f1f>Podana wartość musi być liczbą<dark_gray>.</dark_gray>"
+
+command:
+  unknown-subcommand: # Nieznana podkomenda
+    message: "<color:#f01f1f>Nieznana podkomenda<dark_gray>.</dark_gray> <gray>Użyj<dark_gray>:</dark_gray> <white>/crates <dark_gray>[</dark_gray>create<dark_gray>|</dark_gray>edit<dark_gray>|</dark_gray>delete<dark_gray>|</dark_gray>list<dark_gray>|</dark_gray>key<dark_gray>|</dark_gray>rarity<dark_gray>|</dark_gray>reload<dark_gray>]</dark_gray>"
+  usage-create: # Użycie /crates create
+    message: "<gray>Użycie<dark_gray>:</dark_gray> <white>/crates create <dark_gray>\\<</dark_gray>id<dark_gray>></dark_gray> <dark_gray>\\<</dark_gray>materiał_bloku<dark_gray>></dark_gray>"
+  usage-edit: # Użycie /crates edit
+    message: "<gray>Użycie<dark_gray>:</dark_gray> <white>/crates edit <dark_gray>\\<</dark_gray>id<dark_gray>></dark_gray>"
+  usage-delete: # Użycie /crates delete
+    message: "<gray>Użycie<dark_gray>:</dark_gray> <white>/crates delete <dark_gray>\\<</dark_gray>id<dark_gray>></dark_gray>"
+  usage-key: # Użycie /crates key
+    message: "<gray>Użycie<dark_gray>:</dark_gray> <white>/crates key <dark_gray>\\<</dark_gray>create<dark_gray>|</dark_gray>edit<dark_gray>|</dark_gray>delete<dark_gray>|</dark_gray>give<dark_gray>|</dark_gray>list<dark_gray>|</dark_gray>balance<dark_gray>></dark_gray> <dark_gray>...</dark_gray>"
+  usage-key-create: # Użycie /crates key create
+    message: "<gray>Użycie<dark_gray>:</dark_gray> <white>/crates key create <dark_gray>\\<</dark_gray>id<dark_gray>></dark_gray> <dark_gray>\\<</dark_gray>materiał<dark_gray>></dark_gray>"
+  usage-key-delete: # Użycie /crates key delete
+    message: "<gray>Użycie<dark_gray>:</dark_gray> <white>/crates key delete <dark_gray>\\<</dark_gray>id<dark_gray>></dark_gray>"
+  usage-key-edit: # Użycie /crates key edit
+    message: "<gray>Użycie<dark_gray>:</dark_gray> <white>/crates key edit <dark_gray>\\<</dark_gray>id<dark_gray>></dark_gray>"
+  usage-key-give: # Użycie /crates key give
+    message: "<gray>Użycie<dark_gray>:</dark_gray> <white>/crates key give <dark_gray>\\<</dark_gray>gracz<dark_gray>></dark_gray> <dark_gray>\\<</dark_gray>id<dark_gray>></dark_gray> <dark_gray>\\<</dark_gray>ilość<dark_gray>></dark_gray>"
+  usage-key-balance: # Użycie /crates key balance
+    message: "<gray>Użycie<dark_gray>:</dark_gray> <white>/crates key balance <dark_gray>\\<</dark_gray>id<dark_gray>></dark_gray> <dark_gray>[</dark_gray>gracz<dark_gray>]</dark_gray>"
+  usage-rarity: # Użycie /crates rarity
+    message: "<gray>Użycie<dark_gray>:</dark_gray> <white>/crates rarity list"
+  unknown-material: # Nieznany materiał (<material>)
+    message: "<color:#f01f1f>Nieznany materiał<dark_gray>:</dark_gray> <white><material>"
+  crate-already-exists: # Skrzynka o tym ID już jest
+    message: "<color:#f01f1f>Skrzynka o tym ID już istnieje<dark_gray>.</dark_gray>"
+  key-already-exists: # Klucz o tym ID już jest
+    message: "<color:#f01f1f>Klucz o tym ID już istnieje<dark_gray>.</dark_gray>"
+  player-must-be-online: # Gracz docelowy jest offline
+    message: "<color:#f01f1f>Gracz musi być online<dark_gray>.</dark_gray>"
+
+crate:
+  created: # Utworzono skrzynkę (<id>)
+    message: "<color:#05fa11>Utworzono skrzynkę <white><id></white><dark_gray>.</dark_gray>"
+  deleted: # Usunięto skrzynkę (<id>)
+    message: "<color:#05fa11>Usunięto skrzynkę <white><id></white><dark_gray>.</dark_gray>"
+  bound: # Powiązano blok ze skrzynką (<id>)
+    message: "<color:#05fa11>Powiązano wskazany blok ze skrzynką <white><id></white><dark_gray>.</dark_gray>"
+  unbound: # Odpięto blok
+    message: "<color:#05fa11>Usunięto powiązanie bloku ze skrzynką<dark_gray>.</dark_gray>"
+  block-not-found: # Gracz nie patrzy na blok
+    message: "<color:#f01f1f>Nie wskazujesz na żaden blok<dark_gray>.</dark_gray>"
+  block-already-bound: # Blok należy już do skrzynki (<id>)
+    message: "<color:#f01f1f>Ten blok jest już powiązany ze skrzynką <white><id></white><dark_gray>.</dark_gray>"
+  block-protected: # Próba zniszczenia bloku skrzynki
+    message: "<color:#f01f1f>Tego bloku nie można zniszczyć, dopóki jest powiązany ze skrzynką<dark_gray>.</dark_gray> <gray>Użyj przycisku <white>\"Odepnij blok\"</white> w edytorze<dark_gray>.</dark_gray>"
+  block-not-bound: # Blok nie należy do skrzynki
+    message: "<color:#f01f1f>Wskazany blok nie jest powiązany z żadną skrzynką<dark_gray>.</dark_gray>"
+  no-key: # Brak klucza
+    message: "<color:#f01f1f>Nie posiadasz klucza do tej skrzynki<dark_gray>.</dark_gray>"
+  not-enough-keys: # Za mało kluczy (<amount>)
+    message: "<color:#f01f1f>Nie posiadasz wystarczającej liczby kluczy<dark_gray>.</dark_gray> <gray>Posiadasz<dark_gray>:</dark_gray> <white><amount></white>"
+  open-limit-reached: # Limit otwarć (<seconds>)
+    message: "<color:#f01f1f>Osiągnięto limit otwarć tej skrzyni<dark_gray>.</dark_gray> <gray>Spróbuj ponownie za <white><seconds></white>s<dark_gray>.</dark_gray>"
+  opening: # Rozpoczęto otwieranie (<name>)
+    message: "<color:#05fa11>Otwierasz skrzynkę <white><name></white><dark_gray>...</dark_gray>"
+  reward-received: # Otrzymano nagrodę (<reward>)
+    message: "<color:#05fa11>Otrzymujesz nagrodę<dark_gray>:</dark_gray> <white><reward></white><dark_gray>!</dark_gray>"
+  mass-open-summary: # Podsumowanie masowego otwierania (<amount>)
+    message: "<color:#05fa11>Otworzono <white><amount></white> skrzynek<dark_gray>.</dark_gray> <gray>Sprawdź ekwipunek<dark_gray>!</dark_gray>"
+
+key:
+  created: # Utworzono klucz (<id>)
+    message: "<color:#05fa11>Utworzono klucz <white><id></white><dark_gray>.</dark_gray>"
+  deleted: # Usunięto klucz (<id>)
+    message: "<color:#05fa11>Usunięto klucz <white><id></white><dark_gray>.</dark_gray>"
+  given: # Do wydającego (<amount>, <id>, <player>)
+    message: "<color:#05fa11>Wydano <white><amount></white>x klucz <white><id></white> graczowi <white><player></white><dark_gray>.</dark_gray>"
+  received: # Do otrzymującego (<amount>, <crate>)
+    message: "<color:#05fa11>Otrzymujesz <white><amount></white>x klucz do skrzynki <white><crate></white><dark_gray>.</dark_gray>"
+  balance: # Stan kluczy (<player>, <amount>, <id>)
+    message: "<gray>Gracz <white><player></white> posiada <white><amount></white>x klucz <white><id></white><dark_gray>.</dark_gray>"
+
+# Fragmenty lore przedmiotów (zwykłe teksty, nie wiadomości)
+item:
+  key-lore-crate: "<gray>Klucz do skrzynki<dark_gray>:</dark_gray> <white><crate>" # Lore klucza - skrzynka
+  key-lore-hint: "<gray>Kliknij prawym na skrzynkę, aby użyć" # Lore klucza - podpowiedź
+  reward-lore-chance: "<gray>Szansa<dark_gray>:</dark_gray> <white><chance>%" # Lore nagrody - szansa
+  reward-lore-rarity: "<gray>Rzadkość<dark_gray>:</dark_gray> <rarity>" # Lore nagrody - rzadkość
+  reward-lore-command-type: "<color:#3b9dff>⚡ Nagroda specjalna <dark_gray>(</dark_gray>komenda<dark_gray>)</dark_gray>" # Lore nagrody typu COMMAND
+
+# Domyślne linie hologramu, gdy skrzynka nie ma własnych (zwykłe teksty)
+hologram:
+  line-title: "<gradient:#FF6E1B:#FFAC27><bold><crate_name></bold></gradient>" # Tytuł (<crate_name>)
+  line-keys: "<gray>Twoje klucze<dark_gray>:</dark_gray> <white><amount>" # Liczba kluczy (<amount>)
+  line-hint: "<yellow>Kliknij, aby otworzyć" # Podpowiedź
+
+rarity:
+  list-header: # Nagłówek /crates rarity list
+    message: "<color:#05fa11>Dostępne rzadkości<dark_gray>:</dark_gray>"
+  list-entry: # Linia listy (<id>, <rarity>) - bez prefixu
+    message-list:
+      - "<dark_gray> -</dark_gray> <white><id><dark_gray>:</dark_gray> <rarity>"
+  list-empty: # Brak rzadkości
+    message: "<gray>Brak zdefiniowanych rzadkości w rarities.yml<dark_gray>.</dark_gray>"
+
+editor:
+  # Tytuły/prompty wprowadzania wartości (zwykłe teksty, wysyłane z przyciskiem "Anuluj")
+  set-name-title: "Podaj nową nazwę" # Prompt - nazwa
+  set-chance-title: "Podaj szansę (%)" # Prompt - szansa
+  set-amount-title: "Podaj ilość" # Prompt - ilość
+  set-id-title: "<white>Podaj ID nowej skrzynki<dark_gray>:</dark_gray>" # Prompt - ID nowej skrzynki
+  set-key-id-title: "<white>Podaj ID nowego klucza<dark_gray>:</dark_gray>" # Prompt - ID nowego klucza
+  # Etykiety wartości w lore przycisków edytora (zwykłe teksty)
+  value-not-set: "brak" # Wartość nieustawiona
+  value-default: "domyślny (z config.yml)" # Wartość z config.yml
+  value-enabled: "<color:#05fa11>WŁ.</color>" # Włączone
+  value-disabled: "<color:#f01f1f>WYŁ.</color>" # Wyłączone
+  rewards-status-ok: "<color:#05fa11>✔ OK</color>" # Pula nagród poprawna
+  rewards-status-empty: "<color:#f01f1f>✘ Brak nagród</color>" # Pusta pula nagród
+
+  saved: # Zapisano zmiany
+    message: "<color:#05fa11>Zmiany zostały zapisane<dark_gray>.</dark_gray>"
+  name-saved: # Zapisano nazwę skrzynki
+    message: "<color:#05fa11>Zapisano nazwę<dark_gray>.</dark_gray>"
+  key-saved: # Zapisano klucz skrzynki
+    message: "<color:#05fa11>Zapisano powiązany klucz<dark_gray>.</dark_gray>"
+  hologram-line-added: # Dodano linię hologramu
+    message: "<color:#05fa11>Dodano linię hologramu<dark_gray>.</dark_gray>"
+  hologram-line-removed: # Usunięto linię hologramu
+    message: "<color:#05fa11>Usunięto linię hologramu<dark_gray>.</dark_gray>"
+  hologram-cleared: # Przywrócono domyślny hologram
+    message: "<color:#05fa11>Przywrócono domyślną treść hologramu<dark_gray>.</dark_gray>"
+  description-line-added: # Dodano linię opisu
+    message: "<color:#05fa11>Dodano linię opisu<dark_gray>.</dark_gray>"
+  description-line-removed: # Usunięto linię opisu
+    message: "<color:#05fa11>Usunięto linię opisu<dark_gray>.</dark_gray>"
+  description-cleared: # Wyczyszczono opis
+    message: "<color:#05fa11>Wyczyszczono opis skrzyni<dark_gray>.</dark_gray>"
+  prompt-description-line: "<white>Podaj nową linię opisu <dark_gray>(</dark_gray>MiniMessage<dark_gray>):</dark_gray>" # Prompt - linia opisu
+  crate-item-set: # Ustawiono przedmiot skrzyni
+    message: "<color:#05fa11>Ustawiono przedmiot skrzyni<dark_gray>.</dark_gray>"
+  crate-item-stackable-updated: # Zmieniono stackowanie przedmiotu skrzyni
+    message: "<color:#05fa11>Zaktualizowano stackowanie przedmiotu skrzyni<dark_gray>.</dark_gray>"
+  knockback-updated: # Zmieniono odrzucenie od bloku
+    message: "<color:#05fa11>Zaktualizowano ustawienie odrzucenia od bloku<dark_gray>.</dark_gray>"
+  permission-required-updated: # Zmieniono wymóg uprawnień
+    message: "<color:#05fa11>Zaktualizowano wymóg uprawnień<dark_gray>.</dark_gray>"
+  prompt-open-command: "<white>Podaj komendę wykonywaną po otwarciu <dark_gray>(</dark_gray>%player% <dark_gray>=</dark_gray> gracz, bez <dark_gray>/</dark_gray> na początku<dark_gray>):</dark_gray>" # Prompt - komenda po otwarciu
+  open-command-added: # Dodano komendę po otwarciu
+    message: "<color:#05fa11>Dodano komendę<dark_gray>.</dark_gray>"
+  open-command-removed: # Usunięto komendę po otwarciu
+    message: "<color:#05fa11>Usunięto komendę<dark_gray>.</dark_gray>"
+  hologram-enabled-updated: # Zmieniono widoczność hologramu
+    message: "<color:#05fa11>Zaktualizowano widoczność hologramu<dark_gray>.</dark_gray>"
+  open-limit-enabled-updated: # Włączono/wyłączono limity otwierania
+    message: "<color:#05fa11>Zaktualizowano limity otwierania<dark_gray>.</dark_gray>"
+  prompt-open-limit-cooldown: "<white>Podaj cooldown w sekundach<dark_gray>:</dark_gray>" # Prompt - cooldown
+  prompt-open-limit-amount: "<white>Podaj limit ilości otwarć w oknie cooldownu<dark_gray>:</dark_gray>" # Prompt - limit ilości
+  open-limit-cooldown-updated: # Zmieniono cooldown
+    message: "<color:#05fa11>Zaktualizowano cooldown<dark_gray>.</dark_gray>"
+  open-limit-amount-updated: # Zmieniono limit ilości
+    message: "<color:#05fa11>Zaktualizowano limit ilości<dark_gray>.</dark_gray>"
+  block-material-saved: # Zapisano materiał bloku
+    message: "<color:#05fa11>Zapisano materiał bloku<dark_gray>.</dark_gray>"
+  hold-block-material-required: # Brak przedmiotu na materiał bloku
+    message: "<color:#f01f1f>Trzymaj przedmiot, który ma być materiałem bloku<dark_gray>.</dark_gray>"
+  preview-only: # Klik w podglądzie edytora
+    message: "<gray>To tylko podgląd <dark_gray>-</dark_gray> w prawdziwej skrzyni użyj klucza<dark_gray>.</dark_gray>"
+  hold-item-required: # Brak przedmiotu na nagrodę
+    message: "<color:#f01f1f>Trzymaj w ręce przedmiot, który chcesz dodać jako nagrodę<dark_gray>.</dark_gray>"
+  reward-added: # Dodano nagrodę
+    message: "<color:#05fa11>Dodano nagrodę do puli<dark_gray>.</dark_gray>"
+  reward-chance-updated: # Zmieniono szansę nagrody
+    message: "<color:#05fa11>Zaktualizowano szansę nagrody<dark_gray>.</dark_gray>"
+  reward-rarity-updated: # Zmieniono rzadkość nagrody
+    message: "<color:#05fa11>Zaktualizowano rzadkość nagrody<dark_gray>.</dark_gray>"
+  reward-type-updated: # Zmieniono typ nagrody
+    message: "<color:#05fa11>Zaktualizowano typ nagrody<dark_gray>.</dark_gray>"
+  reward-name-updated: # Zmieniono nazwę nagrody
+    message: "<color:#05fa11>Zaktualizowano nazwę nagrody<dark_gray>.</dark_gray>"
+  reward-item-updated: # Zmieniono przedmiot nagrody
+    message: "<color:#05fa11>Zaktualizowano przedmiot nagrody<dark_gray>.</dark_gray>"
+  prompt-reward-name: "<white>Podaj nową nazwę nagrody<dark_gray>:</dark_gray>" # Prompt - nazwa nagrody
+  reward-command-added: # Dodano komendę nagrody
+    message: "<color:#05fa11>Dodano komendę<dark_gray>.</dark_gray>"
+  reward-command-removed: # Usunięto komendę nagrody
+    message: "<color:#05fa11>Usunięto komendę<dark_gray>.</dark_gray>"
+  prompt-reward-command: "<white>Podaj komendę <dark_gray>(</dark_gray>%player% <dark_gray>=</dark_gray> gracz, bez <dark_gray>/</dark_gray> na początku<dark_gray>):</dark_gray>" # Prompt - komenda nagrody
+  rarity-weights-updated: # Zmieniono wagi rzadkości
+    message: "<color:#05fa11>Zaktualizowano ustawienie wag rzadkości<dark_gray>.</dark_gray>"
+  reward-removed: # Usunięto nagrodę
+    message: "<color:#05fa11>Usunięto nagrodę z puli<dark_gray>.</dark_gray>"
+  animation-duration-saved: # Zapisano czas animacji
+    message: "<color:#05fa11>Zapisano czas animacji<dark_gray>.</dark_gray>"
+  key-name-saved: # Zapisano nazwę klucza
+    message: "<color:#05fa11>Zapisano nazwę klucza<dark_gray>.</dark_gray>"
+  key-lore-added: # Dodano linię lore klucza
+    message: "<color:#05fa11>Dodano linię lore<dark_gray>.</dark_gray>"
+  hold-key-material-required: # Brak przedmiotu na materiał klucza
+    message: "<color:#f01f1f>Trzymaj przedmiot, który ma być materiałem klucza<dark_gray>.</dark_gray>"
+  key-material-set: # Zmieniono przedmiot klucza
+    message: "<color:#05fa11>Zmieniono przedmiot klucza<dark_gray>.</dark_gray>"
+  key-stackable-updated: # Zmieniono stackowanie klucza
+    message: "<color:#05fa11>Zaktualizowano stackowanie klucza<dark_gray>.</dark_gray>"
+  key-virtual-updated: # Zmieniono "wirtualny"
+    message: "<color:#05fa11>Zaktualizowano ustawienie <white>\"wirtualny\"</white><dark_gray>.</dark_gray>"
+  key-delete-requires-drop: # Usuwanie klucza wymaga [Q]
+    message: "<color:#f01f1f>Naciśnij <dark_gray>[</dark_gray><white>Q</white><dark_gray>]</dark_gray>, aby usunąć ten klucz<dark_gray>.</dark_gray>"
+
+  prompt-crate-name: "<white>Podaj nową nazwę skrzynki<dark_gray>:</dark_gray>" # Prompt - nazwa skrzynki
+  prompt-crate-key: "<white>Podaj ID klucza powiązanego z tą skrzynką<dark_gray>:</dark_gray>" # Prompt - klucz skrzynki
+  prompt-hologram-line: "<white>Podaj nową linię hologramu <dark_gray>(</dark_gray>MiniMessage<dark_gray>):</dark_gray>" # Prompt - linia hologramu
+  prompt-reward-chance: "<white>Podaj szansę nagrody <dark_gray>(</dark_gray>%<dark_gray>):</dark_gray>" # Prompt - szansa nowej nagrody
+  prompt-reward-chance-edit: "<white>Podaj nową szansę tej nagrody <dark_gray>(</dark_gray>%<dark_gray>):</dark_gray>" # Prompt - zmiana szansy
+  prompt-animation-duration: "<white>Podaj czas trwania animacji w tickach<dark_gray>:</dark_gray>" # Prompt - czas animacji
+  prompt-key-name: "<white>Podaj nową nazwę klucza<dark_gray>:</dark_gray>" # Prompt - nazwa klucza
+  prompt-key-lore: "<white>Podaj nową linię lore<dark_gray>:</dark_gray>" # Prompt - linia lore
+  prompt-key-linked-crate: "<white>Podaj ID powiązanej skrzyni <dark_gray>(</dark_gray>wpisz <white>\"-\"</white>, aby wyczyścić<dark_gray>):</dark_gray>" # Prompt - powiązana skrzynia
+  key-linked-crate-saved: # Zapisano powiązaną skrzynię
+    message: "<color:#05fa11>Zaktualizowano powiązaną skrzynię<dark_gray>.</dark_gray>"
+
+input:
+  cancel-button: "<dark_gray>[</dark_gray><color:#f01f1f>Anuluj</color><dark_gray>]</dark_gray>" # Klikalny przycisk anulowania (tekst)
+  prompt-hint: "<gray>Wpisz wartość na czacie<dark_gray>.</dark_gray> " # Podpowiedź pod promptem (tekst)
+  cancelled: # Anulowano wprowadzanie
+    message: "<gray>Anulowano wprowadzanie wartości<dark_gray>.</dark_gray>"
+  invalid-number: # Wpisano nie-liczbę
+    message: "<color:#f01f1f>Podana wartość musi być liczbą<dark_gray>.</dark_gray>"

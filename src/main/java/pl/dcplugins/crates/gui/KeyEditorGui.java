@@ -1,0 +1,229 @@
+package pl.dcplugins.crates.gui;
+
+import org.bukkit.Material;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.inventory.ItemStack;
+import pl.dcplugins.crates.config.GuiConfig;
+import pl.dcplugins.crates.config.MessagesManager;
+import pl.dcplugins.crates.dialog.InputRequestService;
+import pl.dcplugins.crates.model.CrateKey;
+import pl.dcplugins.crates.service.KeyService;
+import pl.dcplugins.crates.util.ItemBuilder;
+import pl.dcplugins.crates.util.TextUtil;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Panel administracyjny edycji klucza: przedmiot (upuść, aby zmienić + PPM przełącza
+ * stackowanie), nazwa, lore, efekt świecenia oraz przełącznik "wirtualny" (klucz jako
+ * licznik w bazie danych zamiast fizycznego przedmiotu). Wszystkie teksty/lore z
+ * gui.yml (sekcja key-editor), komunikaty z messages.yml.
+ */
+public class KeyEditorGui extends AbstractCrateGui {
+
+    private final CrateKey key;
+    private final KeyService keyService;
+    private final MessagesManager messages;
+    private final InputRequestService inputService;
+    private final GuiConfig guiConfig;
+
+    private final int slotMaterial;
+    private final int slotVirtual;
+    private final int slotLinkedCrate;
+    private final int slotName;
+    private final int slotLore;
+    private final int slotGlow;
+    private final int slotSave;
+    private final int slotDelete;
+
+    public KeyEditorGui(GuiConfig guiConfig, MessagesManager messages, InputRequestService inputService,
+                         KeyService keyService, CrateKey key) {
+        this.guiConfig = guiConfig;
+        this.messages = messages;
+        this.inputService = inputService;
+        this.keyService = keyService;
+        this.key = key;
+
+        ConfigurationSection section = section();
+        Map<String, String> placeholders = new HashMap<>();
+        placeholders.put("key_name", key.getDisplayName());
+
+        create(TextUtil.parse(section.getString("title", "<white>Edycja klucza: <key_name>"), placeholders), section.getInt("size", 27));
+        fillBorder(Material.matchMaterial(section.getString("border-material", "GRAY_STAINED_GLASS_PANE")));
+
+        this.slotMaterial = section.getInt("slot-material", 10);
+        this.slotVirtual = section.getInt("slot-virtual", 9);
+        this.slotLinkedCrate = section.getInt("slot-linked-crate", 17);
+        this.slotName = section.getInt("slot-name", 12);
+        this.slotLore = section.getInt("slot-lore", 14);
+        this.slotGlow = section.getInt("slot-glow", 16);
+        this.slotSave = section.getInt("slot-save", 22);
+        this.slotDelete = section.getInt("slot-delete", 24);
+
+        render();
+    }
+
+    private ConfigurationSection section() {
+        return guiConfig.raw().getConfigurationSection("key-editor");
+    }
+
+    private void render() {
+        renderMaterialButton();
+        renderVirtualButton();
+        renderLinkedCrateButton();
+        inventory.setItem(slotName, button("slot-name", Map.of("value", key.getDisplayName())));
+        inventory.setItem(slotLore, button("slot-lore", Map.of("amount", String.valueOf(key.getLore().size()))));
+        renderGlowButton();
+        inventory.setItem(slotSave, button("slot-save", Map.of()));
+        inventory.setItem(slotDelete, button("slot-delete", Map.of()));
+    }
+
+    private void renderMaterialButton() {
+        ConfigurationSection section = section();
+        String stackableLabel = key.isStackable() ? messages.raw("editor.value-enabled") : messages.raw("editor.value-disabled");
+        Map<String, String> placeholders = Map.of("stackable", stackableLabel);
+
+        List<String> lore = new ArrayList<>();
+        for (String line : section.getStringList("slot-material-lore")) {
+            lore.add(resolve(line, placeholders));
+        }
+
+        ItemStack base = keyService.buildKeyItem(key, 1);
+        ItemStack item = new ItemBuilder(base)
+                .name(resolve(section.getString("slot-material-name", "<yellow>Przedmiot klucza"), placeholders))
+                .lore(lore)
+                .build();
+        inventory.setItem(slotMaterial, item);
+    }
+
+    private void renderVirtualButton() {
+        String label = key.isVirtual() ? messages.raw("editor.value-enabled") : messages.raw("editor.value-disabled");
+        inventory.setItem(slotVirtual, button("slot-virtual", Map.of("value", label)));
+    }
+
+    private void renderLinkedCrateButton() {
+        String label = key.getLinkedCrateId() == null ? messages.raw("editor.value-not-set") : key.getLinkedCrateId();
+        inventory.setItem(slotLinkedCrate, button("slot-linked-crate", Map.of("value", label)));
+    }
+
+    private void renderGlowButton() {
+        ConfigurationSection section = section();
+        Material material = Material.matchMaterial(section.getString(
+                key.isGlow() ? "slot-glow-material-on" : "slot-glow-material-off",
+                key.isGlow() ? "LIME_DYE" : "GRAY_DYE"));
+        String label = key.isGlow() ? section.getString("slot-glow-label-on", "WŁĄCZONY") : section.getString("slot-glow-label-off", "WYŁĄCZONY");
+
+        String name = resolve(section.getString("slot-glow-name", "<yellow>Efekt świecenia: <value>"), Map.of("value", label));
+        List<String> lore = new ArrayList<>(section.getStringList("slot-glow-lore"));
+
+        inventory.setItem(slotGlow, new ItemBuilder(material == null ? Material.GRAY_DYE : material)
+                .name(name)
+                .lore(lore)
+                .build());
+    }
+
+    private ItemStack button(String prefix, Map<String, String> placeholders) {
+        ConfigurationSection section = section();
+        Material material = Material.matchMaterial(section.getString(prefix + "-material", "STONE"));
+        String name = resolve(section.getString(prefix + "-name", prefix), placeholders);
+
+        List<String> lore = new ArrayList<>();
+        for (String line : section.getStringList(prefix + "-lore")) {
+            lore.add(resolve(line, placeholders));
+        }
+
+        return new ItemBuilder(material == null ? Material.STONE : material)
+                .name(name)
+                .lore(lore)
+                .build();
+    }
+
+    private String resolve(String raw, Map<String, String> placeholders) {
+        String result = raw;
+        for (Map.Entry<String, String> entry : placeholders.entrySet()) {
+            result = result.replace("<" + entry.getKey() + ">", entry.getValue());
+        }
+        return result;
+    }
+
+    @Override
+    public void onClick(InventoryClickEvent event, Player player) {
+        event.setCancelled(true);
+        int slot = event.getRawSlot();
+
+        if (slot == slotMaterial) {
+            ItemStack cursor = event.getCursor();
+            if (cursor != null && cursor.getType() != Material.AIR) {
+                key.setMaterial(cursor.getType());
+                event.getView().setCursor(null);
+                save(player);
+                messages.send(player, "editor.key-material-set");
+            } else {
+                key.setStackable(!key.isStackable());
+                save(player);
+                messages.send(player, "editor.key-stackable-updated");
+            }
+        } else if (slot == slotVirtual) {
+            key.setVirtual(!key.isVirtual());
+            save(player);
+            messages.send(player, "editor.key-virtual-updated");
+        } else if (slot == slotLinkedCrate) {
+            inputService.requestText(player, messages.raw("editor.prompt-key-linked-crate"), value -> {
+                key.setLinkedCrateId(value.equals("-") ? null : value);
+                save(player);
+                messages.send(player, "editor.key-linked-crate-saved");
+            });
+        } else if (slot == slotName) {
+            inputService.requestText(player, messages.raw("editor.prompt-key-name"), value -> {
+                key.setDisplayName(value);
+                save(player);
+                messages.send(player, "editor.key-name-saved");
+            });
+        } else if (slot == slotLore) {
+            inputService.requestText(player, messages.raw("editor.prompt-key-lore"), value -> {
+                List<String> lore = new ArrayList<>(key.getLore());
+                lore.add(value);
+                key.setLore(lore);
+                save(player);
+                messages.send(player, "editor.key-lore-added");
+            });
+        } else if (slot == slotGlow) {
+            key.setGlow(!key.isGlow());
+            save(player);
+        } else if (slot == slotSave) {
+            keyService.getKeysConfig().put(key);
+            keyService.getKeysConfig().save();
+            messages.send(player, "editor.saved");
+            player.closeInventory();
+        } else if (slot == slotDelete) {
+            ClickType click = event.getClick();
+            if (click == ClickType.DROP || click == ClickType.CONTROL_DROP) {
+                keyService.getKeysConfig().remove(key.getId());
+                keyService.getKeysConfig().save();
+                Map<String, String> placeholders = new HashMap<>();
+                placeholders.put("id", key.getId());
+                messages.send(player, "key.deleted", placeholders);
+                player.closeInventory();
+            } else {
+                messages.send(player, "editor.key-delete-requires-drop");
+            }
+        }
+    }
+
+    private void save(Player player) {
+        keyService.getKeysConfig().put(key);
+        keyService.getKeysConfig().save();
+        render();
+        player.openInventory(inventory);
+    }
+
+    public CrateKey getKey() {
+        return key;
+    }
+}

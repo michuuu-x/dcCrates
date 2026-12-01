@@ -1,0 +1,192 @@
+package pl.dcplugins.crates.model;
+
+import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Definicja typu skrzynki (np. "Pospolita").
+ */
+public class Crate {
+
+    private final String id;
+    private String displayName;
+    private Material blockMaterial;
+    private String keyId;
+    private final List<CrateReward> rewards = new ArrayList<>();
+    private List<String> hologramLines = new ArrayList<>();
+    private List<String> description = new ArrayList<>();
+    private int animationDurationTicks = -1; // -1 = użyj wartości domyślnej z config.yml
+    private AnimationType animationType = null; // null = użyj domyślnego trybu z config.yml
+    private Boolean rarityWeightsEnabled = null; // null = użyj domyślnego ustawienia z config.yml
+    private ItemStack crateItem = null; // null = funkcja "przedmiotu skrzyni" nieużywana dla tej skrzynki
+    private boolean crateItemStackable = true;
+    private boolean knockbackEnabled = false;
+    private boolean permissionRequired = false; // wymaga dodatkowo dccrates.crate.<id>
+    private List<String> openCommands = new ArrayList<>(); // wykonywane zawsze po otwarciu, niezależnie od nagrody
+    private boolean hologramEnabled = true;
+    private boolean openLimitEnabled = false;
+    private int openLimitCooldownSeconds = 0;
+    private int openLimitAmount = 1; // ile otwarć dozwolonych w oknie cooldownu
+
+    public Crate(String id, String displayName, Material blockMaterial, String keyId) {
+        this.id = id;
+        this.displayName = displayName;
+        this.blockMaterial = blockMaterial;
+        this.keyId = keyId;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public String getDisplayName() {
+        return displayName;
+    }
+
+    public void setDisplayName(String displayName) {
+        this.displayName = displayName;
+    }
+
+    public Material getBlockMaterial() {
+        return blockMaterial;
+    }
+
+    public void setBlockMaterial(Material blockMaterial) {
+        this.blockMaterial = blockMaterial;
+    }
+
+    public String getKeyId() {
+        return keyId;
+    }
+
+    public void setKeyId(String keyId) {
+        this.keyId = keyId;
+    }
+
+    public List<CrateReward> getRewards() {
+        return rewards;
+    }
+
+    public List<String> getHologramLines() {
+        return hologramLines;
+    }
+
+    public void setHologramLines(List<String> hologramLines) {
+        this.hologramLines = hologramLines;
+    }
+
+    public List<String> getDescription() {
+        return description;
+    }
+
+    public void setDescription(List<String> description) {
+        this.description = description == null ? new ArrayList<>() : description;
+    }
+
+    public int getAnimationDurationTicks() {
+        return animationDurationTicks;
+    }
+
+    public void setAnimationDurationTicks(int animationDurationTicks) {
+        this.animationDurationTicks = animationDurationTicks;
+    }
+
+    public AnimationType getAnimationType() {
+        return animationType;
+    }
+
+    public void setAnimationType(AnimationType animationType) {
+        this.animationType = animationType;
+    }
+
+    public Boolean getRarityWeightsEnabled() {
+        return rarityWeightsEnabled;
+    }
+
+    public void setRarityWeightsEnabled(Boolean rarityWeightsEnabled) {
+        this.rarityWeightsEnabled = rarityWeightsEnabled;
+    }
+
+    public ItemStack getCrateItem() {
+        return crateItem;
+    }
+
+    public void setCrateItem(ItemStack crateItem) {
+        this.crateItem = crateItem;
+    }
+
+    public boolean isCrateItemStackable() {
+        return crateItemStackable;
+    }
+
+    public void setCrateItemStackable(boolean crateItemStackable) {
+        this.crateItemStackable = crateItemStackable;
+    }
+
+    public boolean isKnockbackEnabled() {
+        return knockbackEnabled;
+    }
+
+    public void setKnockbackEnabled(boolean knockbackEnabled) {
+        this.knockbackEnabled = knockbackEnabled;
+    }
+
+    public boolean isPermissionRequired() {
+        return permissionRequired;
+    }
+
+    public void setPermissionRequired(boolean permissionRequired) {
+        this.permissionRequired = permissionRequired;
+    }
+
+    /**
+     * Zwraca nazwę węzła uprawnień specyficznego dla tej skrzynki (dccrates.crate.&lt;id&gt;),
+     * używanego tylko gdy {@link #isPermissionRequired()} zwraca true.
+     */
+    public String getPermissionNode() {
+        return "dccrates.crate." + id;
+    }
+
+    public List<String> getOpenCommands() {
+        return openCommands;
+    }
+
+    public void setOpenCommands(List<String> openCommands) {
+        this.openCommands = openCommands == null ? new ArrayList<>() : openCommands;
+    }
+
+    public boolean isHologramEnabled() {
+        return hologramEnabled;
+    }
+
+    public void setHologramEnabled(boolean hologramEnabled) {
+        this.hologramEnabled = hologramEnabled;
+    }
+
+    public boolean isOpenLimitEnabled() {
+        return openLimitEnabled;
+    }
+
+    public void setOpenLimitEnabled(boolean openLimitEnabled) {
+        this.openLimitEnabled = openLimitEnabled;
+    }
+
+    public int getOpenLimitCooldownSeconds() {
+        return openLimitCooldownSeconds;
+    }
+
+    public void setOpenLimitCooldownSeconds(int openLimitCooldownSeconds) {
+        this.openLimitCooldownSeconds = openLimitCooldownSeconds;
+    }
+
+    public int getOpenLimitAmount() {
+        return openLimitAmount;
+    }
+
+    public void setOpenLimitAmount(int openLimitAmount) {
+        this.openLimitAmount = Math.max(1, openLimitAmount);
+    }
+}

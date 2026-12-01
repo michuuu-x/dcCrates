@@ -1,0 +1,178 @@
+package pl.dcplugins.crates.gui;
+
+import org.bukkit.Material;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
+import pl.dcplugins.crates.config.GuiConfig;
+import pl.dcplugins.crates.config.MessagesManager;
+import pl.dcplugins.crates.config.RaritiesConfig;
+import pl.dcplugins.crates.dialog.InputRequestService;
+import pl.dcplugins.crates.model.Crate;
+import pl.dcplugins.crates.model.CrateReward;
+import pl.dcplugins.crates.service.CrateService;
+import pl.dcplugins.crates.service.RewardPresentationService;
+import pl.dcplugins.crates.util.ItemBuilder;
+import pl.dcplugins.crates.util.Keys;
+import pl.dcplugins.crates.util.TextUtil;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * GUI listy nagród danej skrzynki - pozwala dodawać nowe nagrody (z trzymanego przedmiotu)
+ * oraz otwiera pełny edytor pojedynczej nagrody (typ, szansa, rzadkość, komendy, usuwanie)
+ * po kliknięciu na dowolną z nich. Wszystkie teksty/lore z gui.yml (sekcja reward-list),
+ * komunikaty z messages.yml.
+ */
+public class RewardListGui extends AbstractCrateGui {
+
+    private final Crate crate;
+    private final CrateService crateService;
+    private final MessagesManager messages;
+    private final InputRequestService inputService;
+    private final GuiConfig guiConfig;
+    private final RaritiesConfig raritiesConfig;
+    private final RewardPresentationService presentationService;
+    private final Keys keys;
+    private final Runnable onBack;
+
+    private final List<Integer> rewardSlots;
+    private final int addSlot;
+    private final int backSlot;
+
+    public RewardListGui(GuiConfig guiConfig, MessagesManager messages, InputRequestService inputService,
+                          CrateService crateService, RaritiesConfig raritiesConfig, RewardPresentationService presentationService,
+                          Keys keys, Crate crate, Runnable onBack) {
+        this.guiConfig = guiConfig;
+        this.messages = messages;
+        this.inputService = inputService;
+        this.crateService = crateService;
+        this.raritiesConfig = raritiesConfig;
+        this.presentationService = presentationService;
+        this.keys = keys;
+        this.crate = crate;
+        this.onBack = onBack;
+
+        ConfigurationSection section = section();
+        Map<String, String> placeholders = new HashMap<>();
+        placeholders.put("crate_name", crate.getDisplayName());
+
+        create(TextUtil.parse(section.getString("title", "<white>Nagrody: <crate_name>"), placeholders), section.getInt("size", 54));
+        fillBorder(Material.matchMaterial(section.getString("border-material", "GRAY_STAINED_GLASS_PANE")));
+
+        this.rewardSlots = section.getIntegerList("reward-slots");
+        this.addSlot = section.getInt("add-slot", 49);
+        this.backSlot = section.getInt("back-slot", 45);
+
+        render();
+    }
+
+    private ConfigurationSection section() {
+        return guiConfig.raw().getConfigurationSection("reward-list");
+    }
+
+    private void render() {
+        ConfigurationSection section = section();
+
+        for (int slot : rewardSlots) {
+            inventory.setItem(slot, null);
+        }
+
+        List<CrateReward> rewards = crate.getRewards();
+        for (int i = 0; i < rewardSlots.size() && i < rewards.size(); i++) {
+            CrateReward reward = rewards.get(i);
+            ItemStack item = new ItemBuilder(presentationService.buildDetailed(reward))
+                    .pdc(keys.guiValue, PersistentDataType.STRING, reward.getId())
+                    .build();
+            inventory.setItem(rewardSlots.get(i), item);
+        }
+
+        Material addMaterial = Material.matchMaterial(section.getString("add-item-material", "LIME_DYE"));
+        inventory.setItem(addSlot, new ItemBuilder(addMaterial)
+                .name(section.getString("add-item-name", "<color:#05fa11>Dodaj nagrodę"))
+                .lore(section.getStringList("add-item-lore"))
+                .build());
+
+        Material backMaterial = Material.matchMaterial(section.getString("back-item-material", "ARROW"));
+        inventory.setItem(backSlot, new ItemBuilder(backMaterial)
+                .name(section.getString("back-item-name", "<gray>« Powrót"))
+                .build());
+    }
+
+    private void refresh(Player player) {
+        render();
+        player.openInventory(inventory);
+    }
+
+    @Override
+    public void onClick(InventoryClickEvent event, Player player) {
+        event.setCancelled(true);
+        int slot = event.getRawSlot();
+
+        if (slot == backSlot) {
+            onBack.run();
+            return;
+        }
+
+        if (slot == addSlot) {
+            ItemStack held = player.getInventory().getItemInMainHand();
+            if (held == null || held.getType() == Material.AIR) {
+                messages.send(player, "editor.hold-item-required");
+                return;
+            }
+            ItemStack toAdd = held.clone();
+            inputService.requestNumber(player, messages.raw("editor.prompt-reward-chance"), chance -> {
+                String name = displayNameOf(toAdd);
+                crate.getRewards().add(CrateReward.create(toAdd, chance, name));
+                crateService.save(crate);
+                messages.send(player, "editor.reward-added");
+                refresh(player);
+            });
+            return;
+        }
+
+        ItemStack clicked = event.getCurrentItem();
+        if (clicked == null || !clicked.hasItemMeta()) {
+            return;
+        }
+        String rewardId = clicked.getItemMeta().getPersistentDataContainer().get(keys.guiValue, PersistentDataType.STRING);
+        if (rewardId == null) {
+            return;
+        }
+        CrateReward reward = findReward(rewardId);
+        if (reward == null) {
+            return;
+        }
+
+        RewardEditGui editGui = new RewardEditGui(guiConfig, messages, inputService, crateService, raritiesConfig, presentationService, keys,
+                crate, reward,
+                () -> refresh(player),
+                () -> refresh(player));
+        player.openInventory(editGui.getInventory());
+    }
+
+    private CrateReward findReward(String id) {
+        for (CrateReward reward : crate.getRewards()) {
+            if (reward.getId().equals(id)) {
+                return reward;
+            }
+        }
+        return null;
+    }
+
+    private String displayNameOf(ItemStack item) {
+        if (item.hasItemMeta() && item.getItemMeta().hasDisplayName()) {
+            return net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
+                    .serialize(item.getItemMeta().displayName());
+        }
+        return item.getType().name();
+    }
+
+    public Crate getCrate() {
+        return crate;
+    }
+}

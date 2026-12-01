@@ -1,0 +1,267 @@
+package pl.dcplugins.crates.config;
+
+import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.io.File;
+import java.io.IOException;
+
+public class ConfigManager {
+
+    private static final int CURRENT_VERSION = 2;
+
+    private final JavaPlugin plugin;
+    private final File file;
+    private FileConfiguration config;
+
+    public ConfigManager(JavaPlugin plugin) {
+        this.plugin = plugin;
+        this.file = new File(plugin.getDataFolder(), "config.yml");
+    }
+
+    public void load() {
+        if (!file.exists()) {
+            plugin.saveResource("config.yml", false);
+        }
+        this.config = YamlConfiguration.loadConfiguration(file);
+        migrate();
+    }
+
+    public void reload() {
+        load();
+    }
+
+    private void migrate() {
+        boolean changed = false;
+        if (config.getInt("version", 0) < 2) {
+            migrateToV2();
+            changed = true;
+        }
+        changed |= YamlUpdater.addMissing(plugin, "config.yml", config);
+        if (config.getInt("version", 0) < CURRENT_VERSION) {
+            config.set("version", CURRENT_VERSION);
+            changed = true;
+        }
+        if (changed) {
+            save();
+        }
+    }
+
+    /**
+     * v1 -> v2: "log-level" zamieniony na sekcję "logging", ustawienia hologramu przemianowane
+     * na standardowe klucze TextDisplay. Sekcję "command" przenosi do command-settings.yml
+     * {@link CommandSettings}.
+     */
+    private void migrateToV2() {
+        String logLevel = config.getString("log-level");
+        if (logLevel != null) {
+            config.set("logging.info", !logLevel.equalsIgnoreCase("WARN"));
+            config.set("logging.debug", logLevel.equalsIgnoreCase("DEBUG"));
+            config.set("logging.warn", true);
+            config.set("log-level", null);
+        }
+        moveKey("hologram.line-offset-y", "hologram.offset.y");
+        moveKey("hologram.refresh-interval-ticks", "hologram.update-interval-ticks");
+    }
+
+    private void moveKey(String from, String to) {
+        if (config.contains(from) && !config.contains(to)) {
+            config.set(to, config.get(from));
+        }
+        config.set(from, null);
+    }
+
+    public void save() {
+        try {
+            config.save(file);
+        } catch (IOException e) {
+            plugin.getLogger().warning("Nie udało się zapisać config.yml: " + e.getMessage());
+        }
+    }
+
+    public FileConfiguration raw() {
+        return config;
+    }
+
+    public boolean isLogInfo() {
+        return config.getBoolean("logging.info", true);
+    }
+
+    public boolean isLogDebug() {
+        return config.getBoolean("logging.debug", false);
+    }
+
+    public boolean isLogWarn() {
+        return config.getBoolean("logging.warn", true);
+    }
+
+    public String getDatabaseFile() {
+        return config.getString("database.file", "data.db");
+    }
+
+    public int getBlockBindRange() {
+        return config.getInt("crate.block-bind-range", 6);
+    }
+
+    public double getKnockbackHorizontalStrength() {
+        return config.getDouble("crate.knockback-horizontal-strength", 0.6);
+    }
+
+    public double getKnockbackVerticalStrength() {
+        return config.getDouble("crate.knockback-vertical-strength", 0.3);
+    }
+
+    public boolean isRarityWeightsEnabledByDefault() {
+        return config.getBoolean("rewards.rarity-weights-enabled", false);
+    }
+
+    public pl.dcplugins.crates.model.AnimationType getDefaultAnimationType() {
+        pl.dcplugins.crates.model.AnimationType type = pl.dcplugins.crates.model.AnimationType.fromString(config.getString("animation.type", "GUI"));
+        return type == null ? pl.dcplugins.crates.model.AnimationType.GUI : type;
+    }
+
+    public int getAnimationDurationTicks() {
+        return config.getInt("animation.duration-ticks", 60);
+    }
+
+    public int getAnimationIntervalTicks() {
+        return config.getInt("animation.interval-ticks", 2);
+    }
+
+    public java.util.List<Integer> getRouletteSlots() {
+        return config.getIntegerList("animation.roulette-slots");
+    }
+
+    public int getFinalSlot() {
+        return config.getInt("animation.final-slot", 13);
+    }
+
+    public String getSoundTick() {
+        return config.getString("animation.sound-tick", "UI_BUTTON_CLICK");
+    }
+
+    public double getSoundTickVolume() {
+        return config.getDouble("animation.sound-tick-volume", 0.6);
+    }
+
+    public double getSoundTickPitch() {
+        return config.getDouble("animation.sound-tick-pitch", 1.0);
+    }
+
+    public String getSoundFinish() {
+        return config.getString("animation.sound-finish", "ENTITY_PLAYER_LEVELUP");
+    }
+
+    public double getSoundFinishVolume() {
+        return config.getDouble("animation.sound-finish-volume", 1.0);
+    }
+
+    public double getSoundFinishPitch() {
+        return config.getDouble("animation.sound-finish-pitch", 1.0);
+    }
+
+    public int getWorldAnimationItemCount() {
+        return config.getInt("animation.world.item-count", 5);
+    }
+
+    public double getWorldAnimationMaxWidth() {
+        return config.getDouble("animation.world.max-width", 1.0);
+    }
+
+    public double getWorldAnimationHeightOffset() {
+        return config.getDouble("animation.world.height-offset", 1.6);
+    }
+
+    public double getWorldAnimationForwardOffset() {
+        return config.getDouble("animation.world.forward-offset", 0.0);
+    }
+
+    public double getWorldAnimationSideOffset() {
+        return config.getDouble("animation.world.side-offset", 0.0);
+    }
+
+    public int getWorldAnimationSteps() {
+        return config.getInt("animation.world.steps", 24);
+    }
+
+    public int getWorldAnimationStartIntervalTicks() {
+        return config.getInt("animation.world.start-interval-ticks", 2);
+    }
+
+    public int getWorldAnimationMaxIntervalTicks() {
+        return config.getInt("animation.world.max-interval-ticks", 10);
+    }
+
+    public double getWorldAnimationScaleNormal() {
+        return config.getDouble("animation.world.scale-normal", 0.6);
+    }
+
+    public double getWorldAnimationScaleFinal() {
+        return config.getDouble("animation.world.scale-final", 1.1);
+    }
+
+    public int getWorldAnimationScaleInterpolationTicks() {
+        return config.getInt("animation.world.scale-interpolation-ticks", 10);
+    }
+
+    public String getWorldAnimationParticle() {
+        return config.getString("animation.world.particle", "HAPPY_VILLAGER");
+    }
+
+    public int getWorldAnimationParticleCount() {
+        return config.getInt("animation.world.particle-count", 25);
+    }
+
+    public double getWorldAnimationParticleOffsetX() {
+        return config.getDouble("animation.world.particle-offset-x", 0.25);
+    }
+
+    public double getWorldAnimationParticleOffsetY() {
+        return config.getDouble("animation.world.particle-offset-y", 0.25);
+    }
+
+    public double getWorldAnimationParticleOffsetZ() {
+        return config.getDouble("animation.world.particle-offset-z", 0.25);
+    }
+
+    public double getWorldAnimationParticleSpeed() {
+        return config.getDouble("animation.world.particle-speed", 0.01);
+    }
+
+    public double getWorldAnimationSoundFinishVolume() {
+        return config.getDouble("animation.world.sound-finish-volume", 1.0);
+    }
+
+    public double getWorldAnimationSoundFinishPitch() {
+        return config.getDouble("animation.world.sound-finish-pitch", 1.0);
+    }
+
+    public int getWorldAnimationDespawnDelayTicks() {
+        return config.getInt("animation.world.despawn-delay-ticks", 30);
+    }
+
+    public int getMassOpenMaxAmount() {
+        // Twardy limit 5 wynika z fizycznego rozmiaru inventory (max 6 rzędów w Minecrafcie,
+        // jeden zawsze zarezerwowany na rząd-znacznik kolumny docelowej) - nie da się tego
+        // bezpiecznie zwiększyć bez zmiany samej mechaniki GUI.
+        return Math.min(5, config.getInt("mass-open.max-amount", 5));
+    }
+
+    public boolean isMassOpenConfirmEnabled() {
+        return config.getBoolean("mass-open.confirm-enabled", true);
+    }
+
+    public double getMassOpenSoundTickVolume() {
+        return config.getDouble("mass-open.sound-tick-volume", 0.5);
+    }
+
+    public double getMassOpenSoundTickPitch() {
+        return config.getDouble("mass-open.sound-tick-pitch", 1.0);
+    }
+
+    /** Wszystkie opcje wyglądu hologramu (TextDisplay) z sekcji "hologram". */
+    public HologramSettings getHologramSettings() {
+        return HologramSettings.from(config.getConfigurationSection("hologram"));
+    }
+}

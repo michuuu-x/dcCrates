@@ -1,0 +1,180 @@
+package pl.dcplugins.crates.config;
+
+import net.kyori.adventure.audience.Audience;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.title.Title;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.java.JavaPlugin;
+import pl.dcplugins.crates.hook.PlaceholderApiHook;
+import pl.dcplugins.crates.util.TextUtil;
+
+import java.io.File;
+import java.io.IOException;
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Wiadomości z messages.yml. Każda wysyłana wiadomość to sekcja z kanałami:
+ * {@code message}, {@code message-list}, {@code actionbar}, {@code title}, {@code subtitle}
+ * oraz czasy {@code time-title} / {@code time-subtitle} ("fade-in;stay;fade-out" w sekundach).
+ * Zwykły string zamiast sekcji jest traktowany jak {@code message}.
+ * <p>
+ * {@code message} automatycznie dostaje prefix (chyba że sam zawiera {@code <prefix>}),
+ * {@code message-list} nie - prefix jest tam dostępny jako placeholder {@code <prefix>}.
+ */
+public class MessagesManager {
+
+    private static final int CURRENT_VERSION = 2;
+    private static final String PREFIX_TAG = "<prefix>";
+    private static final String OLD_DEFAULT_PREFIX = "<color:#05fa11>[dcCrates]</color> <gray>";
+    private static final Title.Times DEFAULT_TIMES =
+            Title.Times.times(Duration.ofMillis(500), Duration.ofSeconds(2), Duration.ofMillis(500));
+
+    private final JavaPlugin plugin;
+    private final PlaceholderApiHook placeholderApi;
+    private final File file;
+    private FileConfiguration config;
+
+    public MessagesManager(JavaPlugin plugin, PlaceholderApiHook placeholderApi) {
+        this.plugin = plugin;
+        this.placeholderApi = placeholderApi;
+        this.file = new File(plugin.getDataFolder(), "messages.yml");
+    }
+
+    public void load() {
+        if (!file.exists()) {
+            plugin.saveResource("messages.yml", false);
+        }
+        this.config = YamlConfiguration.loadConfiguration(file);
+        migrate();
+    }
+
+    public void reload() {
+        load();
+    }
+
+    private void migrate() {
+        boolean changed = false;
+        if (config.getInt("version", 0) < 2 && OLD_DEFAULT_PREFIX.equals(config.getString("prefix"))) {
+            // stary domyślny prefix -> nowy standardowy gradient
+            YamlConfiguration defaults = YamlUpdater.loadResource(plugin, "messages.yml");
+            if (defaults != null) {
+                config.set("prefix", defaults.getString("prefix"));
+                changed = true;
+            }
+        }
+        changed |= YamlUpdater.addMissing(plugin, "messages.yml", config);
+        if (config.getInt("version", 0) < CURRENT_VERSION) {
+            config.set("version", CURRENT_VERSION);
+            changed = true;
+        }
+        if (changed) {
+            save();
+        }
+    }
+
+    private void save() {
+        try {
+            config.save(file);
+        } catch (IOException e) {
+            plugin.getLogger().warning("Nie udało się zapisać messages.yml: " + e.getMessage());
+        }
+    }
+
+    private String prefix() {
+        return config.getString("prefix", "");
+    }
+
+    /**
+     * Surowy tekst (fragmenty: lore, linie hologramu, prompty). Dla sekcji-wiadomości
+     * zwraca jej kanał {@code message}.
+     */
+    public String raw(String path) {
+        String text = config.isConfigurationSection(path)
+                ? config.getString(path + ".message", "")
+                : config.getString(path, "");
+        return text.replace(PREFIX_TAG, prefix());
+    }
+
+    public Component get(String path) {
+        return TextUtil.parse(raw(path));
+    }
+
+    public Component get(String path, Map<String, String> placeholders) {
+        return TextUtil.parse(raw(path), placeholders);
+    }
+
+    public void send(Audience audience, String path) {
+        send(audience, path, Map.of());
+    }
+
+    public void send(Audience audience, String path, Map<String, String> placeholders) {
+        Player player = audience instanceof Player p ? p : null;
+        ConfigurationSection section = config.getConfigurationSection(path);
+        if (section == null) {
+            sendChatLine(audience, player, withPrefix(config.getString(path, "")), placeholders);
+            return;
+        }
+
+        sendChatLine(audience, player, withPrefix(section.getString("message", "")), placeholders);
+        for (String line : section.getStringList("message-list")) {
+            audience.sendMessage(format(player, line.replace(PREFIX_TAG, prefix()), placeholders));
+        }
+
+        String actionbar = section.getString("actionbar", "");
+        if (!actionbar.isEmpty()) {
+            audience.sendActionBar(format(player, actionbar, placeholders));
+        }
+
+        String title = section.getString("title", "");
+        String subtitle = section.getString("subtitle", "");
+        if (!title.isEmpty() || !subtitle.isEmpty()) {
+            String timing = !title.isEmpty() ? section.getString("time-title") : section.getString("time-subtitle");
+            audience.showTitle(Title.title(
+                    format(player, title, placeholders),
+                    format(player, subtitle, placeholders),
+                    parseTimes(timing)));
+        }
+    }
+
+    private void sendChatLine(Audience audience, Player player, String line, Map<String, String> placeholders) {
+        if (!line.isEmpty()) {
+            audience.sendMessage(format(player, line, placeholders));
+        }
+    }
+
+    private String withPrefix(String message) {
+        if (message.isEmpty()) {
+            return message;
+        }
+        return message.contains(PREFIX_TAG) ? message.replace(PREFIX_TAG, prefix()) : prefix() + message;
+    }
+
+    private Component format(Player player, String text, Map<String, String> placeholders) {
+        return TextUtil.parse(placeholderApi.apply(player, text), placeholders);
+    }
+
+    /** "fade-in;stay;fade-out" w sekundach, np. "0.5;2;0.5". */
+    private static Title.Times parseTimes(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return DEFAULT_TIMES;
+        }
+        List<String> parts = List.of(raw.split(";"));
+        if (parts.size() != 3) {
+            return DEFAULT_TIMES;
+        }
+        try {
+            return Title.Times.times(seconds(parts.get(0)), seconds(parts.get(1)), seconds(parts.get(2)));
+        } catch (NumberFormatException ex) {
+            return DEFAULT_TIMES;
+        }
+    }
+
+    private static Duration seconds(String value) {
+        return Duration.ofMillis(Math.round(Double.parseDouble(value.trim()) * 1000));
+    }
+}

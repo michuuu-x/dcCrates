@@ -1,0 +1,413 @@
+package pl.dcplugins.crates.gui;
+
+import org.bukkit.Material;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.inventory.ItemStack;
+import pl.dcplugins.crates.config.ConfigManager;
+import pl.dcplugins.crates.config.GuiConfig;
+import pl.dcplugins.crates.config.MessagesManager;
+import pl.dcplugins.crates.config.RaritiesConfig;
+import pl.dcplugins.crates.dialog.InputRequestService;
+import pl.dcplugins.crates.hologram.HologramManager;
+import pl.dcplugins.crates.model.AnimationType;
+import pl.dcplugins.crates.model.Crate;
+import pl.dcplugins.crates.model.CrateLocation;
+import pl.dcplugins.crates.service.CrateService;
+import pl.dcplugins.crates.service.RewardPresentationService;
+import pl.dcplugins.crates.util.ItemBuilder;
+import pl.dcplugins.crates.util.Keys;
+import pl.dcplugins.crates.util.TextUtil;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Panel administracyjny edycji skrzynki: nazwa, powiązany klucz, hologram, nagrody,
+ * czas animacji, tryb animacji, bindowanie fizycznego bloku oraz usunięcie skrzynki.
+ * Wszystkie teksty/lore przycisków pochodzą z gui.yml (sekcja crate-editor), a komunikaty
+ * potwierdzeń z messages.yml. Wartości tekstowe/liczbowe pobierane są przez
+ * {@link InputRequestService} (patrz uwaga w tej klasie).
+ */
+public class CrateEditorGui extends AbstractCrateGui {
+
+    private final Crate crate;
+    private final CrateService crateService;
+    private final MessagesManager messages;
+    private final InputRequestService inputService;
+    private final GuiConfig guiConfig;
+    private final ConfigManager configManager;
+    private final HologramManager hologramManager;
+    private final RaritiesConfig raritiesConfig;
+    private final RewardPresentationService presentationService;
+    private final Keys keys;
+
+    private final int slotName;
+    private final int slotKey;
+    private final int slotHologram;
+    private final int slotDescription;
+    private final int slotRewards;
+    private final int slotAnimation;
+    private final int slotAnimationType;
+    private final int slotRarityWeights;
+    private final int slotBlockBind;
+    private final int slotBlockUnbind;
+    private final int slotBlockMaterial;
+    private final int slotPreview;
+    private final int slotCrateItem;
+    private final int slotKnockback;
+    private final int slotPermissionRequired;
+    private final int slotOpenCommands;
+    private final int slotOpenLimit;
+    private final int slotDelete;
+    private final int slotSave;
+
+    public CrateEditorGui(GuiConfig guiConfig, MessagesManager messages, InputRequestService inputService,
+                           CrateService crateService, ConfigManager configManager, HologramManager hologramManager,
+                           RaritiesConfig raritiesConfig, RewardPresentationService presentationService,
+                           Keys keys, Crate crate) {
+        this.guiConfig = guiConfig;
+        this.messages = messages;
+        this.inputService = inputService;
+        this.crateService = crateService;
+        this.configManager = configManager;
+        this.hologramManager = hologramManager;
+        this.raritiesConfig = raritiesConfig;
+        this.presentationService = presentationService;
+        this.keys = keys;
+        this.crate = crate;
+
+        ConfigurationSection section = section();
+        Map<String, String> placeholders = new HashMap<>();
+        placeholders.put("crate_name", crate.getDisplayName());
+
+        create(TextUtil.parse(section.getString("title", "<white>Edycja: <crate_name>"), placeholders), section.getInt("size", 45));
+        fillBorder(Material.matchMaterial(section.getString("border-material", "GRAY_STAINED_GLASS_PANE")));
+
+        this.slotName = section.getInt("slot-name", 10);
+        this.slotKey = section.getInt("slot-key", 12);
+        this.slotHologram = section.getInt("slot-hologram", 14);
+        this.slotDescription = section.getInt("slot-description", 17);
+        this.slotRewards = section.getInt("slot-rewards", 16);
+        this.slotAnimation = section.getInt("slot-animation", 28);
+        this.slotAnimationType = section.getInt("slot-animation-type", 29);
+        this.slotRarityWeights = section.getInt("slot-rarity-weights", 33);
+        this.slotBlockBind = section.getInt("slot-block-bind", 30);
+        this.slotBlockUnbind = section.getInt("slot-block-unbind", 31);
+        this.slotBlockMaterial = section.getInt("slot-block-material", 32);
+        this.slotPreview = section.getInt("slot-preview", 34);
+        this.slotCrateItem = section.getInt("slot-crate-item", 27);
+        this.slotKnockback = section.getInt("slot-knockback", 35);
+        this.slotPermissionRequired = section.getInt("slot-permission-required", 36);
+        this.slotOpenCommands = section.getInt("slot-open-commands", 37);
+        this.slotOpenLimit = section.getInt("slot-open-limit", 38);
+        this.slotDelete = section.getInt("slot-delete", 44);
+        this.slotSave = section.getInt("slot-save", 40);
+
+        render();
+    }
+
+    private ConfigurationSection section() {
+        return guiConfig.raw().getConfigurationSection("crate-editor");
+    }
+
+    private void render() {
+        inventory.setItem(slotName, button("slot-name", Map.of("crate_name", crate.getDisplayName())));
+        inventory.setItem(slotKey, button("slot-key", Map.of("value", crate.getKeyId() == null ? messages.raw("editor.value-not-set") : crate.getKeyId())));
+        inventory.setItem(slotHologram, button("slot-hologram", Map.of("amount", String.valueOf(crate.getHologramLines().size()))));
+        inventory.setItem(slotDescription, button("slot-description", Map.of("amount", String.valueOf(crate.getDescription().size()))));
+        inventory.setItem(slotRewards, button("slot-rewards", Map.of(
+                "amount", String.valueOf(crate.getRewards().size()),
+                "status", rewardsStatusLabel())));
+        inventory.setItem(slotAnimation, button("slot-animation", Map.of("value",
+                crate.getAnimationDurationTicks() > 0 ? String.valueOf(crate.getAnimationDurationTicks()) : messages.raw("editor.value-default"))));
+        renderAnimationTypeButton();
+        renderRarityWeightsButton();
+        inventory.setItem(slotBlockBind, button("slot-block-bind", Map.of()));
+        inventory.setItem(slotBlockUnbind, button("slot-block-unbind", Map.of()));
+        inventory.setItem(slotBlockMaterial, button("slot-block-material", Map.of("value", crate.getBlockMaterial().name())));
+        inventory.setItem(slotPreview, button("slot-preview", Map.of()));
+        renderCrateItemButton();
+        renderKnockbackButton();
+        renderPermissionRequiredButton();
+        renderOpenCommandsButton();
+        renderOpenLimitButton();
+        inventory.setItem(slotDelete, button("slot-delete", Map.of()));
+        inventory.setItem(slotSave, button("slot-save", Map.of()));
+    }
+
+    private void renderAnimationTypeButton() {
+        String label = crate.getAnimationType() == null ? messages.raw("editor.value-default") : crate.getAnimationType().name();
+        inventory.setItem(slotAnimationType, button("slot-animation-type", Map.of("value", label)));
+    }
+
+    private void renderRarityWeightsButton() {
+        Boolean override = crate.getRarityWeightsEnabled();
+        String label = override == null ? messages.raw("editor.value-default")
+                : (override ? messages.raw("editor.value-enabled") : messages.raw("editor.value-disabled"));
+        inventory.setItem(slotRarityWeights, button("slot-rarity-weights", Map.of("value", label)));
+    }
+
+    private void renderCrateItemButton() {
+        ConfigurationSection s = section();
+        String setLabel = crate.getCrateItem() == null ? messages.raw("editor.value-not-set") : crate.getCrateItem().getType().name();
+        String stackableLabel = crate.isCrateItemStackable() ? messages.raw("editor.value-enabled") : messages.raw("editor.value-disabled");
+        Map<String, String> placeholders = Map.of("value", setLabel, "stackable", stackableLabel);
+
+        List<String> lore = new ArrayList<>();
+        for (String line : s.getStringList("slot-crate-item-lore")) {
+            lore.add(resolve(line, placeholders));
+        }
+
+        ItemStack base;
+        if (crate.getCrateItem() != null) {
+            base = crate.getCrateItem().clone();
+        } else {
+            Material material = Material.matchMaterial(s.getString("slot-crate-item-material", "PLAYER_HEAD"));
+            base = new ItemStack(material == null ? Material.PLAYER_HEAD : material);
+        }
+
+        ItemStack item = new ItemBuilder(base)
+                .name(resolve(s.getString("slot-crate-item-name", "<yellow>Przedmiot skrzyni"), placeholders))
+                .lore(lore)
+                .build();
+        inventory.setItem(slotCrateItem, item);
+    }
+
+    private void renderKnockbackButton() {
+        String label = crate.isKnockbackEnabled() ? messages.raw("editor.value-enabled") : messages.raw("editor.value-disabled");
+        inventory.setItem(slotKnockback, button("slot-knockback", Map.of("value", label)));
+    }
+
+    private void renderPermissionRequiredButton() {
+        String label = crate.isPermissionRequired() ? messages.raw("editor.value-enabled") : messages.raw("editor.value-disabled");
+        inventory.setItem(slotPermissionRequired, button("slot-permission-required",
+                Map.of("value", label, "permission", crate.getPermissionNode())));
+    }
+
+    private void renderOpenCommandsButton() {
+        inventory.setItem(slotOpenCommands, button("slot-open-commands", Map.of("amount", String.valueOf(crate.getOpenCommands().size()))));
+    }
+
+    private void renderOpenLimitButton() {
+        String status = crate.isOpenLimitEnabled() ? messages.raw("editor.value-enabled") : messages.raw("editor.value-disabled");
+        inventory.setItem(slotOpenLimit, button("slot-open-limit", Map.of(
+                "status", status,
+                "cooldown", String.valueOf(crate.getOpenLimitCooldownSeconds()),
+                "amount", String.valueOf(crate.getOpenLimitAmount()))));
+    }
+
+    /**
+     * Prosta walidacja puli nagród skrzynki - obecnie sprawdza tylko, czy pula nie jest
+     * pusta (bez nagród skrzynia nie może nic wylosować).
+     */
+    private String rewardsStatusLabel() {
+        return crate.getRewards().isEmpty() ? messages.raw("editor.rewards-status-empty") : messages.raw("editor.rewards-status-ok");
+    }
+
+    /**
+     * Buduje przycisk na podstawie sekcji {@code <prefix>-material}, {@code <prefix>-name}
+     * i {@code <prefix>-lore} z gui.yml, podstawiając podane placeholdery w nazwie i lore.
+     */
+    private ItemStack button(String prefix, Map<String, String> placeholders) {
+        ConfigurationSection section = section();
+        Material material = Material.matchMaterial(section.getString(prefix + "-material", "STONE"));
+        String name = resolve(section.getString(prefix + "-name", prefix), placeholders);
+
+        List<String> lore = new ArrayList<>();
+        for (String line : section.getStringList(prefix + "-lore")) {
+            lore.add(resolve(line, placeholders));
+        }
+
+        return new ItemBuilder(material == null ? Material.STONE : material)
+                .name(name)
+                .lore(lore)
+                .build();
+    }
+
+    private String resolve(String raw, Map<String, String> placeholders) {
+        String result = raw;
+        for (Map.Entry<String, String> entry : placeholders.entrySet()) {
+            result = result.replace("<" + entry.getKey() + ">", entry.getValue());
+        }
+        return result;
+    }
+
+    @Override
+    public void onClick(InventoryClickEvent event, Player player) {
+        event.setCancelled(true);
+        int slot = event.getRawSlot();
+
+        if (slot == slotName) {
+            inputService.requestText(player, messages.raw("editor.prompt-crate-name"), value -> {
+                crate.setDisplayName(value);
+                crateService.save(crate);
+                messages.send(player, "editor.name-saved");
+            });
+        } else if (slot == slotKey) {
+            inputService.requestText(player, messages.raw("editor.prompt-crate-key"), value -> {
+                crate.setKeyId(value);
+                crateService.save(crate);
+                messages.send(player, "editor.key-saved");
+            });
+        } else if (slot == slotHologram) {
+            HologramLinesGui hologramLinesGui = new HologramLinesGui(guiConfig, messages, inputService, crateService, hologramManager, keys, crate,
+                    () -> {
+                        render();
+                        player.openInventory(inventory);
+                    });
+            player.openInventory(hologramLinesGui.getInventory());
+        } else if (slot == slotDescription) {
+            CrateDescriptionGui descriptionGui = new CrateDescriptionGui(guiConfig, messages, inputService, crateService, keys, crate,
+                    () -> {
+                        render();
+                        player.openInventory(inventory);
+                    });
+            player.openInventory(descriptionGui.getInventory());
+        } else if (slot == slotRewards) {
+            RewardListGui rewardListGui = new RewardListGui(guiConfig, messages, inputService, crateService,
+                    raritiesConfig, presentationService, keys, crate,
+                    () -> {
+                        render();
+                        player.openInventory(inventory);
+                    });
+            player.openInventory(rewardListGui.getInventory());
+        } else if (slot == slotAnimationType) {
+            AnimationType current = crate.getAnimationType();
+            AnimationType next = switch (current == null ? "NULL" : current.name()) {
+                case "NULL" -> AnimationType.GUI;
+                case "GUI" -> AnimationType.WORLD;
+                default -> null;
+            };
+            crate.setAnimationType(next);
+            crateService.save(crate);
+            renderAnimationTypeButton();
+        } else if (slot == slotRarityWeights) {
+            Boolean current = crate.getRarityWeightsEnabled();
+            Boolean next = current == null ? Boolean.TRUE : (current ? Boolean.FALSE : null);
+            crate.setRarityWeightsEnabled(next);
+            crateService.save(crate);
+            messages.send(player, "editor.rarity-weights-updated");
+            renderRarityWeightsButton();
+        } else if (slot == slotAnimation) {
+            inputService.requestNumber(player, messages.raw("editor.prompt-animation-duration"), value -> {
+                crate.setAnimationDurationTicks(value.intValue());
+                crateService.save(crate);
+                messages.send(player, "editor.animation-duration-saved");
+            });
+        } else if (slot == slotBlockBind) {
+            org.bukkit.block.Block target = player.getTargetBlockExact(configManager.getBlockBindRange());
+            if (target == null || target.getType() == Material.AIR) {
+                messages.send(player, "crate.block-not-found");
+                return;
+            }
+            boolean bound = crateService.bindBlock(target, crate.getId());
+            if (bound) {
+                CrateLocation location = new CrateLocation(target.getWorld().getName(), target.getX(), target.getY(), target.getZ(), crate.getId());
+                hologramManager.spawn(location);
+            }
+            Map<String, String> placeholders = new HashMap<>();
+            placeholders.put("id", crate.getId());
+            messages.send(player, bound ? "crate.bound" : "crate.block-already-bound", placeholders);
+        } else if (slot == slotBlockUnbind) {
+            org.bukkit.block.Block target = player.getTargetBlockExact(configManager.getBlockBindRange());
+            if (target == null || target.getType() == Material.AIR || crateService.getCrateAt(target) == null) {
+                messages.send(player, "crate.block-not-bound");
+                return;
+            }
+            CrateLocation location = new CrateLocation(target.getWorld().getName(), target.getX(), target.getY(), target.getZ(), crate.getId());
+            crateService.unbindBlock(target);
+            hologramManager.remove(location);
+            messages.send(player, "crate.unbound");
+        } else if (slot == slotBlockMaterial) {
+            ItemStack held = player.getInventory().getItemInMainHand();
+            if (held == null || held.getType() == Material.AIR) {
+                messages.send(player, "editor.hold-block-material-required");
+                return;
+            }
+            crate.setBlockMaterial(held.getType());
+            crateService.save(crate);
+            messages.send(player, "editor.block-material-saved");
+            render();
+        } else if (slot == slotPreview) {
+            CratePreviewGui previewGui = new CratePreviewGui(guiConfig, presentationService, crate,
+                    (p, mode) -> messages.send(p, "editor.preview-only"));
+            player.openInventory(previewGui.getInventory());
+        } else if (slot == slotCrateItem) {
+            ItemStack cursor = event.getCursor();
+            if (cursor != null && cursor.getType() != Material.AIR) {
+                crate.setCrateItem(cursor.clone());
+                crateService.save(crate);
+                messages.send(player, "editor.crate-item-set");
+                event.getView().setCursor(null);
+                renderCrateItemButton();
+            } else {
+                crate.setCrateItemStackable(!crate.isCrateItemStackable());
+                crateService.save(crate);
+                messages.send(player, "editor.crate-item-stackable-updated");
+                renderCrateItemButton();
+            }
+        } else if (slot == slotKnockback) {
+            crate.setKnockbackEnabled(!crate.isKnockbackEnabled());
+            crateService.save(crate);
+            messages.send(player, "editor.knockback-updated");
+            renderKnockbackButton();
+        } else if (slot == slotPermissionRequired) {
+            crate.setPermissionRequired(!crate.isPermissionRequired());
+            crateService.save(crate);
+            messages.send(player, "editor.permission-required-updated");
+            renderPermissionRequiredButton();
+        } else if (slot == slotOpenCommands) {
+            CrateCommandsGui commandsGui = new CrateCommandsGui(guiConfig, messages, inputService, crateService, keys, crate,
+                    () -> {
+                        render();
+                        player.openInventory(inventory);
+                    });
+            player.openInventory(commandsGui.getInventory());
+        } else if (slot == slotOpenLimit) {
+            ClickType click = event.getClick();
+            if (click == ClickType.SHIFT_LEFT) {
+                inputService.requestNumber(player, messages.raw("editor.prompt-open-limit-cooldown"), value -> {
+                    crate.setOpenLimitCooldownSeconds(value.intValue());
+                    crateService.save(crate);
+                    messages.send(player, "editor.open-limit-cooldown-updated");
+                    renderOpenLimitButton();
+                });
+            } else if (click == ClickType.RIGHT) {
+                inputService.requestNumber(player, messages.raw("editor.prompt-open-limit-amount"), value -> {
+                    crate.setOpenLimitAmount(value.intValue());
+                    crateService.save(crate);
+                    messages.send(player, "editor.open-limit-amount-updated");
+                    renderOpenLimitButton();
+                });
+            } else {
+                crate.setOpenLimitEnabled(!crate.isOpenLimitEnabled());
+                crateService.save(crate);
+                messages.send(player, "editor.open-limit-enabled-updated");
+                renderOpenLimitButton();
+            }
+        } else if (slot == slotDelete) {
+            List<CrateLocation> removedLocations = crateService.unbindAllForCrate(crate.getId());
+            for (CrateLocation location : removedLocations) {
+                hologramManager.remove(location);
+            }
+            crateService.delete(crate.getId());
+            Map<String, String> placeholders = new HashMap<>();
+            placeholders.put("id", crate.getId());
+            messages.send(player, "crate.deleted", placeholders);
+            player.closeInventory();
+        } else if (slot == slotSave) {
+            crateService.save(crate);
+            messages.send(player, "editor.saved");
+            player.closeInventory();
+        }
+    }
+
+    public Crate getCrate() {
+        return crate;
+    }
+}

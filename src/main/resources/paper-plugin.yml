@@ -1,0 +1,30 @@
+name: dcCrates
+version: '${version}'
+main: pl.dcplugins.Main
+api-version: '26.3'
+author: DcPlugins
+description: System skrzynek (crate) z kluczami, animacją otwierania, masowym otwieraniem i hologramami.
+
+dependencies:
+  server:
+    PlaceholderAPI:
+      load: BEFORE
+      required: false
+      join-classpath: true
+
+permissions:
+  dccrates.admin:
+    description: "Dostęp do wszystkich komend administracyjnych pluginu (tworzenie/edycja skrzynek i kluczy, bindowanie bloków, sprawdzanie kluczy innych graczy)."
+    default: op
+  dccrates.open:
+    description: "Pozwala graczowi otwierać skrzynki (z animacją, bez animacji oraz masowo)."
+    default: true
+  dccrates.reload:
+    description: "Pozwala przeładować konfigurację pluginu komendą /crates reload."
+    default: op
+  dccrates.give:
+    description: "Pozwala wydawać innym graczom klucze do skrzynek komendą /crates key give."
+    default: op
+  dccrates.crate.*:
+    description: "Dostęp do wszystkich skrzynek z włączonym wymogiem uprawnień (dccrates.crate.<id>)."
+    default: op

@@ -1,0 +1,43 @@
+# Wersja pliku - nie edytuj, służy do automatycznej migracji
+version: 1
+
+# Główna komenda pluginu (zmiany wymagają restartu serwera)
+command:
+  name: "crates" # Nazwa komendy (/crates)
+  description: "Zarządzanie skrzynkami dcCrates" # Opis w pomocy
+  aliases: # Skróty komendy
+    - "crate"
+
+# Podkomendy /crates i ich dodatkowe skróty (np. /crates przeladuj)
+subcommands:
+  reload:
+    aliases: [] # /crates reload - przeładowanie konfiguracji
+  create:
+    aliases: [] # /crates create <id> <materiał> - nowa skrzynka
+  edit:
+    aliases: [] # /crates edit <id> - edytor skrzynki
+  delete:
+    aliases: [] # /crates delete <id> - usunięcie skrzynki
+  list:
+    aliases: [] # /crates list - lista skrzynek
+  key:
+    aliases: [] # /crates key ... - zarządzanie kluczami
+  rarity:
+    aliases: [] # /crates rarity list - lista rzadkości
+  cancelinput:
+    aliases: [] # /crates cancelinput - anuluje wpisywanie wartości (przycisk "Anuluj")
+
+# Akcje /crates key ... i ich dodatkowe skróty
+key-subcommands:
+  create:
+    aliases: [] # /crates key create <id> <materiał> - nowy klucz
+  edit:
+    aliases: [] # /crates key edit <id> - edytor klucza
+  delete:
+    aliases: [] # /crates key delete <id> - usunięcie klucza
+  give:
+    aliases: [] # /crates key give <gracz> <id> <ilość> - wydanie kluczy
+  list:
+    aliases: [] # /crates key list - lista kluczy
+  balance:
+    aliases: [] # /crates key balance <id> [gracz] - stan kluczy
