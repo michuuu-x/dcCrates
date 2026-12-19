@@ -67,7 +67,9 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
   przełącznik "wirtualny" (klucz jako licznik w bazie danych zamiast fizycznego
   przedmiotu - nie da się go zgubić ani stradować), powiązana skrzynia (informacyjne,
   do lore/komunikatów), nazwa, lore, efekt świecenia, usuwanie (wymaga [Q]).
-- Wprowadzanie wartości tekstowych/liczbowych w edytorach przez czat (patrz `InputRequestService`;
+- Wprowadzanie wartości tekstowych/liczbowych w edytorach przez czat: po wpisaniu wartości menu
+  edytora otwiera się ponownie z nową wartością, a po anulowaniu („anuluj” / przycisk „Anuluj”)
+  albo złej liczbie wraca menu, z którego padło pytanie (patrz `InputRequestService`;
   klasa `PaperNativeDialogInput` zawiera szkic pod natywne Dialogi Paper do ew. podmiany).
 
 ## Komendy

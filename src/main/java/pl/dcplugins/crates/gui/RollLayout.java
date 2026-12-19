@@ -51,7 +51,12 @@ final class RollLayout {
      */
     static final int FRAME_SCALE = 3;
     static final int FRAME = MARKER_WIDTH * FRAME_SCALE;
-    static final int FRAME_HEIGHT = MARKER_HEIGHT * FRAME_SCALE;
+    /**
+     * Ramka (w skali 1) ma 1 px więcej niż wskaźnik: tekstura wskaźnika nie ma ciemnej linii u dołu (w grze daje ją
+     * pasek pod nim), więc ramka dostaje kopię górnej linii jako dolną.
+     */
+    static final int FRAME_BASE_HEIGHT = MARKER_HEIGHT + 1;
+    static final int FRAME_HEIGHT = FRAME_BASE_HEIGHT * FRAME_SCALE;
     /** Tło rzadkości w ramce: cała dziura wskaźnika od (4, 4), 16x16 (jak pole przedmiotu w slocie). */
     static final int FRAME_INSIDE = MARKER_HOLE * FRAME_SCALE;
     static final int BIG_ICON = 40;

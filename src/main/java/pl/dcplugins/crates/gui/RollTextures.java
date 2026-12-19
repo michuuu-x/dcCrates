@@ -120,7 +120,7 @@ final class RollTextures {
      * 1 px przed ikoną komórki, więc slot leży w jego dziurze). Powiększana o {@link RollLayout#FRAME_SCALE}.
      */
     private static BufferedImage frame(BufferedImage cell, BufferedImage marker) {
-        BufferedImage image = image(RollLayout.MARKER_WIDTH, RollLayout.MARKER_HEIGHT);
+        BufferedImage image = image(RollLayout.MARKER_WIDTH, RollLayout.FRAME_BASE_HEIGHT);
         Graphics2D graphics = image.createGraphics();
         // Ikona komórki zaczyna się od (ICON_INSET, 3), a dziura wskaźnika od (MARKER_HOLE, MARKER_HOLE)
         int cellX = RollLayout.MARKER_HOLE - RollLayout.ICON_INSET;
@@ -128,6 +128,11 @@ final class RollTextures {
         graphics.drawImage(cell, cellX, cellY, null);
         graphics.drawImage(marker, 0, 0, null);
         graphics.dispose();
+        // Dolna ciemna linia: kopia górnej linii wskaźnika (zamyka ramkę jak w grze pasek pod wskaźnikiem)
+        int bottom = RollLayout.FRAME_BASE_HEIGHT - 1;
+        for (int x = 0; x < RollLayout.MARKER_WIDTH && x < marker.getWidth(); x++) {
+            image.setRGB(x, bottom, marker.getRGB(x, 0));
+        }
         return image;
     }
 

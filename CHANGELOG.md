@@ -4,7 +4,15 @@ Wszystkie znaczące zmiany w tym projekcie będą dokumentowane w tym pliku.
 
 ## [Unreleased]
 
-Ukończone zadania od ostatniej wersji: 1/3
+Ukończone zadania od ostatniej wersji: 2/3
+
+### fix (okno wygranej: dolna linia ramki i podwójne przyciski)
+- Ramka wygranej ma ciemną linię także na dole (kopia górnej linii wskaźnika; tekstura wskaźnika z gry jej nie ma).
+- „Odbierz” w oknie wygranej i „Pomiń” w oknie kręcenia były rysowane dwa razy (raz w liście, raz jako przycisk wyjścia). Teraz są tylko jako przycisk wyjścia na dole (działa też Esc); „Otwórz ponownie” zostaje nad nim.
+
+### fix (edytor skrzynki nie wracał po wpisaniu wartości)
+- Po wpisaniu na czacie nazwy skrzynki, ID klucza, czasu animacji albo limitu otwarć (czas / ilość) edytor skrzynki otwiera się ponownie z nową wartością - wcześniej menu zostawało zamknięte.
+- Po anulowaniu wpisywania („anuluj” / „cancel” albo przycisk „Anuluj”) i po wpisaniu złej liczby wraca menu, z którego padło pytanie (każde menu edytora), zamiast zostawiać gracza bez menu.
 
 ### chore
 - `AGENTS.md` z powrotem w katalogu głównym projektu (zgodnie z zasadą „Always add AGENTS.md to the project”); folder `.agents/` z trzema identycznymi kopiami (`AGENTS.md`, `AGENTS1.md`, `AGENTS2.md`, wszystkie równe workspace'owemu `MOJE-PROJEKTY/AGENTS.md`) usunięty.

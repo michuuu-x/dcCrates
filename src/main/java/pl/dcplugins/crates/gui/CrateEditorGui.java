@@ -138,6 +138,12 @@ public class CrateEditorGui extends AbstractCrateGui {
         return guiConfig.raw().getConfigurationSection("crate-editor");
     }
 
+    /** Odświeża i ponownie otwiera edytor (np. po wpisaniu wartości na czacie, który zamknął menu). */
+    private void refresh(Player player) {
+        render();
+        player.openInventory(inventory);
+    }
+
     private void render() {
         inventory.setItem(slotName, button("slot-name", Map.of("crate_name", crate.getDisplayName())));
         inventory.setItem(slotKey, button("slot-key", Map.of("value", crate.getKeyId() == null ? messages.raw("editor.value-not-set") : crate.getKeyId())));
@@ -271,12 +277,14 @@ public class CrateEditorGui extends AbstractCrateGui {
                 crate.setDisplayName(value);
                 crateService.save(crate);
                 messages.send(player, "editor.name-saved");
+                refresh(player);
             });
         } else if (slot == slotKey) {
             inputService.requestText(player, messages.raw("editor.prompt-crate-key"), value -> {
                 crate.setKeyId(value);
                 crateService.save(crate);
                 messages.send(player, "editor.key-saved");
+                refresh(player);
             });
         } else if (slot == slotHologram) {
             HologramLinesGui hologramLinesGui = new HologramLinesGui(guiConfig, messages, inputService, crateService, hologramManager, keys, crate,
@@ -323,6 +331,7 @@ public class CrateEditorGui extends AbstractCrateGui {
                 crate.setAnimationDurationTicks(value.intValue());
                 crateService.save(crate);
                 messages.send(player, "editor.animation-duration-saved");
+                refresh(player);
             });
         } else if (slot == slotBlockBind) {
             org.bukkit.block.Block target = player.getTargetBlockExact(configManager.getBlockBindRange());
@@ -396,14 +405,14 @@ public class CrateEditorGui extends AbstractCrateGui {
                     crate.setOpenLimitCooldownSeconds(value.intValue());
                     crateService.save(crate);
                     messages.send(player, "editor.open-limit-cooldown-updated");
-                    renderOpenLimitButton();
+                    refresh(player);
                 });
             } else if (click == ClickType.RIGHT) {
                 inputService.requestNumber(player, messages.raw("editor.prompt-open-limit-amount"), value -> {
                     crate.setOpenLimitAmount(value.intValue());
                     crateService.save(crate);
                     messages.send(player, "editor.open-limit-amount-updated");
-                    renderOpenLimitButton();
+                    refresh(player);
                 });
             } else {
                 crate.setOpenLimitEnabled(!crate.isOpenLimitEnabled());

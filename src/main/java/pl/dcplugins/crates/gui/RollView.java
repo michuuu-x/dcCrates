@@ -97,7 +97,8 @@ public class RollView {
                 .build();
         return Dialog.create(factory -> factory.empty()
                 .base(base)
-                .type(DialogType.multiAction(List.of(skipButton)).exitAction(skipButton).columns(1).build()));
+                // Jeden przycisk "Pomiń" (też pod Esc); w multiAction przycisk wyjścia był rysowany drugi raz
+                .type(DialogType.notice(skipButton)));
     }
 
     /** Okno wygranej; bez kluczy zostaje sam przycisk "Odbierz". */
@@ -133,7 +134,6 @@ public class RollView {
 
         ActionButton claim = button(menu.claimButton(), CLAIM);
         List<ActionButton> buttons = new ArrayList<>();
-        buttons.add(claim);
         if (keysLeft > 0) {
             buttons.add(button(menu.openAgainButton(), OPEN_AGAIN));
         }
@@ -146,7 +146,9 @@ public class RollView {
                 .build();
         return Dialog.create(factory -> factory.empty()
                 .base(base)
-                .type(DialogType.multiAction(buttons).exitAction(claim).columns(buttons.size()).build()));
+                // "Odbierz" tylko jako przycisk wyjścia (na dole, też pod Esc) - w liście byłby drugi raz
+                .type(buttons.isEmpty() ? DialogType.notice(claim)
+                        : DialogType.multiAction(buttons).exitAction(claim).columns(buttons.size()).build()));
     }
 
     /** Nazwa nagrody według {@code reward-name} z dopiskiem liczby sztuk. */

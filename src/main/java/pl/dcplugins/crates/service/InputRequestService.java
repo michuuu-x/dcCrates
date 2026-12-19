@@ -8,6 +8,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.inventory.Inventory;
+import org.jetbrains.annotations.Nullable;
 import org.bukkit.plugin.java.JavaPlugin;
 import pl.dcplugins.crates.config.MessagesManager;
 import pl.dcplugins.crates.util.TextUtil;
@@ -43,14 +46,14 @@ public class InputRequestService implements Listener {
     }
 
     public void requestText(Player player, String promptRaw, Consumer<String> onInput) {
+        pending.put(player.getUniqueId(), new PendingInput(onInput, null, openMenu(player)));
         player.closeInventory();
-        pending.put(player.getUniqueId(), new PendingInput(onInput, null));
         player.sendMessage(prompt(promptRaw));
     }
 
     public void requestNumber(Player player, String promptRaw, Consumer<Double> onInput) {
+        pending.put(player.getUniqueId(), new PendingInput(null, onInput, openMenu(player)));
         player.closeInventory();
-        pending.put(player.getUniqueId(), new PendingInput(null, onInput));
         player.sendMessage(prompt(promptRaw));
     }
 
@@ -63,7 +66,8 @@ public class InputRequestService implements Listener {
     }
 
     public void cancel(Player player) {
-        pending.remove(player.getUniqueId());
+        PendingInput input = pending.remove(player.getUniqueId());
+        if (input != null) reopen(player, input);
     }
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
@@ -83,6 +87,7 @@ public class InputRequestService implements Listener {
 
             if (message.equalsIgnoreCase("anuluj") || message.equalsIgnoreCase("cancel")) {
                 messages.send(player, "input.cancelled");
+                reopen(player, input);
                 return;
             }
 
@@ -96,11 +101,22 @@ public class InputRequestService implements Listener {
                     input.numberConsumer().accept(value);
                 } catch (NumberFormatException ex) {
                     messages.send(player, "input.invalid-number");
+                    reopen(player, input);
                 }
             }
         });
     }
 
-    private record PendingInput(Consumer<String> textConsumer, Consumer<Double> numberConsumer) {
+    /** Menu otwarte w chwili pytania (wraca po anulowaniu albo złej liczbie) albo {@code null}. */
+    private static @Nullable Inventory openMenu(Player player) {
+        Inventory top = player.getOpenInventory().getTopInventory();
+        return top.getHolder() != null && top.getType() != InventoryType.CRAFTING ? top : null;
+    }
+
+    private static void reopen(Player player, PendingInput input) {
+        if (input.menu() != null && player.isOnline()) player.openInventory(input.menu());
+    }
+
+    private record PendingInput(Consumer<String> textConsumer, Consumer<Double> numberConsumer, @Nullable Inventory menu) {
     }
 }
