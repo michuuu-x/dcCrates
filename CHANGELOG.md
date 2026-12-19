@@ -6,7 +6,106 @@ Wszystkie znaczące zmiany w tym projekcie będą dokumentowane w tym pliku.
 
 Ukończone zadania od ostatniej wersji: 1/3
 
+### chore
+- `AGENTS.md` z powrotem w katalogu głównym projektu (zgodnie z zasadą „Always add AGENTS.md to the project”); folder `.agents/` z trzema identycznymi kopiami (`AGENTS.md`, `AGENTS1.md`, `AGENTS2.md`, wszystkie równe workspace'owemu `MOJE-PROJEKTY/AGENTS.md`) usunięty.
+- Nowy `.gitignore`: `build/`, `.gradle/`, `.idea/`, `*.iml`, `out/`.
+
+### feat (większa nazwa nad paskiem i osobne przyciski otwierania)
+- Nazwa nagrody nad paskiem w oknie kręcenia jest pisana powiększoną czcionką Minecrafta (nowy klucz `reward-name-scale` w `menus/roll.yml`, 1-4, domyślnie 2). Czcionka jest składana z definicji zwykłej czcionki gry (`font/include/default.json` i `space.json` wbudowane w jar z `default-pack-26.4`), więc ma te same znaki, łącznie z polskimi; tekstury znaków bierze klient. Wymaga nowej paczki zasobów.
+- Podgląd skrzynki: zamiast jednego przycisku z trzema trybami (LPM / SHIFT + LPM / PPM) są trzy osobne przyciski - „Otwórz z animacją” (slot 38), „Otwórz bez animacji” (40) i „Otwórz masowo” (42), każdy na zwykłe kliknięcie. Klucze `open-animation-*`, `open-instant-*`, `open-mass-*` w `menus/preview.yml` (slot `-1` = bez przycisku).
+- Pliki menu w wersji 4: migracja usuwa stare klucze `open-slot`, `open-item-*` z `menus/preview.yml`.
+
+### fix (komórki wystające za końcówki paska)
+- Podczas kręcenia komórka paska przy samej krawędzi wystawała z zewnętrznej strony końcówek, bo tekstura ramki osiągnięcia ma 1 px przezroczystego marginesu. Komórki wychodzące za widoczną część końcówki nie są już rysowane (to miejsce i tak zakrywa końcówka i sąsiednia komórka).
+
+### fix (tło rzadkości przy krawędzi slotu)
+- Tło rzadkości zaczynało się za ciemną krawędzią slotu z tekstury hotbara, więc z lewej i u góry zostawał pusty pasek (w ramce wygranej powiększony 3×). Teraz tło pokrywa całe pole przedmiotu 16×16 w pasku i całą dziurę wskaźnika w ramce; jasna krawędź z prawej i u dołu zostaje jak w grze. Wymaga nowej paczki zasobów u graczy.
+
+### feat (materiał bloku z ekwipunku)
+- Materiał bloku skrzynki wybiera się kliknięciem przycisku „Materiał bloku”, a potem kliknięciem bloku we własnym ekwipunku (dolna część okna edytora) zamiast trzymania go w ręce. Przedmiot, który nie jest blokiem, jest odrzucany z wiadomością `editor.block-material-not-block`.
+- `messages.yml`: nowe `editor.pick-block-material` i `editor.block-material-not-block` zamiast `editor.hold-block-material-required`.
+- Pliki menu w wersji 3: migracja zmienia niezmieniony domyślny opis przycisku „Materiał bloku” w `menus/crate-editor.yml`.
+
+### feat (dodawanie nagrody z ekwipunku)
+- Nagrodę dodaje się kliknięciem przedmiotu we własnym ekwipunku (dolna część okna listy nagród) zamiast trzymania go w ręce i klikania „Dodaj nagrodę”. Dodawany jest cały kliknięty stos (z komponentami), potem jak dotąd pytanie o szansę. Klik w „Dodaj nagrodę” pokazuje teraz podpowiedź (`editor.pick-reward-item` w `messages.yml` zamiast `editor.hold-item-required`).
+- Pliki menu w wersji 2: migracja zmienia niezmieniony domyślny opis przycisku „Dodaj nagrodę” w `menus/reward-list.yml` na nowy.
+
+### feat (powrót z edytorów do list)
+- Edytor skrzynki ma przycisk „« Powrót” do listy skrzynek (`slot-back`, domyślnie 41), a edytor klucza - do listy kluczy (`slot-back`, domyślnie 26). Wygląd w `slot-back-material`, `-name`, `-lore` w `menus/crate-editor.yml` i `menus/key-editor.yml`; nowe klucze dopisują się same do istniejących plików.
+
+### feat (przycisk menu głównego w edytorze)
+- Każde menu edytora ma przycisk „« Menu główne” (kompas), który wraca do menu głównego `/crates`. Wcześniej listy skrzynek i kluczy oraz edytory skrzynki i klucza nie miały żadnego powrotu, a podmenu wracały tylko o jeden poziom.
+- Nowy plik `menus/global.yml` (ustawienia wspólne dla menu): wygląd przycisku w `main-menu-button`. Slot w każdym pliku menu: `main-menu-slot` (`-1` = bez przycisku), dopisywany automatycznie do istniejących plików.
+- Kliknięcie obsługuje centralnie `InventoryListener`; przycisk wstawia `AbstractCrateGui`.
+
+### fix (stara paczka u graczy po starcie)
+- Paczka budowana w tle przy starcie serwera była gotowa kilka sekund po Nexo, więc Nexo wysyłało graczom poprzednią wersję. Okno ROLL rysowało wtedy znaki nowej wersji starymi teksturami: ramka wygranej bez koloru rzadkości, biały kwadrat zamiast wskaźnika, pełne kolory slotów. Przy starcie paczka jest znowu budowana od razu (w tle tylko `/crates reload` i `/crates pack`).
+- `paper-plugin.yml`: Nexo jako opcjonalna zależność z `load: AFTER` - startuje po dcCrates, gdy skopiowana paczka jest już na miejscu.
+- Log po skopiowaniu paczki przypomina o przeładowaniu jej w docelowym pluginie.
+
+### feat (ramka wygranej z tekstur hotbara)
+- Ramka wygranej to teraz wybrany slot paska szybkiego wyboru (slot z `hud/hotbar.png` pod `hud/hotbar_selection.png`) powiększony 3×, zamiast ramki na przedmiot z drewna i skóry. W środku to samo półprzezroczyste tło rzadkości z gradientem co w pasku (`rarity-opacity-top`/`-bottom`).
+- Tekstury `block/birch_planks` i `block/item_frame` nie są już używane w oknie ROLL.
+
+### feat (pasek ROLL z tekstur hotbara)
+- **Pasek slotów jak pasek szybkiego wyboru**: komórki z `hud/hotbar.png` przesuwają się razem z nagrodami i tworzą ciągły pasek, wskaźnik to `hud/hotbar_selection.png` ustawiony jak w grze, a końcówki paska to ramka osiągnięcia `advancements/task_frame_unobtained.png` (zachodzą 2 px na pasek).
+- **Przejrzyste tło rzadkości**: zamiast jednolitego wypełnienia z kryciem 80% (prawie nieprzejrzystego) wnętrze slotu ma gradient przezroczystości - nowe klucze `rarity-opacity-top` (20%) i `rarity-opacity-bottom` (70%) w `menus/roll.yml` zastępują `rarity-opacity`.
+- `menus/roll.yml` w wersji 4: migracja zmienia niezmienione domyślne `colors.strip` i `colors.panel` na `#FFFFFF` (oryginalne kolory tekstur) i usuwa `rarity-opacity`.
+
+### fix (ostre bloki w ramce wygranej)
+- **Rozmyty blok w ramce wygranej**: ikona 3D była renderowana w 64 px i rozciągana przez klienta 2,5-4×, więc piksele tekstury wychodziły nierówne. Teraz każda ikona 3D ma dwie wersje renderowane osobno w wysokiej rozdzielczości: do slotu i do ramki (`font/icons/big/`). Ostrość ustawia nowy klucz `block-model-detail` w `icons.yml` (1-4, domyślnie 3 = ok. 9 MB ikon w paczce).
+- Nad paskiem i pod ramką pokazywała się nazwa materiału (`DIRT`), bo edytor zapisuje ją jako nazwę nagrody dodanej z przedmiotu bez nazwy. Taka nazwa jest teraz traktowana jak brak nazwy - okno ROLL pokazuje nazwę przedmiotu w języku gracza.
+
+### perf
+- Paczka zasobów (start, `/crates reload`, `/crates pack`) budowana w tle zamiast na głównym wątku - render ikon 3D trwa kilka sekund i zatrzymywał serwer. Do końca budowania okno ROLL używa poprzednich ikon; `/crates pack` wysyła nową wiadomość `command.pack-building`, a wynik po zakończeniu.
+- Ikony w pamięci trzymane jako gotowe PNG zamiast obrazów.
+
+### refactor (zgodność z AGENTS.md)
+- **Jeden plik na menu**: wspólny `gui.yml` rozdzielony na `menus/<menu>.yml` (16 plików, każdy z `version`). Przy pierwszym starcie stary `gui.yml` z serwera jest rozdzielany na nowe pliki z zachowaniem zmian admina i zmieniany na `gui.yml.old`; kod menu bez zmian (`GuiConfig` składa pliki w pamięci).
+- W plikach menu komentarz przy każdym kluczu, kolory `<red>` zamienione na `<color:#f01f1f>`, a dwukropki, myślniki i nawiasy na `<dark_gray>`; w opisie trybu animacji w edytorze dopisany tryb ROLL.
+- **Tylko pakiety warstwowe**: `animation/` (`CrateOpenAnimation`, `ItemDisplayRouletteAnimation`), `dialog/InputRequestService` i `hologram/HologramManager` -> `service/`; `dialog/PaperNativeDialogInput` -> `gui/`; `hook/PlaceholderApiHook` -> `integration/`; `storage/` (`DatabaseManager`, repozytoria) -> `model/`. Usunięty pusty folder `{config,model,...}` po błędnym `mkdir`.
+
+### feat (bloki 3D i sloty w oknie ROLL)
+- **Bloki jako ikony 3D jak w ekwipunku**: plugin rysuje je z modeli Minecrafta (definicje `items/*.json` i `models/block/**` z `default-pack-26.4` wbudowane w jar) - obrót i skala z `display.gui`, cieniowanie ścian, barwienie trawy (mapa kolorów) i liści, przezroczyste szkło; działa dla pełnych bloków, schodów, płyt, płotów itd. Bloki z modelem specjalnym (skrzynie, drzwi) zostają płaskie. Przełącznik `block-models` w `icons.yml` (brak klucza = włączone).
+- **Tło rzadkości z kryciem 80%**: slot wygląda jak w ekwipunku (bez barwienia), a w jego środku jest tło w kolorze rzadkości - nowy klucz `rarity-opacity` w `menus/roll.yml` (domyślnie 80 %).
+- **Większe okno wygranej**: ramka 72 px (×skala) zamiast 60, przedmiot w niej mniejszy (40 px zamiast 48 - ok. 55% ramki, jak w ramce w świecie); osobny odstęp od góry okna wygranej `result-top-padding` (35), okno kręcenia `top-padding` domyślnie 70.
+- **Naprawione okno wygranej przy masowym otwieraniu**: ramki nie mieściły się w szerokości okna, linia się zawijała i ramki nachodziły na siebie. Okno jest teraz tak szerokie jak rząd ramek, a przy większej liczbie nagród ramki idą w kolejne rzędy (nowy klucz `frames-per-row`, domyślnie 5; ograniczane tak, żeby rząd zmieścił się w oknie).
+- `menus/roll.yml` w wersji 3: nowe klucze dopisywane same, stare wartości domyślne (`top-padding: 45`, `colors.default-slot: '#B6B6B6'`) zamieniane na nowe (70, `'#8B8B8B'`).
+
+### feat (powiększone okno ROLL)
+- **Większe okno ROLL na środku ekranu**: nowe klucze w `menus/roll.yml` (wersja 2, dopisywane same) - `scale` (domyślnie 2: pasek, sloty, wskaźnik, ikony, cyfry i ramka wygranej 2× większe; tekstury powiększane bez wygładzania, więc zostają ostre) i `top-padding` (domyślnie 45 px odstępu od góry okna, żeby pasek był na środku ekranu, a nie u góry).
+
+### fix
+- Nad paskiem i pod ramką wygranej pokazywała się nazwa materiału (`GRASS_BLOCK`), gdy nagroda nie miała własnej nazwy - teraz nazwa przedmiotu w języku gracza (np. "Blok trawy").
+- **Okno ROLL się nie otwierało**
+- **Okno ROLL się nie otwierało** (`IllegalArgumentException: Dialogs that pause the game must use after_action values that unpause it`): oba okna ROLL mają teraz `pause(false)`, bo Paper nie pozwala na pauzujące okno z `after_action: NONE`.
+- Gdy okna ROLL nie da się pokazać, otwieranie kończy się od razu wydaniem nagród (z ostrzeżeniem w konsoli) - wcześniej gracz tracił pobrany klucz, a jego zawieszona sesja blokowała kolejne otwieranie ROLL do restartu.
+
+### style
+- **Tekstury Minecrafta w oknie ROLL**: slot nagrody to slot ekwipunku (`gui/sprites/container/slot.png`, barwiony kolorem rzadkości), wskaźnik to ramka wybranego slotu paska szybkiego wyboru (`gui/sprites/hud/hotbar_selection.png`), a ramka z wygraną to ramka na przedmiot złożona jak w grze z `block/birch_planks` i `block/item_frame` (zamiast tekstur rysowanych przez plugin). Wymiary paska dopasowane do paska szybkiego wyboru (slot 18 px co 20 px). Usunięte klucze `colors.frame-border` / `colors.frame-background`, `colors.default-slot` domyślnie `#B6B6B6` (szary jak w ekwipunku).
+
+### feat
+- **Animacja otwierania ROLL w oknie dialogowym** (`animation.type: ROLL` albo per-skrzynka w edytorze: domyślny -> GUI -> WORLD -> ROLL). Pasek slotów z tłem w kolorze rzadkości i liczbą sztuk przewija się i zwalnia pod grubszą, pustą w środku ramką-wskaźnikiem, nad paskiem nazwa nagrody pod wskaźnikiem, przycisk "Pomiń". Potem okno wygranej: przedmiot powiększony w ramce, nazwa, ile kluczy zostało (polska odmiana) i przyciski "Odbierz" / "Otwórz ponownie" (bez kluczy zostaje sam "Odbierz"). Masowe otwieranie w trybie ROLL: rząd paska na skrzynkę i ramki obok siebie w wyniku.
+- Nagrody ROLL wydawane dopiero przy odbiorze; nieodebrane trafiają do gracza same po `animation.roll.claim-timeout-seconds`, przy wyjściu z serwera i przy wyłączeniu pluginu.
+- **Paczka zasobów pluginu** (`config.yml` -> `resource-pack`): czcionki z teksturami okna, ikonami przedmiotów (tekstury Minecrafta wbudowane w jar, mapowanie w nowym `icons.yml`) i cyframi; budowana przy starcie i po `/crates reload`, zip z `.sha1`, opcjonalna kopia do Nexo i przezroczysty przycisk ostrzeżenia w rogu okien dialogowych.
+- Komenda `/crates pack` (uprawnienie `dccrates.pack`) - budowanie paczki na żądanie.
+- Nowy plik `menus/roll.yml` (napisy, kolory, przyciski okna ROLL) i klucz `color` w `rarities.yml` (tło slotu; dopisywany domyślnym rzadkościom przez migrację v2).
+- Sekcja `number-formatting` w `config.yml` i `NumberFormatter` (liczby w oknie ROLL).
+
 ### build
+- **Wersja `0.1.0-b7`** (3 ukończone zadania od `0.1.0-b6`). Jar: `build/libs/dcCrates-0.1.0-b7.jar`.
+- Do jara dołączane `font/include/default.json` i `space.json` z `default-pack-26.4` (folder `vanilla-fonts/`).
+- **Wersja `0.1.0-b6`** (3 ukończone zadania od `0.1.0-b5`). Jar: `build/libs/dcCrates-0.1.0-b6.jar`.
+- **Wersja `0.1.0-b5`** (3 ukończone zadania od `0.1.0-b4`). Jar: `build/libs/dcCrates-0.1.0-b5.jar`.
+- **Wersja `0.1.0-b4`** (3 ukończone zadania od `0.1.0-b3`). Jar: `build/libs/dcCrates-0.1.0-b4.jar`.
+- Do jara dołączane `gui/sprites/hud/hotbar.png` i `gui/sprites/advancements/task_frame_unobtained.png` (zamiast `container/slot.png`).
+- **Wersja `0.1.0-b3`** (3 ukończone zadania od `0.1.0-b2`). Jar: `build/libs/dcCrates-0.1.0-b3.jar`.
+- Do jara dołączane z `default-pack-26.4`: `items/*.json`, `models/block/**/*.json` (folder `vanilla-models/`) i `textures/colormap/grass.png`.
+- **Wersja `0.1.0-b2`** (3 ukończone zadania od `0.1.0-b1`). Jar: `build/libs/dcCrates-0.1.0-b2.jar`.
+- Do jara dołączane także `gui/sprites/container/slot.png` i `gui/sprites/hud/hotbar_selection.png` z `default-pack-26.4`.
+- **Gradle 9.9.4** (wrapper był 9.9.1), zgodnie z nowym `AGENTS.md`; `AGENTS.md` w projekcie zaktualizowany do kopii z workspace.
+- Tekstury `item/`, `block/` i `font/ascii.png` z `default-pack-26.4` dołączane do jara (`vanilla-textures/`).
+- `config.yml` v3 (nowe sekcje `animation.roll`, `number-formatting`, `resource-pack` dopisywane automatycznie).
 - **Wersjonowanie beta**: wersja przeniesiona z `build.gradle.kts` do nowego `gradle.properties` (`version=0.1.0-b1`, `group=DcPlugins`). Jar: `build/libs/dcCrates-0.1.0-b1.jar`.
 - **Gradle 9.9.1**: dodano wrapper (`gradlew`, `gradlew.bat`, `gradle/wrapper`), shadow `9.6.1`.
 - **Paper `26.3.build.+`** (było `26.2.build.+`), `api-version: '26.3'` w `paper-plugin.yml`.
@@ -21,7 +120,7 @@ Ukończone zadania od ostatniej wersji: 1/3
 - **Migracja configów**: `config.yml`, `messages.yml`, `gui.yml` i `command-settings.yml` dopisują brakujące klucze (z komentarzami) z domyślnych plików (`YamlUpdater`). `config.yml` i `messages.yml` mają `version: 2`.
 - Zastąpiono przestarzałe `InventoryClickEvent#setCursor` przez `getView().setCursor` w edytorach skrzynki, klucza i nagrody.
 
-### feat
+### feat (dostosowanie do AGENTS.md)
 - **PlaceholderAPI**: nowy `PlaceholderApiHook` (opcjonalna zależność w `paper-plugin.yml`) - placeholdery `%...%` w wiadomościach i liniach hologramów. Przy starcie logowane `Detected: PlaceholderAPI (<wersja>)`.
 - **Pełne opcje hologramów (TextDisplay)** w `config.yml` -> `hologram`: `background`, `shadow`, `see-through`, `scale`, `offset.x/y/z`, `facing`, `billboard-type`, `alignment`, `visibility-distance`, `update-interval-ticks` (dawne `line-offset-y` i `refresh-interval-ticks` migrowane). Hologramy faktycznie odświeżają tekst co `update-interval-ticks` (wcześniej zadanie odświeżania było puste).
 - **Uprawnienie `dccrates.crate.*`** zadeklarowane w `paper-plugin.yml` (dostęp do wszystkich skrzynek z wymogiem uprawnień).

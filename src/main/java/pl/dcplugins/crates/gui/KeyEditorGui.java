@@ -8,7 +8,7 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import pl.dcplugins.crates.config.GuiConfig;
 import pl.dcplugins.crates.config.MessagesManager;
-import pl.dcplugins.crates.dialog.InputRequestService;
+import pl.dcplugins.crates.service.InputRequestService;
 import pl.dcplugins.crates.model.CrateKey;
 import pl.dcplugins.crates.service.KeyService;
 import pl.dcplugins.crates.util.ItemBuilder;
@@ -23,7 +23,7 @@ import java.util.Map;
  * Panel administracyjny edycji klucza: przedmiot (upuść, aby zmienić + PPM przełącza
  * stackowanie), nazwa, lore, efekt świecenia oraz przełącznik "wirtualny" (klucz jako
  * licznik w bazie danych zamiast fizycznego przedmiotu). Wszystkie teksty/lore z
- * gui.yml (sekcja key-editor), komunikaty z messages.yml.
+ * menus/key-editor.yml, komunikaty z messages.yml.
  */
 public class KeyEditorGui extends AbstractCrateGui {
 
@@ -41,9 +41,13 @@ public class KeyEditorGui extends AbstractCrateGui {
     private final int slotGlow;
     private final int slotSave;
     private final int slotDelete;
+    private final int slotBack;
+    /** Powrót do listy kluczy. */
+    private final Runnable onBack;
 
     public KeyEditorGui(GuiConfig guiConfig, MessagesManager messages, InputRequestService inputService,
-                         KeyService keyService, CrateKey key) {
+                         KeyService keyService, CrateKey key, Runnable onBack) {
+        this.onBack = onBack;
         this.guiConfig = guiConfig;
         this.messages = messages;
         this.inputService = inputService;
@@ -56,6 +60,7 @@ public class KeyEditorGui extends AbstractCrateGui {
 
         create(TextUtil.parse(section.getString("title", "<white>Edycja klucza: <key_name>"), placeholders), section.getInt("size", 27));
         fillBorder(Material.matchMaterial(section.getString("border-material", "GRAY_STAINED_GLASS_PANE")));
+        placeMainMenuButton(guiConfig, section);
 
         this.slotMaterial = section.getInt("slot-material", 10);
         this.slotVirtual = section.getInt("slot-virtual", 9);
@@ -65,6 +70,7 @@ public class KeyEditorGui extends AbstractCrateGui {
         this.slotGlow = section.getInt("slot-glow", 16);
         this.slotSave = section.getInt("slot-save", 22);
         this.slotDelete = section.getInt("slot-delete", 24);
+        this.slotBack = section.getInt("slot-back", 26);
 
         render();
     }
@@ -81,6 +87,7 @@ public class KeyEditorGui extends AbstractCrateGui {
         inventory.setItem(slotLore, button("slot-lore", Map.of("amount", String.valueOf(key.getLore().size()))));
         renderGlowButton();
         inventory.setItem(slotSave, button("slot-save", Map.of()));
+        inventory.setItem(slotBack, button("slot-back", Map.of()));
         inventory.setItem(slotDelete, button("slot-delete", Map.of()));
     }
 
@@ -196,6 +203,8 @@ public class KeyEditorGui extends AbstractCrateGui {
         } else if (slot == slotGlow) {
             key.setGlow(!key.isGlow());
             save(player);
+        } else if (slot == slotBack) {
+            onBack.run();
         } else if (slot == slotSave) {
             keyService.getKeysConfig().put(key);
             keyService.getKeysConfig().save();

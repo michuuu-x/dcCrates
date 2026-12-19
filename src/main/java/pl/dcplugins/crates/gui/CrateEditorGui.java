@@ -1,6 +1,7 @@
 package pl.dcplugins.crates.gui;
 
 import org.bukkit.Material;
+import org.jetbrains.annotations.Nullable;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -10,8 +11,8 @@ import pl.dcplugins.crates.config.ConfigManager;
 import pl.dcplugins.crates.config.GuiConfig;
 import pl.dcplugins.crates.config.MessagesManager;
 import pl.dcplugins.crates.config.RaritiesConfig;
-import pl.dcplugins.crates.dialog.InputRequestService;
-import pl.dcplugins.crates.hologram.HologramManager;
+import pl.dcplugins.crates.service.InputRequestService;
+import pl.dcplugins.crates.service.HologramManager;
 import pl.dcplugins.crates.model.AnimationType;
 import pl.dcplugins.crates.model.Crate;
 import pl.dcplugins.crates.model.CrateLocation;
@@ -29,7 +30,7 @@ import java.util.Map;
 /**
  * Panel administracyjny edycji skrzynki: nazwa, powiązany klucz, hologram, nagrody,
  * czas animacji, tryb animacji, bindowanie fizycznego bloku oraz usunięcie skrzynki.
- * Wszystkie teksty/lore przycisków pochodzą z gui.yml (sekcja crate-editor), a komunikaty
+ * Wszystkie teksty/lore przycisków pochodzą z menus/<menu>.yml (plik crate-editor), a komunikaty
  * potwierdzeń z messages.yml. Wartości tekstowe/liczbowe pobierane są przez
  * {@link InputRequestService} (patrz uwaga w tej klasie).
  */
@@ -65,11 +66,17 @@ public class CrateEditorGui extends AbstractCrateGui {
     private final int slotOpenLimit;
     private final int slotDelete;
     private final int slotSave;
+    private final int slotBack;
+    /** Powrót do listy skrzynek. */
+    private final Runnable onBack;
+    /** Po kliknięciu "Materiał bloku": czeka na klik przedmiotu w ekwipunku gracza. */
+    private boolean pickingBlockMaterial;
 
     public CrateEditorGui(GuiConfig guiConfig, MessagesManager messages, InputRequestService inputService,
                            CrateService crateService, ConfigManager configManager, HologramManager hologramManager,
                            RaritiesConfig raritiesConfig, RewardPresentationService presentationService,
-                           Keys keys, Crate crate) {
+                           Keys keys, Crate crate, Runnable onBack) {
+        this.onBack = onBack;
         this.guiConfig = guiConfig;
         this.messages = messages;
         this.inputService = inputService;
@@ -87,6 +94,7 @@ public class CrateEditorGui extends AbstractCrateGui {
 
         create(TextUtil.parse(section.getString("title", "<white>Edycja: <crate_name>"), placeholders), section.getInt("size", 45));
         fillBorder(Material.matchMaterial(section.getString("border-material", "GRAY_STAINED_GLASS_PANE")));
+        placeMainMenuButton(guiConfig, section);
 
         this.slotName = section.getInt("slot-name", 10);
         this.slotKey = section.getInt("slot-key", 12);
@@ -107,7 +115,22 @@ public class CrateEditorGui extends AbstractCrateGui {
         this.slotOpenLimit = section.getInt("slot-open-limit", 38);
         this.slotDelete = section.getInt("slot-delete", 44);
         this.slotSave = section.getInt("slot-save", 40);
+        this.slotBack = section.getInt("slot-back", 41);
 
+        render();
+    }
+
+    /** Materiał bloku skrzynki z klikniętego przedmiotu w ekwipunku; musi to być blok, który da się postawić. */
+    private void pickBlockMaterial(Player player, @Nullable ItemStack clicked) {
+        if (clicked == null || clicked.getType().isAir()) return;
+        if (!clicked.getType().isBlock()) {
+            messages.send(player, "editor.block-material-not-block");
+            return;
+        }
+        pickingBlockMaterial = false;
+        crate.setBlockMaterial(clicked.getType());
+        crateService.save(crate);
+        messages.send(player, "editor.block-material-saved");
         render();
     }
 
@@ -138,6 +161,7 @@ public class CrateEditorGui extends AbstractCrateGui {
         renderOpenLimitButton();
         inventory.setItem(slotDelete, button("slot-delete", Map.of()));
         inventory.setItem(slotSave, button("slot-save", Map.of()));
+        inventory.setItem(slotBack, button("slot-back", Map.of()));
     }
 
     private void renderAnimationTypeButton() {
@@ -211,7 +235,7 @@ public class CrateEditorGui extends AbstractCrateGui {
 
     /**
      * Buduje przycisk na podstawie sekcji {@code <prefix>-material}, {@code <prefix>-name}
-     * i {@code <prefix>-lore} z gui.yml, podstawiając podane placeholdery w nazwie i lore.
+     * i {@code <prefix>-lore} z menus/crate-editor.yml, podstawiając podane placeholdery w nazwie i lore.
      */
     private ItemStack button(String prefix, Map<String, String> placeholders) {
         ConfigurationSection section = section();
@@ -281,6 +305,7 @@ public class CrateEditorGui extends AbstractCrateGui {
             AnimationType next = switch (current == null ? "NULL" : current.name()) {
                 case "NULL" -> AnimationType.GUI;
                 case "GUI" -> AnimationType.WORLD;
+                case "WORLD" -> AnimationType.ROLL;
                 default -> null;
             };
             crate.setAnimationType(next);
@@ -324,15 +349,11 @@ public class CrateEditorGui extends AbstractCrateGui {
             hologramManager.remove(location);
             messages.send(player, "crate.unbound");
         } else if (slot == slotBlockMaterial) {
-            ItemStack held = player.getInventory().getItemInMainHand();
-            if (held == null || held.getType() == Material.AIR) {
-                messages.send(player, "editor.hold-block-material-required");
-                return;
-            }
-            crate.setBlockMaterial(held.getType());
-            crateService.save(crate);
-            messages.send(player, "editor.block-material-saved");
-            render();
+            // Następny klik w ekwipunek gracza (dolna część okna) wybiera materiał bloku
+            pickingBlockMaterial = true;
+            messages.send(player, "editor.pick-block-material");
+        } else if (slot >= inventory.getSize()) {
+            if (pickingBlockMaterial) pickBlockMaterial(player, event.getCurrentItem());
         } else if (slot == slotPreview) {
             CratePreviewGui previewGui = new CratePreviewGui(guiConfig, presentationService, crate,
                     (p, mode) -> messages.send(p, "editor.preview-only"));
@@ -400,6 +421,8 @@ public class CrateEditorGui extends AbstractCrateGui {
             placeholders.put("id", crate.getId());
             messages.send(player, "crate.deleted", placeholders);
             player.closeInventory();
+        } else if (slot == slotBack) {
+            onBack.run();
         } else if (slot == slotSave) {
             crateService.save(crate);
             messages.send(player, "editor.saved");

@@ -1,0 +1,17 @@
+# Wersja pliku - nie edytuj, służy do automatycznej migracji
+version: 4
+
+# Menu główne edytora (/crates editor)
+title: "<white>dcCrates <dark_gray>-</dark_gray> <gray>Menu główne" # Tytuł
+size: 27 # Rozmiar (wielokrotność 9)
+border-material: GRAY_STAINED_GLASS_PANE # Wypełnienie pustych slotów
+slot-crates: 10 # Slot przycisku listy skrzynek
+slot-crates-material: SPAWNER # Przedmiot przycisku listy skrzynek
+slot-crates-name: "<yellow>Zarządzaj skrzynkami" # Nazwa przycisku listy skrzynek
+slot-crates-lore: # Opis przycisku listy skrzynek
+  - "<gray>Kliknij, aby otworzyć listę skrzynek"
+slot-keys: 16 # Slot przycisku listy kluczy
+slot-keys-material: TRIPWIRE_HOOK # Przedmiot przycisku listy kluczy
+slot-keys-name: "<yellow>Zarządzaj kluczami" # Nazwa przycisku listy kluczy
+slot-keys-lore: # Opis przycisku listy kluczy
+  - "<gray>Kliknij, aby otworzyć listę kluczy"

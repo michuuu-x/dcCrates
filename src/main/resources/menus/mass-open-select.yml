@@ -1,0 +1,14 @@
+# Wersja pliku - nie edytuj, służy do automatycznej migracji
+version: 4
+
+# Wybór liczby skrzynek przy masowym otwieraniu (PPM w podglądzie)
+title: "<white>Ile skrzynek otworzyć?" # Tytuł
+size: 27 # Rozmiar (wielokrotność 9)
+border-material: GRAY_STAINED_GLASS_PANE # Wypełnienie pustych slotów
+amount-item-material: CHEST # Przedmiot opcji liczby
+amount-item-name: "<color:#05fa11>Otwórz <dark_gray>x</dark_gray><amount>" # Nazwa opcji (<amount>)
+amount-item-lore: # Opis opcji (<amount>)
+  - "<gray>Koszt<dark_gray>:</dark_gray> <white><amount> kluczy"
+  - ""
+  - "<gray>Kliknij, aby otworzyć"
+start-slot: 11 # Slot pierwszej opcji (kolejne obok)

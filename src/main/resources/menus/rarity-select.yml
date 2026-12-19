@@ -1,0 +1,17 @@
+# Wersja pliku - nie edytuj, służy do automatycznej migracji
+version: 4
+
+# Wybór rzadkości nagrody
+title: "<white>Wybierz rzadkość" # Tytuł
+size: 27 # Rozmiar (wielokrotność 9)
+border-material: GRAY_STAINED_GLASS_PANE # Wypełnienie pustych slotów
+rarity-slots: [10, 11, 12, 13, 14, 15, 16] # Sloty rzadkości
+rarity-item-material: PAPER # Przedmiot rzadkości
+none-slot: 21 # Slot opcji "brak rzadkości"
+none-item-material: GRAY_DYE # Przedmiot opcji "brak rzadkości"
+none-item-name: "<gray>Brak rzadkości" # Nazwa opcji "brak rzadkości"
+back-slot: 26 # Slot przycisku powrotu
+back-item-material: ARROW # Przedmiot przycisku powrotu
+back-item-name: "<gray>« Powrót" # Nazwa przycisku powrotu
+
+main-menu-slot: 18 # Slot przycisku powrotu do menu głównego edytora (-1 = bez przycisku; wygląd w global.yml)

@@ -13,12 +13,19 @@ import pl.dcplugins.crates.config.CommandSettings;
 import pl.dcplugins.crates.config.ConfigManager;
 import pl.dcplugins.crates.config.CratesConfig;
 import pl.dcplugins.crates.config.GuiConfig;
+import pl.dcplugins.crates.config.IconsConfig;
 import pl.dcplugins.crates.config.KeysConfig;
 import pl.dcplugins.crates.config.MessagesManager;
 import pl.dcplugins.crates.config.RaritiesConfig;
-import pl.dcplugins.crates.dialog.InputRequestService;
-import pl.dcplugins.crates.hologram.HologramManager;
-import pl.dcplugins.crates.hook.PlaceholderApiHook;
+import pl.dcplugins.crates.config.RollMenuConfig;
+import pl.dcplugins.crates.gui.RollView;
+import pl.dcplugins.crates.listener.RollListener;
+import pl.dcplugins.crates.service.NumberFormatter;
+import pl.dcplugins.crates.service.ResourcePackService;
+import pl.dcplugins.crates.service.RollService;
+import pl.dcplugins.crates.service.InputRequestService;
+import pl.dcplugins.crates.service.HologramManager;
+import pl.dcplugins.crates.integration.PlaceholderApiHook;
 import pl.dcplugins.crates.listener.BlockInteractListener;
 import pl.dcplugins.crates.listener.InventoryListener;
 import pl.dcplugins.crates.service.CrateOpenService;
@@ -27,9 +34,9 @@ import pl.dcplugins.crates.service.KeyService;
 import pl.dcplugins.crates.service.OpenLimitService;
 import pl.dcplugins.crates.service.RewardPresentationService;
 import pl.dcplugins.crates.service.RewardService;
-import pl.dcplugins.crates.storage.CrateLocationRepository;
-import pl.dcplugins.crates.storage.DatabaseManager;
-import pl.dcplugins.crates.storage.VirtualKeyRepository;
+import pl.dcplugins.crates.model.CrateLocationRepository;
+import pl.dcplugins.crates.model.DatabaseManager;
+import pl.dcplugins.crates.model.VirtualKeyRepository;
 import pl.dcplugins.crates.util.Keys;
 import pl.dcplugins.crates.util.PluginLogger;
 
@@ -50,6 +57,10 @@ public class Main extends JavaPlugin {
     private CrateService crateService;
     private HologramManager hologramManager;
     private PluginLogger pluginLogger;
+    private IconsConfig iconsConfig;
+    private RollMenuConfig rollMenuConfig;
+    private ResourcePackService resourcePackService;
+    private RollService rollService;
 
     @Override
     public void onEnable() {
@@ -65,6 +76,8 @@ public class Main extends JavaPlugin {
         this.cratesConfig = new CratesConfig(this);
         this.keysConfig = new KeysConfig(this);
         this.raritiesConfig = new RaritiesConfig(this);
+        this.iconsConfig = new IconsConfig(this);
+        this.rollMenuConfig = new RollMenuConfig(this);
 
         loadConfigs();
         applyLogLevels();
@@ -87,18 +100,27 @@ public class Main extends JavaPlugin {
         this.hologramManager = new HologramManager(this, configManager, messagesManager, crateService, placeholderApiHook);
         InputRequestService inputRequestService = new InputRequestService(this, messagesManager, commandSettings.getName());
 
-        Bukkit.getPluginManager().registerEvents(new InventoryListener(), this);
+        // Animacja ROLL: paczka zasobów (budowana od razu, żeby okno miało atlasy) i okna dialogowe
+        this.resourcePackService = new ResourcePackService(this, configManager, iconsConfig, rollMenuConfig, pluginLogger);
+        resourcePackService.buildOnStartup();
+        RollView rollView = new RollView(rollMenuConfig, raritiesConfig, new NumberFormatter(configManager));
+        this.rollService = new RollService(this, configManager, crateOpenService, rewardService, resourcePackService,
+                rollView, pluginLogger);
+
         Bukkit.getPluginManager().registerEvents(
                 new BlockInteractListener(this, guiConfig, configManager, messagesManager, crateService, keyService,
-                        crateOpenService, rewardService, presentationService, keys),
+                        crateOpenService, rewardService, presentationService, keys, rollService),
                 this
         );
+        Bukkit.getPluginManager().registerEvents(new RollListener(this, rollService), this);
 
         CratesCommand cratesCommand = new CratesCommand(
                 configManager, commandSettings, messagesManager, guiConfig, crateService, keyService, keysConfig,
-                raritiesConfig, presentationService, hologramManager, inputRequestService, keys, this::reloadAll
+                raritiesConfig, presentationService, hologramManager, inputRequestService, keys, resourcePackService,
+                this::reloadAll
         );
         registerCommand(cratesCommand);
+        Bukkit.getPluginManager().registerEvents(new InventoryListener(cratesCommand::openMainMenu), this);
 
         // 1 tick po starcie: światy i wszystkie pluginy (np. PlaceholderAPI) są już załadowane
         Bukkit.getScheduler().runTask(this, () -> {
@@ -110,6 +132,9 @@ public class Main extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (rollService != null) {
+            rollService.shutdown();
+        }
         if (hologramManager != null) {
             hologramManager.stopAutoRefresh();
             hologramManager.removeAll();
@@ -127,6 +152,8 @@ public class Main extends JavaPlugin {
         cratesConfig.load();
         keysConfig.load();
         raritiesConfig.load();
+        iconsConfig.load();
+        rollMenuConfig.load();
     }
 
     private void applyLogLevels() {
@@ -140,6 +167,7 @@ public class Main extends JavaPlugin {
         hologramManager.removeAll();
         hologramManager.spawnAll();
         hologramManager.startAutoRefresh();
+        resourcePackService.rebuild();
     }
 
     private void registerCommand(CratesCommand cratesCommand) {

@@ -8,7 +8,7 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
-import pl.dcplugins.crates.hook.PlaceholderApiHook;
+import pl.dcplugins.crates.integration.PlaceholderApiHook;
 import pl.dcplugins.crates.util.TextUtil;
 
 import java.io.File;

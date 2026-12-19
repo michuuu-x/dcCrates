@@ -1,4 +1,4 @@
-package pl.dcplugins.crates.dialog;
+package pl.dcplugins.crates.gui;
 
 /*
  * UWAGA - KLASA REFERENCYJNA, NIEUŻYWANA DOMYŚLNIE W PLUGINIE.

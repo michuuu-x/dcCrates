@@ -9,7 +9,7 @@ import org.bukkit.persistence.PersistentDataType;
 import pl.dcplugins.crates.config.GuiConfig;
 import pl.dcplugins.crates.config.MessagesManager;
 import pl.dcplugins.crates.config.RaritiesConfig;
-import pl.dcplugins.crates.dialog.InputRequestService;
+import pl.dcplugins.crates.service.InputRequestService;
 import pl.dcplugins.crates.model.Crate;
 import pl.dcplugins.crates.model.CrateReward;
 import pl.dcplugins.crates.service.CrateService;
@@ -25,7 +25,7 @@ import java.util.Map;
 /**
  * GUI listy nagród danej skrzynki - pozwala dodawać nowe nagrody (z trzymanego przedmiotu)
  * oraz otwiera pełny edytor pojedynczej nagrody (typ, szansa, rzadkość, komendy, usuwanie)
- * po kliknięciu na dowolną z nich. Wszystkie teksty/lore z gui.yml (sekcja reward-list),
+ * po kliknięciu na dowolną z nich. Wszystkie teksty/lore z menus/<menu>.yml (plik reward-list),
  * komunikaty z messages.yml.
  */
 public class RewardListGui extends AbstractCrateGui {
@@ -63,6 +63,7 @@ public class RewardListGui extends AbstractCrateGui {
 
         create(TextUtil.parse(section.getString("title", "<white>Nagrody: <crate_name>"), placeholders), section.getInt("size", 54));
         fillBorder(Material.matchMaterial(section.getString("border-material", "GRAY_STAINED_GLASS_PANE")));
+        placeMainMenuButton(guiConfig, section);
 
         this.rewardSlots = section.getIntegerList("reward-slots");
         this.addSlot = section.getInt("add-slot", 49);
@@ -118,20 +119,16 @@ public class RewardListGui extends AbstractCrateGui {
             return;
         }
 
+        // Klik w ekwipunek gracza (dolna część okna): kliknięty przedmiot zostaje nową nagrodą
+        if (slot >= inventory.getSize()) {
+            ItemStack clicked = event.getCurrentItem();
+            if (clicked == null || clicked.getType().isAir()) return;
+            addReward(player, clicked.clone());
+            return;
+        }
+
         if (slot == addSlot) {
-            ItemStack held = player.getInventory().getItemInMainHand();
-            if (held == null || held.getType() == Material.AIR) {
-                messages.send(player, "editor.hold-item-required");
-                return;
-            }
-            ItemStack toAdd = held.clone();
-            inputService.requestNumber(player, messages.raw("editor.prompt-reward-chance"), chance -> {
-                String name = displayNameOf(toAdd);
-                crate.getRewards().add(CrateReward.create(toAdd, chance, name));
-                crateService.save(crate);
-                messages.send(player, "editor.reward-added");
-                refresh(player);
-            });
+            messages.send(player, "editor.pick-reward-item");
             return;
         }
 
@@ -153,6 +150,17 @@ public class RewardListGui extends AbstractCrateGui {
                 () -> refresh(player),
                 () -> refresh(player));
         player.openInventory(editGui.getInventory());
+    }
+
+    /** Pyta o szansę i dodaje przedmiot (cały stos, z komponentami) jako nagrodę. */
+    private void addReward(Player player, ItemStack toAdd) {
+        inputService.requestNumber(player, messages.raw("editor.prompt-reward-chance"), chance -> {
+            String name = displayNameOf(toAdd);
+            crate.getRewards().add(CrateReward.create(toAdd, chance, name));
+            crateService.save(crate);
+            messages.send(player, "editor.reward-added");
+            refresh(player);
+        });
     }
 
     private CrateReward findReward(String id) {

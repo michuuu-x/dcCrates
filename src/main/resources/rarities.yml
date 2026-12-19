@@ -1,26 +1,33 @@
-version: 1
+# Wersja pliku - nie edytuj, służy do automatycznej migracji
+version: 2
 
 # Pole "weight" (waga) jest wykorzystywane przez system "Rarity Weights" (zobacz
 # config.yml -> rewards.rarity-weights-enabled). Im wyższa waga względem innych
 # rzadkości, tym częściej ta rzadkość będzie losowana jako pierwszy etap losowania.
+# Pole "color" to kolor tła slotu nagrody w animacji ROLL (hex); brak = colors.default-slot z menus/roll.yml.
 rarities:
   common:
-    display-name: "<gray>Common"
-    glow: false
-    weight: 70
+    display-name: "<gray>Common" # Nazwa rzadkości w GUI
+    glow: false # Poświata przedmiotu nagrody
+    weight: 70 # Waga losowania rzadkości
+    color: '#8B8B8B' # Tło slotu w animacji ROLL
   uncommon:
     display-name: "<color:#05fa11>Uncommon"
     glow: false
     weight: 45
+    color: '#3FBF3F'
   rare:
     display-name: "<color:#3b9dff>Rare"
     glow: true
     weight: 20
+    color: '#3B7DFF'
   epic:
     display-name: "<color:#b83bff>Epic"
     glow: true
     weight: 8
+    color: '#A94DFF'
   legendary:
     display-name: "<color:#ffaa00>Legendary"
     glow: true
     weight: 2
+    color: '#FFAA00'

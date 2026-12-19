@@ -1,4 +1,4 @@
-package pl.dcplugins.crates.storage;
+package pl.dcplugins.crates.model;
 
 import pl.dcplugins.crates.model.CrateLocation;
 import pl.dcplugins.crates.util.PluginLogger;

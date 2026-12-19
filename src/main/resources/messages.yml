@@ -28,7 +28,17 @@ general:
 
 command:
   unknown-subcommand: # Nieznana podkomenda
-    message: "<color:#f01f1f>Nieznana podkomenda<dark_gray>.</dark_gray> <gray>Użyj<dark_gray>:</dark_gray> <white>/crates <dark_gray>[</dark_gray>create<dark_gray>|</dark_gray>edit<dark_gray>|</dark_gray>delete<dark_gray>|</dark_gray>list<dark_gray>|</dark_gray>key<dark_gray>|</dark_gray>rarity<dark_gray>|</dark_gray>reload<dark_gray>]</dark_gray>"
+    message: "<color:#f01f1f>Nieznana podkomenda<dark_gray>.</dark_gray> <gray>Użyj<dark_gray>:</dark_gray> <white>/crates <dark_gray>[</dark_gray>create<dark_gray>|</dark_gray>edit<dark_gray>|</dark_gray>delete<dark_gray>|</dark_gray>list<dark_gray>|</dark_gray>key<dark_gray>|</dark_gray>rarity<dark_gray>|</dark_gray>pack<dark_gray>|</dark_gray>reload<dark_gray>]</dark_gray>"
+  pack-building: # Start /crates pack - budowanie trwa kilka sekund w tle
+    message: "<gray>Buduję paczkę zasobów<dark_gray>...</dark_gray>"
+  pack-built: # Po /crates pack (<file>, <sha1>)
+    message: "<color:#05fa11>Zbudowano paczkę zasobów<dark_gray>:</dark_gray> <white><file> <dark_gray>(</dark_gray><gray>SHA-1<dark_gray>:</dark_gray> <white><sha1><dark_gray>)</dark_gray>"
+  pack-cloned: # Paczka skopiowana do innego pluginu (<target>)
+    message: "<gray>Skopiowano paczkę do<dark_gray>:</dark_gray> <white><target>"
+  pack-clone-failed: # Nie udało się skopiować paczki (<target>, <error>)
+    message: "<color:#f01f1f>Nie udało się skopiować paczki do<dark_gray>:</dark_gray> <white><target> <dark_gray>(</dark_gray><gray><error><dark_gray>)</dark_gray>"
+  pack-failed: # Błąd budowania paczki (<error>)
+    message: "<color:#f01f1f>Nie udało się zbudować paczki zasobów<dark_gray>:</dark_gray> <white><error>"
   usage-create: # Użycie /crates create
     message: "<gray>Użycie<dark_gray>:</dark_gray> <white>/crates create <dark_gray>\\<</dark_gray>id<dark_gray>></dark_gray> <dark_gray>\\<</dark_gray>materiał_bloku<dark_gray>></dark_gray>"
   usage-edit: # Użycie /crates edit
@@ -182,12 +192,14 @@ editor:
     message: "<color:#05fa11>Zaktualizowano limit ilości<dark_gray>.</dark_gray>"
   block-material-saved: # Zapisano materiał bloku
     message: "<color:#05fa11>Zapisano materiał bloku<dark_gray>.</dark_gray>"
-  hold-block-material-required: # Brak przedmiotu na materiał bloku
-    message: "<color:#f01f1f>Trzymaj przedmiot, który ma być materiałem bloku<dark_gray>.</dark_gray>"
+  pick-block-material: # Klik w "Materiał bloku" - czeka na wybór bloku z ekwipunku
+    message: "<gray>Kliknij blok w swoim ekwipunku <dark_gray>(</dark_gray>na dole okna<dark_gray>)</dark_gray>, aby ustawić go jako blok skrzynki<dark_gray>.</dark_gray>"
+  block-material-not-block: # Wybrany przedmiot nie jest blokiem
+    message: "<color:#f01f1f>Ten przedmiot nie jest blokiem <dark_gray>-</dark_gray> wybierz blok, który da się postawić<dark_gray>.</dark_gray>"
   preview-only: # Klik w podglądzie edytora
     message: "<gray>To tylko podgląd <dark_gray>-</dark_gray> w prawdziwej skrzyni użyj klucza<dark_gray>.</dark_gray>"
-  hold-item-required: # Brak przedmiotu na nagrodę
-    message: "<color:#f01f1f>Trzymaj w ręce przedmiot, który chcesz dodać jako nagrodę<dark_gray>.</dark_gray>"
+  pick-reward-item: # Klik w "Dodaj nagrodę" - podpowiedź, jak dodać nagrodę
+    message: "<gray>Kliknij przedmiot w swoim ekwipunku <dark_gray>(</dark_gray>na dole okna<dark_gray>)</dark_gray>, aby dodać go jako nagrodę<dark_gray>.</dark_gray>"
   reward-added: # Dodano nagrodę
     message: "<color:#05fa11>Dodano nagrodę do puli<dark_gray>.</dark_gray>"
   reward-chance-updated: # Zmieniono szansę nagrody

@@ -15,6 +15,7 @@ import pl.dcplugins.crates.gui.CratePreviewGui;
 import pl.dcplugins.crates.gui.MassOpenAnimationGui;
 import pl.dcplugins.crates.gui.MassOpenConfirmGui;
 import pl.dcplugins.crates.gui.MassOpenSelectGui;
+import pl.dcplugins.crates.model.AnimationType;
 import pl.dcplugins.crates.model.Crate;
 import pl.dcplugins.crates.model.CrateKey;
 import pl.dcplugins.crates.model.CrateReward;
@@ -24,6 +25,7 @@ import pl.dcplugins.crates.service.CrateService;
 import pl.dcplugins.crates.service.KeyService;
 import pl.dcplugins.crates.service.RewardPresentationService;
 import pl.dcplugins.crates.service.RewardService;
+import pl.dcplugins.crates.service.RollService;
 import pl.dcplugins.crates.config.ConfigManager;
 import pl.dcplugins.crates.util.Keys;
 
@@ -43,10 +45,13 @@ public class BlockInteractListener implements Listener {
     private final RewardService rewardService;
     private final RewardPresentationService presentationService;
     private final Keys keys;
+    private final RollService rollService;
 
     public BlockInteractListener(JavaPlugin plugin, GuiConfig guiConfig, ConfigManager configManager, MessagesManager messages,
                                   CrateService crateService, KeyService keyService, CrateOpenService crateOpenService,
-                                  RewardService rewardService, RewardPresentationService presentationService, Keys keys) {
+                                  RewardService rewardService, RewardPresentationService presentationService, Keys keys,
+                                  RollService rollService) {
+        this.rollService = rollService;
         this.plugin = plugin;
         this.guiConfig = guiConfig;
         this.configManager = configManager;
@@ -140,8 +145,15 @@ public class BlockInteractListener implements Listener {
         Crate crate = gui.getCrate();
         CrateKey key = crateOpenService.keyRequired(crate);
 
+        boolean roll = crateOpenService.effectiveAnimationType(crate) == AnimationType.ROLL;
         switch (mode) {
-            case ANIMATION -> crateOpenService.openWithAnimation(player, crate, gui.getInventory(), blockLocation);
+            case ANIMATION -> {
+                if (roll) {
+                    rollService.openSingle(player, crate);
+                } else {
+                    crateOpenService.openWithAnimation(player, crate, gui.getInventory(), blockLocation);
+                }
+            }
             case INSTANT -> {
                 crateOpenService.openInstant(player, crate);
                 player.closeInventory();
@@ -175,6 +187,10 @@ public class BlockInteractListener implements Listener {
     }
 
     private void startMassOpen(Player player, Crate crate, int amount) {
+        if (crateOpenService.effectiveAnimationType(crate) == AnimationType.ROLL) {
+            rollService.openMass(player, crate, amount);
+            return;
+        }
         int toOpen = crateOpenService.tryConsumeKeysForMass(player, crate, amount);
         if (toOpen <= 0) {
             return;

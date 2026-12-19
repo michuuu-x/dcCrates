@@ -38,6 +38,7 @@ public class RaritySelectGui extends AbstractCrateGui {
         ConfigurationSection section = guiConfig.raw().getConfigurationSection("rarity-select");
         create(TextUtil.parse(section.getString("title", "<white>Wybierz rzadkość")), section.getInt("size", 27));
         fillBorder(Material.matchMaterial(section.getString("border-material", "GRAY_STAINED_GLASS_PANE")));
+        placeMainMenuButton(guiConfig, section);
 
         List<Integer> raritySlots = section.getIntegerList("rarity-slots");
         Material rarityMaterial = Material.matchMaterial(section.getString("rarity-item-material", "PAPER"));

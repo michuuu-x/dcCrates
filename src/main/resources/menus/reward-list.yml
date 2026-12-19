@@ -1,0 +1,21 @@
+# Wersja pliku - nie edytuj, służy do automatycznej migracji
+version: 4
+
+# Lista nagród skrzynki
+title: "<white>Nagrody<dark_gray>:</dark_gray> <crate_name>" # Tytuł (<crate_name>)
+size: 54 # Rozmiar (wielokrotność 9)
+border-material: GRAY_STAINED_GLASS_PANE # Wypełnienie pustych slotów
+reward-slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43] # Sloty nagród
+entry-lore: # Opis nagrody na liście
+  - "<gray>Kliknij, aby edytować"
+add-slot: 49 # Slot przycisku dodawania nagrody
+add-item-material: LIME_DYE # Przedmiot przycisku dodawania
+add-item-name: "<color:#05fa11>Dodaj nagrodę" # Nazwa przycisku dodawania
+add-item-lore: # Opis przycisku dodawania
+  - "<gray>Kliknij przedmiot w swoim ekwipunku,"
+  - "<gray>aby dodać go jako nagrodę"
+back-slot: 45 # Slot przycisku powrotu
+back-item-material: ARROW # Przedmiot przycisku powrotu
+back-item-name: "<gray>« Powrót" # Nazwa przycisku powrotu
+
+main-menu-slot: 53 # Slot przycisku powrotu do menu głównego edytora (-1 = bez przycisku; wygląd w global.yml)

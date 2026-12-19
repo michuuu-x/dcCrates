@@ -1,0 +1,59 @@
+# Wersja pliku - nie edytuj, służy do automatycznej migracji
+version: 4
+
+# ============================================================
+#   Okno animacji ROLL (okno dialogowe, wymaga paczki zasobów)
+# ============================================================
+# 1. Okno kręcenia: pasek slotów z tłem w kolorze rzadkości przewija się pod wskaźnikiem na środku.
+# 2. Okno wygranej: przedmiot w ramce, ile kluczy zostało, przyciski "Odbierz" i "Otwórz ponownie".
+# Kolory to zabarwienie tekstur z paczki - zmiana działa po /crates reload, bez nowej paczki.
+
+title: "<#FFAC27><crate_name>" # Tytuł okna (<crate_name>)
+mass-title: "<#FFAC27><crate_name> <dark_gray>x</dark_gray><amount>" # Tytuł przy masowym otwieraniu (<amount>)
+reward-name: "<gray><name>" # Nazwa nagrody nad paskiem i pod ramką (<name>)
+# Powiększenie nazwy nagrody nad paskiem (1-4; 1 = zwykły tekst). Zapisane w paczce: po zmianie nowa paczka
+reward-name-scale: 2
+amount-suffix: " <gray>x<amount>" # Dopisywane do nazwy, gdy nagroda ma więcej niż 1 sztukę (<amount>)
+visible-slots: 9 # Liczba widocznych slotów paska (nieparzysta - środkowy to wskaźnik)
+# Powiększenie paska, slotów, ikon i ramki (1-4). Po zmianie: /crates reload i nowa paczka dla graczy
+# (budowana sama przy reloadzie, gdy resource-pack.build-on-start: true). Przy 5 rzędach masowego
+# otwierania i skali 2+ okno może wymagać przewijania na małych ekranach
+scale: 2
+# Odstęp od góry okna w pikselach GUI - spycha treść w dół, na środek ekranu (okna dialogowe Minecrafta
+# układają treść od góry). Zwiększ, jeśli okno jest za wysoko; 0 = bez odstępu. Działa po /crates reload
+top-padding: 70 # Okno kręcenia (pasek)
+result-top-padding: 35 # Okno wygranej (ramka) - jest wyższe, więc odstęp mniejszy
+# Najwięcej ramek w rzędzie okna wygranej przy masowym otwieraniu (1-10); więcej nagród = kolejne rzędy.
+# Okno jest tak szerokie jak rząd ramek - zmniejsz, jeśli przy dużej skali GUI nie mieści się na ekranie
+frames-per-row: 5
+# Tło rzadkości we wnętrzu slotu: półprzezroczysty gradient, krycie w % (0-100) u góry i u dołu slotu.
+# Zapisane w paczce: po zmianie nowa paczka dla graczy
+rarity-opacity-top: 20 # Krycie u góry slotu
+rarity-opacity-bottom: 70 # Krycie u dołu slotu
+
+# Kolory elementów okna (hex) - zabarwienie tekstur Minecrafta ('#FFFFFF' = oryginalne kolory). Pasek to
+# pasek szybkiego wyboru, wskaźnik to ramka wybranego slotu, końcówki to ramka osiągnięcia, a ramka
+# z wygraną to powiększony wybrany slot paska; sloty mają w środku tło w kolorze rzadkości
+colors:
+  strip: '#FFFFFF' # Pasek slotów
+  default-slot: '#8B8B8B' # Tło slotu nagrody bez rzadkości (rzadkości: "color" w rarities.yml)
+  marker: '#FFFFFF' # Ramka-wskaźnik na środku paska
+  panel: '#FFFFFF' # Końcówki zasłaniające brzegi paska
+  count: '#FFFFFF' # Liczba sztuk w rogu slotu i ramki
+
+# Przycisk w oknie kręcenia (Escape działa tak samo)
+skip-button:
+  text: "POMIŃ" # Napis przycisku
+  width: 200 # Szerokość przycisku w px
+
+# Okno wygranej
+keys-left-one: "<white>Został Ci jeszcze <amount> klucz" # 1 klucz
+keys-left-few: "<white>Zostały Ci jeszcze <amount> klucze" # 2-4, 22-24... klucze
+keys-left-many: "<white>Zostało Ci jeszcze <amount> kluczy" # 5+, 12-14... kluczy
+no-keys-left: "<white>Nie masz już kluczy" # Brak kluczy - zostaje sam przycisk "Odbierz"
+claim-button: # Odbiera nagrodę i zamyka okno (Escape działa tak samo)
+  text: "ODBIERZ" # Napis przycisku
+  width: 200 # Szerokość przycisku w px
+open-again-button: # Odbiera nagrodę i od razu otwiera kolejną skrzynkę (przy masowym - tyle samo sztuk)
+  text: "OTWÓRZ PONOWNIE" # Napis przycisku
+  width: 200 # Szerokość przycisku w px

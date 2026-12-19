@@ -11,6 +11,12 @@ dependencies:
       load: BEFORE
       required: false
       join-classpath: true
+    # Nexo startuje po dcCrates: paczka ROLL skopiowana do Nexo (clone-on-build) jest już gotowa,
+    # gdy Nexo składa swoją paczkę dla graczy
+    Nexo:
+      load: AFTER
+      required: false
+      join-classpath: false
 
 permissions:
   dccrates.admin:
@@ -21,6 +27,9 @@ permissions:
     default: true
   dccrates.reload:
     description: "Pozwala przeładować konfigurację pluginu komendą /crates reload."
+    default: op
+  dccrates.pack:
+    description: "Pozwala zbudować paczkę zasobów animacji ROLL komendą /crates pack."
     default: op
   dccrates.give:
     description: "Pozwala wydawać innym graczom klucze do skrzynek komendą /crates key give."

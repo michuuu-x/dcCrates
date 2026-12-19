@@ -13,17 +13,18 @@ import pl.dcplugins.crates.config.GuiConfig;
 import pl.dcplugins.crates.config.KeysConfig;
 import pl.dcplugins.crates.config.MessagesManager;
 import pl.dcplugins.crates.config.RaritiesConfig;
-import pl.dcplugins.crates.dialog.InputRequestService;
+import pl.dcplugins.crates.service.InputRequestService;
 import pl.dcplugins.crates.gui.CrateEditorGui;
 import pl.dcplugins.crates.gui.CrateListGui;
 import pl.dcplugins.crates.gui.KeyEditorGui;
 import pl.dcplugins.crates.gui.KeyListGui;
 import pl.dcplugins.crates.gui.MainMenuGui;
-import pl.dcplugins.crates.hologram.HologramManager;
+import pl.dcplugins.crates.service.HologramManager;
 import pl.dcplugins.crates.model.Crate;
 import pl.dcplugins.crates.model.CrateKey;
 import pl.dcplugins.crates.service.CrateService;
 import pl.dcplugins.crates.service.KeyService;
+import pl.dcplugins.crates.service.ResourcePackService;
 import pl.dcplugins.crates.service.RewardPresentationService;
 import pl.dcplugins.crates.util.Keys;
 
@@ -48,12 +49,14 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
     private final Keys keys;
     private final Runnable reloadAll;
     private final CommandSettings commandSettings;
+    private final ResourcePackService packService;
 
     public CratesCommand(ConfigManager configManager, CommandSettings commandSettings, MessagesManager messages,
                           GuiConfig guiConfig, CrateService crateService, KeyService keyService, KeysConfig keysConfig,
                           RaritiesConfig raritiesConfig, RewardPresentationService presentationService,
                           HologramManager hologramManager, InputRequestService inputService, Keys keys,
-                          Runnable reloadAll) {
+                          ResourcePackService packService, Runnable reloadAll) {
+        this.packService = packService;
         this.configManager = configManager;
         this.commandSettings = commandSettings;
         this.messages = messages;
@@ -90,9 +93,33 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
             }
             case "key" -> handleKey(sender, args);
             case "rarity" -> handleRarity(sender, args);
+            case "pack" -> handlePack(sender);
             default -> messages.send(sender, "command.unknown-subcommand");
         }
         return true;
+    }
+
+    /** Buduje paczkę zasobów animacji ROLL na żądanie (także przy build-on-start: false). */
+    private void handlePack(CommandSender sender) {
+        if (!sender.hasPermission("dccrates.pack")) {
+            messages.send(sender, "general.no-permission");
+            return;
+        }
+        messages.send(sender, "command.pack-building");
+        packService.exportAsync(result -> {
+            Map<String, String> placeholders = new HashMap<>();
+            placeholders.put("file", result.file().toString());
+            placeholders.put("sha1", result.sha1());
+            messages.send(sender, "command.pack-built", placeholders);
+            if (result.cloneError() != null) {
+                placeholders.put("target", result.cloneTarget());
+                placeholders.put("error", result.cloneError());
+                messages.send(sender, "command.pack-clone-failed", placeholders);
+            } else if (result.cloneTarget() != null) {
+                placeholders.put("target", result.cloneTarget());
+                messages.send(sender, "command.pack-cloned", placeholders);
+            }
+        }, e -> messages.send(sender, "command.pack-failed", Map.of("error", String.valueOf(e.getMessage()))));
     }
 
     private void handleReload(CommandSender sender) {
@@ -156,7 +183,7 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
 
     private void openEditor(Player player, Crate crate) {
         CrateEditorGui editor = new CrateEditorGui(guiConfig, messages, inputService, crateService, configManager,
-                hologramManager, raritiesConfig, presentationService, keys, crate);
+                hologramManager, raritiesConfig, presentationService, keys, crate, () -> openListForPlayer(player));
         player.openInventory(editor.getInventory());
     }
 
@@ -189,6 +216,15 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
         }
         if (!(sender instanceof Player player)) {
             messages.send(sender, "general.player-only");
+            return;
+        }
+        openMainMenu(player);
+    }
+
+    /** Menu główne edytora - także z przycisku powrotu w każdym menu edytora (InventoryListener). */
+    public void openMainMenu(Player player) {
+        if (!player.hasPermission("dccrates.admin")) {
+            player.closeInventory();
             return;
         }
         MainMenuGui mainMenu = new MainMenuGui(guiConfig,
@@ -258,7 +294,8 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
     }
 
     private void openKeyEditor(Player player, CrateKey key) {
-        KeyEditorGui editor = new KeyEditorGui(guiConfig, messages, inputService, keyService, key);
+        KeyEditorGui editor = new KeyEditorGui(guiConfig, messages, inputService, keyService, key,
+                () -> openKeyListForPlayer(player));
         player.openInventory(editor.getInventory());
     }
 
@@ -397,7 +434,8 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
             messages.send(sender, "general.unknown-key", placeholders);
             return;
         }
-        KeyEditorGui editor = new KeyEditorGui(guiConfig, messages, inputService, keyService, key);
+        KeyEditorGui editor = new KeyEditorGui(guiConfig, messages, inputService, keyService, key,
+                () -> openKeyListForPlayer(player));
         player.openInventory(editor.getInventory());
     }
 
@@ -446,7 +484,7 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length <= 1) {
-            return filter(List.of("create", "edit", "delete", "list", "key", "rarity", "reload"), arg(args, 0));
+            return filter(List.of("create", "edit", "delete", "list", "key", "rarity", "pack", "reload"), arg(args, 0));
         }
         String sub = commandSettings.resolveSubcommand(arg(args, 0));
 

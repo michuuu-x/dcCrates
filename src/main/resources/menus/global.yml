@@ -1,0 +1,14 @@
+# Wersja pliku - nie edytuj, służy do automatycznej migracji
+version: 4
+
+# ============================================================
+#   Ustawienia wspólne dla wszystkich menu
+# ============================================================
+
+# Przycisk powrotu do menu głównego edytora (/crates). Jest w każdym menu edytora, w slocie
+# "main-menu-slot" z pliku danego menu (-1 = bez przycisku w tym menu)
+main-menu-button:
+  material: COMPASS # Przedmiot przycisku
+  name: "<#FFAC27>« Menu główne" # Nazwa przycisku
+  lore: # Opis przycisku
+    - "<gray>Wróć do menu głównego edytora"

@@ -8,8 +8,8 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import pl.dcplugins.crates.config.GuiConfig;
 import pl.dcplugins.crates.config.MessagesManager;
-import pl.dcplugins.crates.dialog.InputRequestService;
-import pl.dcplugins.crates.hologram.HologramManager;
+import pl.dcplugins.crates.service.InputRequestService;
+import pl.dcplugins.crates.service.HologramManager;
 import pl.dcplugins.crates.model.Crate;
 import pl.dcplugins.crates.model.CrateLocation;
 import pl.dcplugins.crates.service.CrateService;
@@ -22,7 +22,7 @@ import java.util.List;
 /**
  * GUI zarządzania liniami hologramu danej skrzynki - dodawanie nowych linii, usuwanie
  * pojedynczych (PPM) oraz czyszczenie wszystkich naraz (powrót do domyślnej treści
- * z messages.yml). Wszystkie teksty/lore z gui.yml (sekcja hologram-lines). Każda zmiana
+ * z messages.yml). Wszystkie teksty/lore z menus/<menu>.yml (plik hologram-lines). Każda zmiana
  * od razu odświeża fizyczne hologramy nad wszystkimi blokami tej skrzynki.
  */
 public class HologramLinesGui extends AbstractCrateGui {
@@ -57,6 +57,7 @@ public class HologramLinesGui extends AbstractCrateGui {
         create(TextUtil.parse(section.getString("title", "<white>Hologram: <crate_name>")
                 .replace("<crate_name>", crate.getDisplayName())), section.getInt("size", 27));
         fillBorder(Material.matchMaterial(section.getString("border-material", "GRAY_STAINED_GLASS_PANE")));
+        placeMainMenuButton(guiConfig, section);
 
         this.lineSlots = section.getIntegerList("line-slots");
         this.addSlot = section.getInt("add-slot", 21);

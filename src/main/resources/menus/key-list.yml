@@ -1,0 +1,19 @@
+# Wersja pliku - nie edytuj, służy do automatycznej migracji
+version: 4
+
+# Lista kluczy w edytorze
+title: "<white>Lista kluczy" # Tytuł
+size: 54 # Rozmiar (wielokrotność 9)
+border-material: BLACK_STAINED_GLASS_PANE # Wypełnienie pustych slotów
+start-slot: 10 # Slot pierwszego klucza na liście
+entry-lore: # Opis klucza na liście (<id>, <virtual>)
+  - "<gray>ID<dark_gray>:</dark_gray> <white><id>"
+  - "<gray>Wirtualny<dark_gray>:</dark_gray> <white><virtual>"
+  - ""
+  - "<gray>Kliknij, aby edytować"
+add-slot: 53 # Slot przycisku dodawania klucza
+add-item-material: LIME_DYE # Przedmiot przycisku dodawania
+add-item-name: "<color:#05fa11>Dodaj nowy klucz" # Nazwa przycisku dodawania
+new-key-material: TRIPWIRE_HOOK # Przedmiot nowo dodanego klucza
+
+main-menu-slot: 45 # Slot przycisku powrotu do menu głównego edytora (-1 = bez przycisku; wygląd w global.yml)

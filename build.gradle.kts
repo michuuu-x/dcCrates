@@ -37,6 +37,25 @@ tasks {
         filesMatching("paper-plugin.yml") {
             expand(props)
         }
+        // Tekstury z domyślnej paczki Minecrafta (folder obok projektu) dla okna animacji ROLL: ikony nagród
+        // (item/, block/), cyfry (font/ascii.png), pasek szybkiego wyboru, ramka wybranego slotu i ramka osiągnięcia.
+        // Bez tego folderu okno działa, ale bez ikon i z zastępczymi teksturami slotu/wskaźnika
+        from(rootDir.resolve("../default-pack-26.4/assets/minecraft/textures")) {
+            include("item/**/*.png", "block/**/*.png", "font/ascii.png", "colormap/grass.png",
+                    "gui/sprites/hud/hotbar.png", "gui/sprites/hud/hotbar_selection.png",
+                    "gui/sprites/advancements/task_frame_unobtained.png")
+            into("vanilla-textures")
+        }
+        // Definicje przedmiotów i modele bloków: z nich plugin rysuje ikony bloków 3D jak w ekwipunku
+        from(rootDir.resolve("../default-pack-26.4/assets/minecraft")) {
+            include("items/*.json", "models/block/**/*.json")
+            into("vanilla-models")
+        }
+        // Definicje zwykłej czcionki: z nich plugin składa powiększoną czcionkę nazwy nagrody nad paskiem ROLL
+        from(rootDir.resolve("../default-pack-26.4/assets/minecraft/font/include")) {
+            include("default.json", "space.json")
+            into("vanilla-fonts")
+        }
     }
     shadowJar {
         archiveClassifier.set("")

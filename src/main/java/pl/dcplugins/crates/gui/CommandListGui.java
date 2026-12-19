@@ -8,7 +8,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import pl.dcplugins.crates.config.GuiConfig;
 import pl.dcplugins.crates.config.MessagesManager;
-import pl.dcplugins.crates.dialog.InputRequestService;
+import pl.dcplugins.crates.service.InputRequestService;
 import pl.dcplugins.crates.model.Crate;
 import pl.dcplugins.crates.model.CrateReward;
 import pl.dcplugins.crates.service.CrateService;
@@ -51,6 +51,7 @@ public class CommandListGui extends AbstractCrateGui {
         ConfigurationSection section = section();
         create(TextUtil.parse(section.getString("title", "<white>Komendy nagrody")), section.getInt("size", 27));
         fillBorder(Material.matchMaterial(section.getString("border-material", "GRAY_STAINED_GLASS_PANE")));
+        placeMainMenuButton(guiConfig, section);
 
         this.commandSlots = section.getIntegerList("command-slots");
         this.addSlot = section.getInt("add-slot", 21);

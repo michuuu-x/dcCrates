@@ -1,0 +1,161 @@
+# ============================================================
+#        dcCrates — Ikony nagród w oknie animacji ROLL
+# ============================================================
+# Ikony nagród to tekstury Minecrafta z klienta gracza (paczka pluginu ma tylko czcionkę, która na nie wskazuje).
+# Przedmiot dostaje teksturę item/<nazwa>, a blok block/<nazwa>.
+# Bloki, które w ekwipunku są modelem 3D (schody, płyty, płoty...), nie mają własnej tekstury — tę dobierają
+# "shape-suffixes" i "textures". Biały prostokąt zamiast ikony = brak tekstury: dopisz ją w "textures".
+# Ten plik nie jest uzupełniany automatycznie. Po zmianach: /crates reload i nowa paczka dla graczy.
+
+# Bloki jako ikony 3D jak w ekwipunku, rysowane z modeli Minecrafta (pełne bloki, schody, płyty...).
+# Bloki bez takiego modelu (drzwi, kwiaty, skrzynie...) i false = płaska tekstura według reszty tego pliku
+block-models: true
+# Ostrość ikon 3D (1-4): pikseli obrazu na piksel okna. Więcej = ostrzejsze bloki w ramce wygranej, ale
+# większa paczka (3 = ok. 9 MB ikon, 2 = ok. 4 MB, 1 = ok. 1 MB, ale wyraźnie rozmyte)
+block-model-detail: 3
+
+# Bloki, które w ekwipunku mają płaską ikonę przedmiotu (item/<nazwa>); * pasuje do dowolnego fragmentu nazwy
+item-textured-blocks:
+  - '*_DOOR'
+  - '*_SIGN'
+  - '*_HANGING_SIGN'
+  - '*CANDLE'
+  - CAULDRON
+  - HOPPER
+  - BREWING_STAND
+  - '*CAMPFIRE'
+  - '*LANTERN'
+  - BELL
+  - KELP
+  - SUGAR_CANE
+  - '*CHAIN'
+  - FLOWER_POT
+  - REPEATER
+  - COMPARATOR
+  - CAKE
+  - NETHER_WART
+  - POINTED_DRIPSTONE
+  - SEA_PICKLE
+  - BAMBOO
+  - SWEET_BERRIES
+  - GLOW_BERRIES
+  - COCOA_BEANS
+  - WHEAT_SEEDS
+  - BEETROOT_SEEDS
+  - MELON_SEEDS
+  - PUMPKIN_SEEDS
+  - TORCHFLOWER_SEEDS
+  - PITCHER_POD
+  - CARROT
+  - POTATO
+  - STRING
+  - REDSTONE
+  - FROGSPAWN
+
+# Końcówki nazw bloków-kształtów: blok dostaje teksturę bloku bazowego (np. OAK_STAIRS -> OAK -> shape-textures.OAK,
+# a bez wpisu tam block/oak). Wartość po dwukropku to zamiennik końcówki (np. RED_CARPET -> RED_WOOL).
+# Kolejność ma znaczenie (_FENCE_GATE przed _FENCE).
+shape-suffixes:
+  _STAIRS: ''
+  _SLAB: ''
+  _WALL: ''
+  _FENCE_GATE: ''
+  _FENCE: ''
+  _PRESSURE_PLATE: ''
+  _BUTTON: ''
+  _PANE: ''
+  _CARPET: _WOOL
+  _BED: _WOOL
+  _WOOD: _LOG
+  _HYPHAE: _STEM
+
+# Tekstury bloków bazowych po zamianie końcówki (NAZWA BAZOWA -> block/...)
+shape-textures:
+  OAK: block/oak_planks
+  SPRUCE: block/spruce_planks
+  BIRCH: block/birch_planks
+  JUNGLE: block/jungle_planks
+  ACACIA: block/acacia_planks
+  DARK_OAK: block/dark_oak_planks
+  MANGROVE: block/mangrove_planks
+  CHERRY: block/cherry_planks
+  PALE_OAK: block/pale_oak_planks
+  BAMBOO: block/bamboo_planks
+  CRIMSON: block/crimson_planks
+  WARPED: block/warped_planks
+  PETRIFIED_OAK: block/oak_planks
+  # Kamień bazowy
+  STONE_BRICK: block/stone_bricks
+  MOSSY_STONE_BRICK: block/mossy_stone_bricks
+  BRICK: block/bricks
+  NETHER_BRICK: block/nether_bricks
+  RED_NETHER_BRICK: block/red_nether_bricks
+  MUD_BRICK: block/mud_bricks
+  END_STONE_BRICK: block/end_stone_bricks
+  POLISHED_BLACKSTONE_BRICK: block/polished_blackstone_bricks
+  DEEPSLATE_BRICK: block/deepslate_bricks
+  DEEPSLATE_TILE: block/deepslate_tiles
+  TUFF_BRICK: block/tuff_bricks
+  RESIN_BRICK: block/resin_bricks
+  PRISMARINE_BRICK: block/prismarine_bricks
+  QUARTZ: block/quartz_block_side
+  SMOOTH_QUARTZ: block/quartz_block_bottom
+  PURPUR: block/purpur_block
+  SMOOTH_SANDSTONE: block/sandstone_top
+  SMOOTH_RED_SANDSTONE: block/red_sandstone_top
+  SANDSTONE: block/sandstone
+  RED_SANDSTONE: block/red_sandstone
+  SMOOTH_STONE: block/smooth_stone
+  MOSS_WOOL: block/moss_block
+  PALE_MOSS_WOOL: block/pale_moss_block
+
+# Ręczne tekstury przedmiotów (NAZWA PRZEDMIOTU -> block/... lub item/...); mają pierwszeństwo przed resztą,
+# poza "item-textured-blocks"
+textures:
+  # Bloki z różnymi ścianami
+  GRASS_BLOCK: block/grass_block_side
+  PODZOL: block/podzol_side
+  MYCELIUM: block/mycelium_side
+  CRAFTING_TABLE: block/crafting_table_front
+  FURNACE: block/furnace_front
+  BLAST_FURNACE: block/blast_furnace_front
+  SMOKER: block/smoker_front
+  DISPENSER: block/dispenser_front
+  DROPPER: block/dropper_front
+  OBSERVER: block/observer_front
+  PISTON: block/piston_side
+  STICKY_PISTON: block/piston_side
+  TNT: block/tnt_side
+  BOOKSHELF: block/bookshelf
+  JUKEBOX: block/jukebox_side
+  PUMPKIN: block/pumpkin_side
+  CARVED_PUMPKIN: block/carved_pumpkin
+  JACK_O_LANTERN: block/jack_o_lantern
+  MELON: block/melon_side
+  BARREL: block/barrel_side
+  LOOM: block/loom_front
+  CARTOGRAPHY_TABLE: block/cartography_table_side1
+  FLETCHING_TABLE: block/fletching_table_front
+  SMITHING_TABLE: block/smithing_table_front
+  ENCHANTING_TABLE: block/enchanting_table_top
+  ANVIL: block/anvil
+  CHIPPED_ANVIL: block/chipped_anvil_top
+  DAMAGED_ANVIL: block/damaged_anvil_top
+  BEACON: block/beacon
+  CONDUIT: block/conduit
+  QUARTZ_BLOCK: block/quartz_block_side
+  QUARTZ_PILLAR: block/quartz_pillar
+  CHEST: block/oak_planks
+  TRAPPED_CHEST: block/oak_planks
+  ENDER_CHEST: block/obsidian
+  SHULKER_BOX: block/shulker_box
+  HAY_BLOCK: block/hay_block_side
+  BONE_BLOCK: block/bone_block_side
+  # Przedmioty z animowaną lub warstwową ikoną
+  CROSSBOW: item/crossbow_standby
+  CLOCK: item/clock_00
+  COMPASS: item/compass_00
+  RECOVERY_COMPASS: item/recovery_compass_00
+  ENCHANTED_GOLDEN_APPLE: item/golden_apple
+  SHIELD: block/oak_planks
+  BUNDLE: item/bundle

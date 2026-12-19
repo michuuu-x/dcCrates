@@ -1,0 +1,200 @@
+# Wersja pliku - nie edytuj, służy do automatycznej migracji
+version: 4
+
+# Edytor skrzynki. Przyciski: slot-<nazwa> (slot), -material (przedmiot), -name (nazwa), -lore (opis)
+title: "<white>Edycja<dark_gray>:</dark_gray> <crate_name>" # Tytuł (<crate_name>)
+size: 45 # Rozmiar (wielokrotność 9)
+border-material: GRAY_STAINED_GLASS_PANE # Wypełnienie pustych slotów
+
+# Nazwa skrzynki (<crate_name>)
+slot-name: 10
+slot-name-material: NAME_TAG
+slot-name-name: "<yellow>Nazwa skrzynki"
+slot-name-lore:
+  - "<gray>Aktualna<dark_gray>:</dark_gray> <white><crate_name>"
+  - ""
+  - "<gray>Kliknij, aby zmienić"
+
+# Powiązany klucz (<value>)
+slot-key: 12
+slot-key-material: TRIPWIRE_HOOK
+slot-key-name: "<yellow>Powiązany klucz"
+slot-key-lore:
+  - "<gray>Aktualny<dark_gray>:</dark_gray> <white><value>"
+  - ""
+  - "<gray>Kliknij, aby zmienić <dark_gray>(</dark_gray><gray>ID klucza<dark_gray>)</dark_gray>"
+
+# Linie hologramu (<amount>)
+slot-hologram: 14
+slot-hologram-material: PAPER
+slot-hologram-name: "<yellow>Linie hologramu"
+slot-hologram-lore:
+  - "<gray>Linii<dark_gray>:</dark_gray> <white><amount>"
+  - ""
+  - "<gray>Kliknij, aby zarządzać liniami"
+
+# Opis skrzyni (<amount>)
+slot-description: 17
+slot-description-material: WRITABLE_BOOK
+slot-description-name: "<yellow>Opis skrzyni"
+slot-description-lore:
+  - "<gray>Linii<dark_gray>:</dark_gray> <white><amount>"
+  - ""
+  - "<gray>Kliknij, aby zarządzać opisem"
+
+# Nagrody (<status>, <amount>)
+slot-rewards: 16
+slot-rewards-material: CHEST
+slot-rewards-name: "<yellow>Nagrody"
+slot-rewards-lore:
+  - "<gray>Status<dark_gray>:</dark_gray> <white><status>"
+  - "<gray>Ilość nagród<dark_gray>:</dark_gray> <white><amount>"
+  - ""
+  - "<gray>Kliknij, aby zarządzać nagrodami"
+
+# Czas animacji w tickach (<value>)
+slot-animation: 28
+slot-animation-material: CLOCK
+slot-animation-name: "<yellow>Czas animacji <dark_gray>(</dark_gray><yellow>ticki<dark_gray>)</dark_gray>"
+slot-animation-lore:
+  - "<gray>Aktualnie<dark_gray>:</dark_gray> <white><value>"
+  - ""
+  - "<gray>Kliknij, aby zmienić"
+
+# Tryb animacji otwierania (<value>)
+slot-animation-type: 29
+slot-animation-type-material: COMPASS
+slot-animation-type-name: "<yellow>Tryb animacji otwierania"
+slot-animation-type-lore:
+  - "<gray>Aktualnie<dark_gray>:</dark_gray> <white><value>"
+  - ""
+  - "<gray>GUI <dark_gray>-</dark_gray> <white>ruletka w ekwipunku"
+  - "<gray>WORLD <dark_gray>-</dark_gray> <white>ruletka z ItemDisplay nad blokiem"
+  - "<gray>ROLL <dark_gray>-</dark_gray> <white>pasek slotów w oknie dialogowym"
+  - ""
+  - "<gray>Kliknij, aby przełączyć"
+
+# Wagi rzadkości (<value>)
+slot-rarity-weights: 33
+slot-rarity-weights-material: NETHER_STAR
+slot-rarity-weights-name: "<yellow>Wagi rzadkości <dark_gray>(</dark_gray><yellow>Rarity Weights<dark_gray>)</dark_gray>"
+slot-rarity-weights-lore:
+  - "<gray>Aktualnie<dark_gray>:</dark_gray> <white><value>"
+  - ""
+  - "<gray>WŁ. <dark_gray>-</dark_gray> <white>losuj najpierw rzadkość wg wagi,"
+  - "<gray>potem nagrodę w jej obrębie"
+  - "<gray>WYŁ. <dark_gray>-</dark_gray> <white>losuj bezpośrednio wg szansy"
+  - ""
+  - "<gray>Kliknij, aby przełączyć"
+
+# Powiązanie wskazanego bloku
+slot-block-bind: 30
+slot-block-bind-material: ENDER_EYE
+slot-block-bind-name: "<yellow>Powiąż wskazany blok"
+slot-block-bind-lore:
+  - "<gray>Spójrz na blok i kliknij tutaj"
+
+# Odpięcie bloku
+slot-block-unbind: 31
+slot-block-unbind-material: ENDER_PEARL
+slot-block-unbind-name: "<yellow>Odepnij blok"
+slot-block-unbind-lore:
+  - "<gray>Spójrz na powiązany blok i kliknij tutaj,"
+  - "<gray>aby zdjąć powiązanie bez jego niszczenia"
+
+# Materiał bloku / ikona (<value>)
+slot-block-material: 32
+slot-block-material-material: ENDER_CHEST
+slot-block-material-name: "<yellow>Materiał bloku <dark_gray>(</dark_gray><yellow>ikona<dark_gray>)</dark_gray>"
+slot-block-material-lore:
+  - "<gray>Aktualny<dark_gray>:</dark_gray> <white><value>"
+  - ""
+  - "<gray>Kliknij, a potem kliknij blok"
+  - "<gray>w swoim ekwipunku, aby zmienić"
+
+# Podgląd skrzynki
+slot-preview: 34
+slot-preview-material: SPYGLASS
+slot-preview-name: "<yellow>Podgląd skrzynki"
+slot-preview-lore:
+  - "<gray>Otwiera podgląd tak, jak widzi go gracz"
+
+# Przedmiot skrzyni (<value>, <stackable>)
+slot-crate-item: 27
+slot-crate-item-material: PLAYER_HEAD
+slot-crate-item-name: "<yellow>Przedmiot skrzyni"
+slot-crate-item-lore:
+  - "<gray>Ustawiony<dark_gray>:</dark_gray> <white><value>"
+  - "<gray>Stackowanie<dark_gray>:</dark_gray> <white><stackable>"
+  - ""
+  - "<gray>Upuść przedmiot na ten slot,"
+  - "<gray>aby go ustawić jako przedmiot skrzyni"
+  - "<gray>PPM <dark_gray>-</dark_gray> <white>przełącz stackowanie"
+
+# Odrzucenie od bloku (<value>)
+slot-knockback: 35
+slot-knockback-material: SLIME_BLOCK
+slot-knockback-name: "<yellow>Odrzucenie od bloku"
+slot-knockback-lore:
+  - "<gray>Aktualnie<dark_gray>:</dark_gray> <white><value>"
+  - ""
+  - "<gray>Odrzuca gracza od skrzyni,"
+  - "<gray>jeśli nie spełnia wymagań <dark_gray>(</dark_gray><gray>np. brak klucza<dark_gray>)</dark_gray>"
+  - ""
+  - "<gray>Kliknij, aby przełączyć"
+
+# Wymaganie uprawnień (<value>, <permission>)
+slot-permission-required: 36
+slot-permission-required-material: GUNPOWDER
+slot-permission-required-name: "<yellow>Wymaganie uprawnień"
+slot-permission-required-lore:
+  - "<gray>Aktualnie<dark_gray>:</dark_gray> <white><value>"
+  - "<gray>Uprawnienie<dark_gray>:</dark_gray> <white><permission>"
+  - ""
+  - "<gray>Kliknij, aby przełączyć"
+
+# Komendy po otwarciu (<amount>)
+slot-open-commands: 37
+slot-open-commands-material: COMMAND_BLOCK
+slot-open-commands-name: "<yellow>Komendy po otwarciu"
+slot-open-commands-lore:
+  - "<gray>Ilość<dark_gray>:</dark_gray> <white><amount>"
+  - ""
+  - "<gray>Wykonywane zawsze po otwarciu,"
+  - "<gray>niezależnie od wylosowanej nagrody"
+  - ""
+  - "<gray>Kliknij, aby zarządzać"
+
+# Limity otwierania (<status>, <cooldown>, <amount>)
+slot-open-limit: 38
+slot-open-limit-material: CLOCK
+slot-open-limit-name: "<yellow>Limity otwierania"
+slot-open-limit-lore:
+  - "<gray>Status<dark_gray>:</dark_gray> <white><status>"
+  - "<gray>Cooldown<dark_gray>:</dark_gray> <white><cooldown>s"
+  - "<gray>Limit ilości<dark_gray>:</dark_gray> <white><amount>"
+  - ""
+  - "<gray>Ogranicza ilość otwarć w oknie czasowym"
+  - ""
+  - "<gray>LPM <dark_gray>-</dark_gray> <white>włącz/wyłącz"
+  - "<gray>SHIFT + LPM <dark_gray>-</dark_gray> <white>ustaw cooldown"
+  - "<gray>PPM <dark_gray>-</dark_gray> <white>ustaw limit ilości"
+
+# Usunięcie skrzynki
+slot-delete: 44
+slot-delete-material: BARRIER
+slot-delete-name: "<color:#f01f1f>Usuń skrzynkę"
+
+# Zapis zmian
+slot-save: 40
+slot-save-material: LIME_DYE
+slot-save-name: "<color:#05fa11>Zapisz zmiany"
+
+# Powrót do listy skrzynek
+slot-back: 41
+slot-back-material: ARROW
+slot-back-name: "<gray>« Powrót"
+slot-back-lore:
+  - "<gray>Wróć do listy skrzynek"
+
+main-menu-slot: 39 # Slot przycisku powrotu do menu głównego edytora (-1 = bez przycisku; wygląd w global.yml)

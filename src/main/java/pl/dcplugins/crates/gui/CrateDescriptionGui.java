@@ -8,7 +8,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import pl.dcplugins.crates.config.GuiConfig;
 import pl.dcplugins.crates.config.MessagesManager;
-import pl.dcplugins.crates.dialog.InputRequestService;
+import pl.dcplugins.crates.service.InputRequestService;
 import pl.dcplugins.crates.model.Crate;
 import pl.dcplugins.crates.service.CrateService;
 import pl.dcplugins.crates.util.ItemBuilder;
@@ -19,7 +19,7 @@ import java.util.List;
 
 /**
  * GUI zarządzania opisem skrzyni - dodawanie nowych linii, usuwanie pojedynczych (PPM)
- * oraz czyszczenie wszystkich naraz. Wszystkie teksty/lore z gui.yml (sekcja
+ * oraz czyszczenie wszystkich naraz. Wszystkie teksty/lore z menus/<menu>.yml (plik
  * crate-description). Opis jest wyłącznie metadaną skrzyni.
  */
 public class CrateDescriptionGui extends AbstractCrateGui {
@@ -51,6 +51,7 @@ public class CrateDescriptionGui extends AbstractCrateGui {
         create(TextUtil.parse(section.getString("title", "<white>Opis: <crate_name>")
                 .replace("<crate_name>", crate.getDisplayName())), section.getInt("size", 27));
         fillBorder(Material.matchMaterial(section.getString("border-material", "GRAY_STAINED_GLASS_PANE")));
+        placeMainMenuButton(guiConfig, section);
 
         this.lineSlots = section.getIntegerList("line-slots");
         this.addSlot = section.getInt("add-slot", 21);

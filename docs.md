@@ -6,15 +6,28 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
 ## Funkcje
 
 - Fizyczne bloki skrzynek (dowolny materiał) bindowane do lokalizacji w świecie (SQLite).
-- Podgląd skrzynki w GUI ("Skrzynka <Nazwa>") z pulą nagród i trzema trybami otwarcia:
-  - **LPM** - otwarcie z animacją. Tryb animacji wybierany globalnie w `config.yml`
-    (`animation.type: GUI` lub `WORLD`) lub nadpisywany per-skrzynka w edytorze:
+- Podgląd skrzynki w GUI ("Skrzynka <Nazwa>") z pulą nagród i trzema osobnymi przyciskami
+  otwarcia (każdy na zwykłe kliknięcie; slot, przedmiot, nazwa i opis każdego w
+  `menus/preview.yml`: `open-animation-*`, `open-instant-*`, `open-mass-*`):
+  - **Otwórz z animacją** - otwarcie z animacją. Tryb animacji wybierany globalnie w `config.yml`
+    (`animation.type: GUI`, `WORLD` lub `ROLL`) lub nadpisywany per-skrzynka w edytorze:
     - `GUI` - ruletka w GUI (przewijające się itemy w slotach, kończy się w slocie finałowym),
     - `WORLD` - fizyczna ruletka z encji `ItemDisplay` unoszących się nad blokiem skrzynki:
       rząd itemów przełącza się coraz wolniej (efekt zwolnienia), a finałowa nagroda płynnie
-      powiększa się (scale) z towarzyszącymi cząsteczkami i dźwiękiem.
-  - **SHIFT + LPM** - otwarcie natychmiastowe, bez animacji,
-  - **PPM** - masowe otwieranie: najpierw wybór ilości ("Ile skrzynek otworzyć?"), następnie
+      powiększa się (scale) z towarzyszącymi cząsteczkami i dźwiękiem,
+    - `ROLL` - okno dialogowe (wymaga paczki zasobów pluginu, patrz niżej): pasek slotów z tłem
+      w kolorze rzadkości przewija się i zwalnia pod grubszą, pustą w środku ramką-wskaźnikiem,
+      a nad paskiem widać nazwę nagrody pod wskaźnikiem. Przycisk **Pomiń** (i Escape) od razu
+      pokazuje wynik. Potem drugie okno: wygrana powiększona w ramce (z liczbą sztuk), jej nazwa,
+      ile kluczy zostało i przyciski **Odbierz** (odbiera i zamyka okno, tak samo Escape) oraz
+      **Otwórz ponownie** (odbiera i od razu otwiera kolejną skrzynkę; znika, gdy nie ma kluczy).
+      Masowe otwieranie w trybie ROLL: tytuł `<skrzynka> x<n>`, jeden rząd paska na skrzynkę,
+      a w wyniku ramki obok siebie z nazwami pod spodem ("Otwórz ponownie" otwiera tyle samo,
+      ile się da). Nagrody są wylosowane i klucze pobrane przed startem, a wydawane dopiero przy
+      odbiorze - nieodebrane trafiają do gracza same po `animation.roll.claim-timeout-seconds`,
+      przy wyjściu z serwera i przy wyłączeniu pluginu.
+  - **Otwórz bez animacji** - otwarcie natychmiastowe,
+  - **Otwórz masowo** - masowe otwieranie: najpierw wybór ilości ("Ile skrzynek otworzyć?"), następnie
     (opcjonalnie, `config.yml` -> `mass-open.confirm-enabled`) ekran potwierdzenia z możliwością
     anulowania, a na końcu ekran "Otwieranie x<n>: <nazwa>" z jednym rzędem animacji na każde
     otwarcie (max 5 naraz). Wszystkie rzędy zatrzymują się jednocześnie w tej samej kolumnie,
@@ -38,12 +51,14 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
   w GUI/animacjach, niezależnie od typu.
 - Edytor GUI dla adminów: nazwa, klucz, hologram (osobne menu: dodawanie, usuwanie
   pojedynczych linii, czyszczenie wszystkich, przełącznik widoczności), opis skrzyni
-  (osobne menu, analogiczne do hologramu), nagrody (osobna lista ze statusem walidacji
-  + pełny edytor pojedynczej nagrody: przedmiot [upuść na podgląd, aby zmienić], nazwa,
+  (osobne menu, analogiczne do hologramu), nagrody (osobna lista ze statusem walidacji;
+  nową nagrodę dodajesz kliknięciem przedmiotu we własnym ekwipunku, na dole okna listy,
+  i podaniem szansy + pełny edytor pojedynczej nagrody: przedmiot [upuść na podgląd, aby zmienić], nazwa,
   typ ITEM/COMMAND, szansa, rzadkość, lista komend, usuwanie), czas animacji, tryb
   animacji (przycisk-przełącznik: domyślny -> GUI ->
-  WORLD), wagi rzadkości (przycisk-przełącznik: domyślne -> WŁ. -> WYŁ.), materiał
-  bloku (ikona), przedmiot skrzyni (upuść przedmiot na slot, aby ustawić + przełącznik
+  WORLD -> ROLL), wagi rzadkości (przycisk-przełącznik: domyślne -> WŁ. -> WYŁ.), materiał
+  bloku (kliknij przycisk, potem blok we własnym ekwipunku; przedmioty, które nie są
+  blokami, są odrzucane), przedmiot skrzyni (upuść przedmiot na slot, aby ustawić + przełącznik
   stackowania), odrzucenie od bloku (knockback, przycisk-przełącznik), wymaganie
   dodatkowego uprawnienia per-skrzynka (`dccrates.crate.<id>`), komendy wykonywane
   zawsze po otwarciu (niezależnie od nagrody), limity otwierania (cooldown + ilość
@@ -72,6 +87,7 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
 | `/crates key give <gracz> <id> <ilość>` | Wydaje klucz graczowi | `dccrates.give` |
 | `/crates key balance <id> [gracz]` | Sprawdza liczbę posiadanych kluczy (przydatne dla wirtualnych) | brak (własne) / `dccrates.admin` (innego gracza) |
 | `/crates rarity list` | Wyświetla dostępne poziomy rzadkości | brak (każdy) |
+| `/crates pack` | Buduje paczkę zasobów animacji ROLL w tle (i kopiuje ją, gdy włączone `clone-on-build`); po `/crates reload` paczka też powstaje w tle. Przy starcie serwera paczka budowana jest od razu, przed Nexo (Nexo ładuje się po dcCrates), żeby gracze nie dostali starej wersji. Po przebudowaniu w trakcie gry przeładuj paczkę w Nexo | `dccrates.pack` |
 
 Otwieranie fizycznej skrzynki (PPM na bloku) wymaga uprawnienia `dccrates.open`.
 Nazwę `/crates`, jej aliasy (domyślnie `/crate`) i aliasy podkomend ustawisz
@@ -83,6 +99,7 @@ w `command-settings.yml`.
 - `dccrates.open` (domyślnie: true) - otwieranie skrzynek.
 - `dccrates.reload` (domyślnie: op) - przeładowanie configu.
 - `dccrates.give` (domyślnie: op) - wydawanie kluczy innym graczom.
+- `dccrates.pack` (domyślnie: op) - budowanie paczki zasobów komendą `/crates pack`.
 - `dccrates.crate.<id>` - dodatkowe uprawnienie specyficzne dla jednej skrzynki,
   egzekwowane tylko gdy admin włączy "Wymaganie uprawnień" dla tej skrzynki w edytorze.
   Pojedyncze węzły są dynamiczne (nadaj je przez LuckPerms), a w `paper-plugin.yml`
@@ -111,6 +128,44 @@ automatycznie z domyślnego pliku (razem z komentarzami), istniejące wartości 
     `visibility-distance` (w blokach) i `update-interval-ticks` (odświeżanie tekstu).
     Dawne `line-offset-y` i `refresh-interval-ticks` są migrowane do `offset.y`
     i `update-interval-ticks`.
+  - `animation.roll` - animacja ROLL: `duration-ticks` (czas przewijania), `frame-interval-ticks`
+    (co ile ticków nowa klatka), `spin-slots` (o ile slotów przesuwa się pasek),
+    `claim-timeout-seconds` (po ilu sekundach nieodebrana nagroda trafia do gracza). Dźwięki:
+    `animation.sound-tick*` (przejście slotu pod wskaźnikiem) i `animation.sound-finish*`.
+  - `number-formatting` - zapis liczb (liczba sztuk, ile kluczy zostało, `x<n>` w tytule):
+    `mode` 0 (`1,000.42`), 1 (`1K`) albo 2 (surowo), `formatted`, `short`, `currency-symbol`.
+  - `resource-pack` - paczka zasobów okna ROLL: `description`, `min-format`/`max-format`,
+    `namespace`, `build-on-start` (budowanie przy starcie i po `/crates reload`), `zip-folder`
+    i `zip-file-name` (domyślnie `plugins/dcCrates/generated-pack/dccrates-pack.zip`, obok plik
+    `.sha1`), `hide-warning-button` (przezroczysty przycisk z trójkątem w rogu okien dialogowych)
+    i `clone-on-build` (`use`, `path` - kopia do np. `plugins/Nexo/pack/external_packs`).
+    Paczkę trzeba dać graczom (np. przez Nexo albo `server.properties`); bez niej okno ROLL
+    pokazuje puste znaki zamiast paska.
+- `menus/roll.yml` - wygląd okna ROLL: tytuł (`title`, `mass-title`), format nazwy nagrody
+  (`reward-name`, `amount-suffix`; bez nazwy nagrody pokazywana jest nazwa przedmiotu w języku
+  gracza), `reward-name-scale` (powiększenie nazwy nad paskiem 1-4, domyślnie 2 - czcionka
+  Minecrafta z polskimi literami, zapisana w paczce), `visible-slots`, `scale` (powiększenie paska, ikon i ramki 1-4, domyślnie 2 - zapisane
+  w paczce, więc po zmianie gracze potrzebują nowej paczki), `top-padding` / `result-top-padding`
+  (odstęp od góry okna kręcenia / wygranej w px, spycha treść na środek ekranu),
+  `rarity-opacity-top` / `rarity-opacity-bottom` (półprzezroczyste tło rzadkości w slocie:
+  krycie w % u góry i u dołu, domyślnie 20 i 70 - gradient zapisany w paczce),
+  `frames-per-row` (najwięcej ramek w rzędzie okna wygranej przy masowym otwieraniu, domyślnie 5),
+  kolory (`colors.*`: pasek, tło slotu bez rzadkości, wskaźnik, końcówki, liczba sztuk;
+  `#FFFFFF` = oryginalne kolory tekstur), przycisk `skip-button`, napisy ile kluczy zostało
+  (`keys-left-one`/`-few`/`-many`, `no-keys-left`) i przyciski `claim-button`,
+  `open-again-button` (`text`, `width`). Kolory działają po `/crates reload`, bez nowej paczki
+  (tekstury są barwione kolorem tekstu). Wszystkie elementy to tekstury Minecrafta: pasek
+  szybkiego wyboru (`gui/sprites/hud/hotbar.png`, komórki przesuwają się razem z nagrodami),
+  ramka wybranego slotu (`gui/sprites/hud/hotbar_selection.png`), końcówki paska z ramki
+  osiągnięcia (`gui/sprites/advancements/task_frame_unobtained.png`). Ramka wygranej to ten sam
+  wybrany slot paska (slot z hotbara pod wskaźnikiem) powiększony 3×, z tłem rzadkości w środku.
+- `icons.yml` - ikony przedmiotów w oknie ROLL. `block-models: true` (domyślnie): bloki są
+  rysowane w 3D jak w ekwipunku z modeli Minecrafta (pełne bloki, schody, płyty, płoty, z
+  barwieniem trawy i liści), `block-model-detail` (ostrość ikon 3D 1-4, domyślnie 3 - ok. 9 MB
+  ikon w paczce; mniej = mniejsza paczka, ale bloki w ramce wygranej bardziej rozmyte);
+  bloki bez takiego modelu (skrzynie, drzwi, kwiaty) i reszta
+  przedmiotów dostają płaską teksturę według dalszej części pliku. Tekstury, definicje
+  przedmiotów i modele bloków są wbudowane w jar (z `default-pack-26.4` przy budowaniu).
 - `command-settings.yml` - nazwa, opis i aliasy komendy `/crates` (wcześniej sekcja
   `command` w `config.yml`, przenoszona automatycznie) oraz dodatkowe aliasy każdej
   podkomendy (`subcommands`) i akcji `/crates key ...` (`key-subcommands`).
@@ -121,16 +176,31 @@ automatycznie z domyślnego pliku (razem z komentarzami), istniejące wartości 
   `time-title`, `time-subtitle` (`"0.5;2;0.5"` w sekundach). Stary zapis jako zwykły string
   nadal działa (traktowany jak `message`). Fragmenty tekstu (lore, linie hologramu, prompty
   edytora) pozostają zwykłymi stringami.
-- `gui.yml` - layouty i tytuły wszystkich menu.
+- `menus/<menu>.yml` - każde menu we własnym pliku (tytuł, rozmiar, sloty, przedmioty, nazwy,
+  lore): `preview`, `mass-open-select`, `mass-open-confirm`, `mass-open-animation`,
+  `main-menu`, `key-list`, `crate-list`, `crate-description`, `hologram-lines`,
+  `rarity-select`, `reward-edit`, `crate-open-commands`, `command-list`, `reward-list`,
+  `crate-editor`, `key-editor` (oraz `roll` - opis niżej). Stary wspólny `gui.yml` jest przy
+  pierwszym starcie rozdzielany na te pliki z zachowaniem zmian i zmieniany na `gui.yml.old`.
+  Każde menu edytora (listy skrzynek i kluczy, edytory, nagrody, hologram, opis, komendy,
+  wybór rzadkości) ma przycisk powrotu do menu głównego edytora: slot w `main-menu-slot`
+  pliku menu (`-1` = bez przycisku), wygląd wspólny w `menus/global.yml`
+  (`main-menu-button`: `material`, `name`, `lore`). Edytor skrzynki i edytor klucza mają też
+  przycisk „« Powrót” do swojej listy (`slot-back` w `menus/crate-editor.yml` - domyślnie
+  slot 41, i w `menus/key-editor.yml` - domyślnie slot 26).
 - `crates.yml` - definicje skrzynek i ich nagród (generowany, edytowalny też z GUI).
 - `keys.yml` - definicje kluczy (generowany, edytowalny też z GUI).
-- `rarities.yml` - poziomy rzadkości nagród (nazwa, kolor, świecenie) - plik startowy
+- `rarities.yml` - poziomy rzadkości nagród (nazwa, świecenie, waga, `color` - tło slotu
+  w animacji ROLL; brak = `colors.default-slot` z `menus/roll.yml`) - plik startowy
   z domyślnymi wartościami, edytowalny ręcznie (obecnie brak osobnego GUI edytora).
 - `data.db` - baza SQLite z lokalizacjami fizycznych bloków skrzynek.
 
 ## Budowanie
 
-Wymagana Java 25. Projekt zawiera wrapper Gradle 9.9.1:
+Wymagana Java 25. Projekt zawiera wrapper Gradle 9.9.4. Tekstury ikon dla animacji ROLL są
+oraz slotu, wskaźnika i ramki są dołączane do jara z folderu `../default-pack-26.4` (obok
+projektu); bez niego jar się zbuduje, ale okno ROLL nie pokaże ikon przedmiotów, a slot,
+wskaźnik i ramka dostaną proste tekstury zastępcze.
 
 ```
 ./gradlew clean build

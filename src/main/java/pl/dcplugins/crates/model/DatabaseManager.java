@@ -1,4 +1,4 @@
-package pl.dcplugins.crates.storage;
+package pl.dcplugins.crates.model;
 
 import org.bukkit.plugin.java.JavaPlugin;
 import pl.dcplugins.crates.util.PluginLogger;

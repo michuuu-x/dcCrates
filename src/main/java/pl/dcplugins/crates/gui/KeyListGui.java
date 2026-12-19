@@ -38,6 +38,7 @@ public class KeyListGui extends AbstractCrateGui {
         var section = guiConfig.raw().getConfigurationSection("key-list");
         create(TextUtil.parse(section.getString("title", "<white>Lista kluczy")), section.getInt("size", 54));
         fillBorder(Material.matchMaterial(section.getString("border-material", "BLACK_STAINED_GLASS_PANE")));
+        placeMainMenuButton(guiConfig, section);
 
         int slot = section.getInt("start-slot", 10);
         List<String> loreTemplate = section.getStringList("entry-lore");

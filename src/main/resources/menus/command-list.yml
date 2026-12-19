@@ -1,0 +1,22 @@
+# Wersja pliku - nie edytuj, służy do automatycznej migracji
+version: 4
+
+# Komendy nagrody typu COMMAND
+title: "<white>Komendy nagrody" # Tytuł
+size: 27 # Rozmiar (wielokrotność 9)
+border-material: GRAY_STAINED_GLASS_PANE # Wypełnienie pustych slotów
+command-slots: [10, 11, 12, 13, 14, 15, 16] # Sloty komend
+command-item-material: PAPER # Przedmiot komendy
+command-item-lore: # Opis komendy
+  - "<gray>PPM <dark_gray>-</dark_gray> <white>usuń tę komendę"
+add-slot: 21 # Slot przycisku dodawania komendy
+add-item-material: LIME_DYE # Przedmiot przycisku dodawania
+add-item-name: "<color:#05fa11>Dodaj komendę" # Nazwa przycisku dodawania
+add-item-lore: # Opis przycisku dodawania
+  - "<gray>Użyj %player% jako placeholdera gracza"
+  - "<gray>Bez ukośnika / na początku"
+back-slot: 26 # Slot przycisku powrotu
+back-item-material: ARROW # Przedmiot przycisku powrotu
+back-item-name: "<gray>« Powrót" # Nazwa przycisku powrotu
+
+main-menu-slot: 18 # Slot przycisku powrotu do menu głównego edytora (-1 = bez przycisku; wygląd w global.yml)

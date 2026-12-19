@@ -1,0 +1,7 @@
+# Wersja pliku - nie edytuj, służy do automatycznej migracji
+version: 4
+
+# Animacja masowego otwierania w GUI. Rozmiar dobierany sam: rząd na otwarcie + rząd na znacznik
+title: "<white>Otwieranie <dark_gray>x</dark_gray><amount><dark_gray>:</dark_gray> <crate_name>" # Tytuł (<amount>, <crate_name>)
+target-column: 4 # Kolumna (0-8), na której zatrzymuje się animacja w każdym rzędzie
+marker-material: LIME_STAINED_GLASS_PANE # Znacznik kolumny docelowej pod ostatnim rzędem

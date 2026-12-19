@@ -1,4 +1,4 @@
-package pl.dcplugins.crates.dialog;
+package pl.dcplugins.crates.service;
 
 import io.papermc.paper.event.player.AsyncChatEvent;
 import net.kyori.adventure.text.Component;
@@ -22,7 +22,7 @@ import java.util.function.Consumer;
  * podczas edycji skrzynek/kluczy w GUI.
  * <p>
  * Domyślnie zaimplementowano to na czacie (niezawodne, działa na każdej wersji Paper).
- * Zobacz {@code dialog/PaperNativeDialogInput.java} - tam znajduje się referencyjna
+ * Zobacz {@code gui/PaperNativeDialogInput.java} - tam znajduje się referencyjna
  * implementacja z natywnym Paper Dialog API (Minecraft "dialogs"), którą można podłączyć
  * zamiast tej klasy. Jej dokładne sygnatury metod należy zweryfikować z aktualnym
  * Javadoc Paper dla wersji 1.21.11, ponieważ ten fragment API zmieniał się między snapshotami.

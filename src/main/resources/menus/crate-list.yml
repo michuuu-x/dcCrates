@@ -1,0 +1,20 @@
+# Wersja pliku - nie edytuj, służy do automatycznej migracji
+version: 4
+
+# Lista skrzynek w edytorze
+title: "<white>Lista skrzynek" # Tytuł
+size: 54 # Rozmiar (wielokrotność 9)
+border-material: BLACK_STAINED_GLASS_PANE # Wypełnienie pustych slotów
+start-slot: 10 # Slot pierwszej skrzynki na liście
+add-slot: 53 # Slot przycisku dodawania skrzynki
+add-item-material: LIME_DYE # Przedmiot przycisku dodawania
+add-item-name: "<color:#05fa11>Dodaj nową skrzynkę" # Nazwa przycisku dodawania
+new-crate-block-material: CHEST # Blok nowo dodanej skrzynki
+entry-lore: # Opis skrzynki na liście (<id>, <amount> = liczba nagród)
+  - "<gray>ID<dark_gray>:</dark_gray> <white><id>"
+  - "<gray>Nagród<dark_gray>:</dark_gray> <white><amount>"
+  - ""
+  - "<gray>Kliknij, aby edytować"
+entry-name-format: "<yellow><crate_name>" # Nazwa skrzynki na liście (<crate_name>)
+
+main-menu-slot: 45 # Slot przycisku powrotu do menu głównego edytora (-1 = bez przycisku; wygląd w global.yml)

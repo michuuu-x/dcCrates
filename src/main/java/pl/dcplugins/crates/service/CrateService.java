@@ -6,7 +6,7 @@ import org.bukkit.block.Block;
 import pl.dcplugins.crates.config.CratesConfig;
 import pl.dcplugins.crates.model.Crate;
 import pl.dcplugins.crates.model.CrateLocation;
-import pl.dcplugins.crates.storage.CrateLocationRepository;
+import pl.dcplugins.crates.model.CrateLocationRepository;
 
 import java.util.HashMap;
 import java.util.List;

@@ -7,7 +7,7 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import pl.dcplugins.crates.config.GuiConfig;
 import pl.dcplugins.crates.config.MessagesManager;
 import pl.dcplugins.crates.config.RaritiesConfig;
-import pl.dcplugins.crates.dialog.InputRequestService;
+import pl.dcplugins.crates.service.InputRequestService;
 import pl.dcplugins.crates.model.Crate;
 import pl.dcplugins.crates.model.CrateReward;
 import pl.dcplugins.crates.model.Rarity;
@@ -22,7 +22,7 @@ import java.util.Map;
 
 /**
  * Pełny edytor pojedynczej nagrody: typ (ITEM/COMMAND), szansa, rzadkość, lista komend
- * (tylko dla typu COMMAND) oraz usunięcie. Wszystkie teksty/lore z gui.yml (sekcja
+ * (tylko dla typu COMMAND) oraz usunięcie. Wszystkie teksty/lore z menus/<menu>.yml (plik
  * reward-edit), komunikaty z messages.yml.
  */
 public class RewardEditGui extends AbstractCrateGui {
@@ -67,6 +67,7 @@ public class RewardEditGui extends AbstractCrateGui {
         ConfigurationSection section = section();
         create(TextUtil.parse(section.getString("title", "<white>Edycja nagrody")), section.getInt("size", 27));
         fillBorder(Material.matchMaterial(section.getString("border-material", "GRAY_STAINED_GLASS_PANE")));
+        placeMainMenuButton(guiConfig, section);
 
         this.previewSlot = section.getInt("preview-slot", 13);
         this.slotHint = section.getInt("slot-hint", 9);

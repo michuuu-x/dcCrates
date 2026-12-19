@@ -1,5 +1,5 @@
 # Wersja pliku - nie edytuj, służy do automatycznej migracji
-version: 2
+version: 3
 
 # Poziomy logów w konsoli
 logging:
@@ -18,7 +18,8 @@ crate:
   knockback-vertical-strength: 0.3 # Składowa pionowa (prędkość)
 
 animation:
-  # Domyślny tryb animacji otwierania (LPM): GUI lub WORLD. Można nadpisać per skrzynka w edytorze
+  # Domyślny tryb animacji otwierania (LPM): GUI, WORLD lub ROLL (okno dialogowe, wymaga paczki zasobów).
+  # Można nadpisać per skrzynka w edytorze
   type: GUI
   duration-ticks: 60 # Czas "kręcenia" nagrodami w GUI (20 ticków = 1 sekunda)
   interval-ticks: 2 # Co ile ticków zmienia się item podczas animacji w GUI
@@ -55,6 +56,14 @@ animation:
     sound-finish-pitch: 1.0 # Wysokość dźwięku końcowego
     despawn-delay-ticks: 30 # Po ilu tickach od zatrzymania encje znikają i gracz dostaje nagrodę
 
+  # Animacja ROLL - okno dialogowe z paskiem slotów przewijanym pod wskaźnikiem, potem okno z wygraną.
+  # Wygląd i napisy: menus/roll.yml. Dźwięki: sound-tick / sound-finish wyżej
+  roll:
+    duration-ticks: 100 # Czas przewijania paska (20 ticków = 1 sekunda)
+    frame-interval-ticks: 1 # Co ile ticków okno pokazuje nową klatkę (1 = najpłynniej)
+    spin-slots: 45 # O ile slotów przesuwa się pasek, zanim zatrzyma się na nagrodzie
+    claim-timeout-seconds: 60 # Po ilu sekundach nieodebrana nagroda trafia do gracza sama
+
 rewards:
   # Dwuetapowe losowanie "Rarity Weights": najpierw rzadkość wg wagi z rarities.yml, potem
   # nagroda w jej obrębie wg szansy. Można nadpisać per skrzynka w edytorze
@@ -85,3 +94,35 @@ hologram:
   # The distance, in blocks, from which players can see this hologram
   visibility-distance: 10
   update-interval-ticks: 20 # How often (in ticks) the text and its placeholders refresh
+
+# Formatowanie liczb w GUI i wiadomościach
+number-formatting:
+  # modes:
+  # 0 - formatted (np. 1,000.42)
+  # 1 - short (np. 1K)
+  # 2 - raw (np. 1000.4242)
+  mode: 1
+  # Wzór dla mode 0
+  formatted: '#,###.##'
+  # Język dla mode 1 (np. en_US, pl_PL)
+  short: en_US
+  # Symbol waluty używany przy wyświetlaniu cen i salda w GUI
+  currency-symbol: "⛃"
+
+# Paczka zasobów z teksturami okna animacji ROLL (pasek slotów, wskaźnik, ramka, ikony przedmiotów)
+resource-pack:
+  description: "dcCrates - animacja ROLL" # Opis paczki w menu pakietów zasobów
+  min-format: 75 # Najniższy obsługiwany format paczki (75 = 1.21.11, 97 = 26.3)
+  max-format: 999 # Najwyższy obsługiwany format paczki (zapas na nowsze klienty)
+  namespace: "dccrates" # Przestrzeń nazw czcionek i tekstur w paczce (małe litery, cyfry, _ - .)
+  build-on-start: true # Budowanie paczki przy starcie serwera i po /crates reload
+  # Folder pliku zip (liczony od folderu serwera albo bezwzględny); używaj ukośników "/"
+  zip-folder: "plugins/dcCrates/generated-pack"
+  zip-file-name: "dccrates-pack.zip" # Nazwa pliku zip (obok powstaje plik .sha1)
+  # Przezroczysty przycisk z żółtym trójkątem w rogu okna dialogowego (dotyczy wszystkich okien na serwerze)
+  hide-warning-button: true
+  # Kopia gotowej paczki do pluginu, który składa paczkę serwera (np. Nexo)
+  clone-on-build:
+    use: true # Czy kopiować paczkę po zbudowaniu
+    # Folder kopii (liczony od folderu serwera albo bezwzględny; pusty = brak kopii). Nexo: plugins/Nexo/pack/external_packs
+    path: 'plugins/Nexo/pack/external_packs'

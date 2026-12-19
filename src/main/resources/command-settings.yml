@@ -24,6 +24,8 @@ subcommands:
     aliases: [] # /crates key ... - zarządzanie kluczami
   rarity:
     aliases: [] # /crates rarity list - lista rzadkości
+  pack:
+    aliases: [] # /crates pack - buduje paczkę zasobów animacji ROLL
   cancelinput:
     aliases: [] # /crates cancelinput - anuluje wpisywanie wartości (przycisk "Anuluj")
 

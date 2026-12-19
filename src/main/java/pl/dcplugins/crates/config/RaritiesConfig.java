@@ -17,7 +17,13 @@ import java.util.Map;
  */
 public class RaritiesConfig {
 
-    private static final int CURRENT_VERSION = 1;
+    private static final int CURRENT_VERSION = 2;
+    private static final Map<String, String> DEFAULT_COLORS = Map.of(
+            "common", "#8B8B8B",
+            "uncommon", "#3FBF3F",
+            "rare", "#3B7DFF",
+            "epic", "#A94DFF",
+            "legendary", "#FFAA00");
 
     private final JavaPlugin plugin;
     private final File file;
@@ -44,7 +50,8 @@ public class RaritiesConfig {
         for (String id : section.getKeys(false)) {
             ConfigurationSection s = section.getConfigurationSection(id);
             if (s == null) continue;
-            rarities.put(id, new Rarity(id, s.getString("display-name", id), s.getBoolean("glow", false), s.getDouble("weight", 1.0)));
+            rarities.put(id, new Rarity(id, s.getString("display-name", id), s.getBoolean("glow", false),
+                    s.getDouble("weight", 1.0), s.getString("color")));
         }
     }
 
@@ -55,8 +62,27 @@ public class RaritiesConfig {
     private void migrate() {
         int version = config.getInt("version", 0);
         if (version < CURRENT_VERSION) {
+            if (version < 2) {
+                addDefaultColors();
+            }
             config.set("version", CURRENT_VERSION);
-            save();
+            try {
+                config.save(file);
+            } catch (IOException e) {
+                plugin.getLogger().warning("Nie udało się zapisać rarities.yml: " + e.getMessage());
+            }
+        }
+    }
+
+    /** v2: kolor tła slotu (animacja ROLL) dla domyślnych rzadkości, które nie mają go jeszcze w pliku. */
+    private void addDefaultColors() {
+        ConfigurationSection section = config.getConfigurationSection("rarities");
+        if (section == null) return;
+        for (Map.Entry<String, String> entry : DEFAULT_COLORS.entrySet()) {
+            ConfigurationSection rarity = section.getConfigurationSection(entry.getKey());
+            if (rarity != null && !rarity.contains("color")) {
+                rarity.set("color", entry.getValue());
+            }
         }
     }
 
@@ -67,6 +93,7 @@ public class RaritiesConfig {
             config.set(path + ".display-name", rarity.getDisplayName());
             config.set(path + ".glow", rarity.isGlow());
             config.set(path + ".weight", rarity.getWeight());
+            config.set(path + ".color", rarity.getColor());
         }
         try {
             config.save(file);

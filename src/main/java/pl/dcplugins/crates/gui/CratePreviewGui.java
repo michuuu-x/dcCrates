@@ -1,10 +1,9 @@
 package pl.dcplugins.crates.gui;
 
 import org.bukkit.Material;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.inventory.ItemStack;
 import pl.dcplugins.crates.config.GuiConfig;
 import pl.dcplugins.crates.model.Crate;
 import pl.dcplugins.crates.model.CrateReward;
@@ -13,28 +12,32 @@ import pl.dcplugins.crates.service.RewardPresentationService;
 import pl.dcplugins.crates.util.ItemBuilder;
 import pl.dcplugins.crates.util.TextUtil;
 
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
 
 /**
- * GUI podglądu skrzynki - odwzorowuje "Skrzynka Pospolita" ze screenshotów:
- * przedmiot "otwierający" z trzema trybami (LPM = animacja, SHIFT+LPM = bez animacji,
- * PPM = masowe otwieranie) oraz podgląd puli nagród (z lore rzadkości i efektem świecenia).
+ * GUI podglądu skrzynki: pula nagród (z lore rzadkości i efektem świecenia) i trzy osobne przyciski
+ * otwierania - z animacją, bez animacji i masowo. Każdy przycisk ma własny slot, przedmiot, nazwę i opis
+ * w menus/preview.yml ({@code open-animation-*}, {@code open-instant-*}, {@code open-mass-*}).
  */
 public class CratePreviewGui extends AbstractCrateGui {
 
+    private static final int NO_SLOT = -1;
+
     private final Crate crate;
     private final BiConsumer<Player, OpenMode> onOpenRequest;
-    private final int openSlot;
+    /** Slot przycisku -> tryb otwierania. */
+    private final Map<Integer, OpenMode> openButtons = new HashMap<>();
 
     public CratePreviewGui(GuiConfig guiConfig, RewardPresentationService presentationService, Crate crate,
                            BiConsumer<Player, OpenMode> onOpenRequest) {
         this.crate = crate;
         this.onOpenRequest = onOpenRequest;
 
-        var section = guiConfig.raw().getConfigurationSection("preview");
+        ConfigurationSection section = guiConfig.raw().getConfigurationSection("preview");
         int size = section.getInt("size", 45);
         Map<String, String> placeholders = new HashMap<>();
         placeholders.put("crate_name", crate.getDisplayName());
@@ -45,34 +48,33 @@ public class CratePreviewGui extends AbstractCrateGui {
         List<Integer> rewardSlots = section.getIntegerList("reward-slots");
         List<CrateReward> rewards = crate.getRewards();
         for (int i = 0; i < rewardSlots.size() && i < rewards.size(); i++) {
-            CrateReward reward = rewards.get(i);
-            inventory.setItem(rewardSlots.get(i), presentationService.buildDetailed(reward));
+            inventory.setItem(rewardSlots.get(i), presentationService.buildDetailed(rewards.get(i)));
         }
 
-        this.openSlot = section.getInt("open-slot", 40);
-        Material openMaterial = Material.matchMaterial(section.getString("open-item-material", "CHEST"));
-        ItemStack openItem = new ItemBuilder(openMaterial)
-                .name(section.getString("open-item-name", "<green>Kliknij, aby otworzyć"))
-                .lore(section.getStringList("open-item-lore"))
-                .build();
-        inventory.setItem(openSlot, openItem);
+        Map<OpenMode, String> buttons = new EnumMap<>(OpenMode.class);
+        buttons.put(OpenMode.ANIMATION, "open-animation");
+        buttons.put(OpenMode.INSTANT, "open-instant");
+        buttons.put(OpenMode.MASS, "open-mass");
+        buttons.forEach((mode, key) -> placeOpenButton(section, key, mode));
+    }
+
+    /** Przycisk otwierania z kluczy {@code <key>-slot/-material/-name/-lore}; slot -1 = bez przycisku. */
+    private void placeOpenButton(ConfigurationSection section, String key, OpenMode mode) {
+        int slot = section.getInt(key + "-slot", NO_SLOT);
+        if (slot < 0 || slot >= inventory.getSize()) return;
+        Material material = Material.matchMaterial(section.getString(key + "-material", "CHEST"));
+        inventory.setItem(slot, new ItemBuilder(material == null ? Material.CHEST : material)
+                .name(section.getString(key + "-name", ""))
+                .lore(section.getStringList(key + "-lore"))
+                .build());
+        openButtons.put(slot, mode);
     }
 
     @Override
     public void onClick(InventoryClickEvent event, Player player) {
         event.setCancelled(true);
-        if (event.getRawSlot() != openSlot) {
-            return;
-        }
-
-        ClickType click = event.getClick();
-        if (click == ClickType.RIGHT) {
-            onOpenRequest.accept(player, OpenMode.MASS);
-        } else if (click == ClickType.SHIFT_LEFT) {
-            onOpenRequest.accept(player, OpenMode.INSTANT);
-        } else if (click == ClickType.LEFT) {
-            onOpenRequest.accept(player, OpenMode.ANIMATION);
-        }
+        OpenMode mode = openButtons.get(event.getRawSlot());
+        if (mode != null) onOpenRequest.accept(player, mode);
     }
 
     public Crate getCrate() {

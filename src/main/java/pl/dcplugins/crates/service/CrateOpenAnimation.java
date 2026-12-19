@@ -1,4 +1,4 @@
-package pl.dcplugins.crates.animation;
+package pl.dcplugins.crates.service;
 
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;

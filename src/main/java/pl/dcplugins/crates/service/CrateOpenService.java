@@ -5,8 +5,8 @@ import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
-import pl.dcplugins.crates.animation.CrateOpenAnimation;
-import pl.dcplugins.crates.animation.ItemDisplayRouletteAnimation;
+import pl.dcplugins.crates.service.CrateOpenAnimation;
+import pl.dcplugins.crates.service.ItemDisplayRouletteAnimation;
 import pl.dcplugins.crates.config.ConfigManager;
 import pl.dcplugins.crates.config.MessagesManager;
 import pl.dcplugins.crates.config.RaritiesConfig;
@@ -57,6 +57,44 @@ public class CrateOpenService {
     public CrateKey keyRequired(Crate crate) {
         if (crate.getKeyId() == null) return null;
         return keyService.getKeysConfig().get(crate.getKeyId());
+    }
+
+    /** Liczba kluczy tej skrzynki w ekwipunku gracza (0, gdy skrzynka nie ma klucza). */
+    public int countKeys(Player player, Crate crate) {
+        CrateKey key = keyRequired(crate);
+        return key == null ? 0 : keyService.countKeys(player, key.getId());
+    }
+
+    /** Tryb animacji skrzynki: jej własne nadpisanie albo domyślny z config.yml. */
+    public AnimationType effectiveAnimationType(Crate crate) {
+        return crate.getAnimationType() != null ? crate.getAnimationType() : configManager.getDefaultAnimationType();
+    }
+
+    /**
+     * Sprawdza limit otwierania i pobiera 1 klucz (z komunikatem, gdy się nie da).
+     *
+     * @return czy skrzynkę można otworzyć
+     */
+    public boolean consumeSingleKey(Player player, Crate crate) {
+        if (!checkOpenLimit(player, crate)) {
+            return false;
+        }
+        CrateKey key = keyRequired(crate);
+        if (key == null || !keyService.removeKeys(player, key.getId(), 1)) {
+            sendNoKey(player, crate, key);
+            return false;
+        }
+        openLimitService.recordOpen(player.getUniqueId(), crate.getId());
+        return true;
+    }
+
+    /** Wydaje nagrody otwarcia: jedna — jak zwykłe otwarcie, kilka — jak masowe (z podsumowaniem). */
+    public void grantRewards(Player player, Crate crate, List<CrateReward> rewards) {
+        if (rewards.size() == 1) {
+            giveReward(player, crate, rewards.getFirst());
+        } else {
+            finishMassOpen(player, crate, rewards);
+        }
     }
 
     /**
@@ -115,18 +153,12 @@ public class CrateOpenService {
      *                       (wtedy automatycznie użyty zostanie tryb GUI)
      */
     public void openWithAnimation(Player player, Crate crate, Inventory animationInventory, Location worldLocation) {
-        if (!checkOpenLimit(player, crate)) {
+        if (!consumeSingleKey(player, crate)) {
             return;
         }
-        CrateKey key = keyRequired(crate);
-        if (key == null || !keyService.removeKeys(player, key.getId(), 1)) {
-            sendNoKey(player, crate, key);
-            return;
-        }
-        openLimitService.recordOpen(player.getUniqueId(), crate.getId());
 
         CrateReward finalReward = rollForCrate(crate);
-        AnimationType effectiveType = crate.getAnimationType() != null ? crate.getAnimationType() : configManager.getDefaultAnimationType();
+        AnimationType effectiveType = effectiveAnimationType(crate);
 
         if (effectiveType == AnimationType.WORLD && worldLocation != null) {
             player.closeInventory();
@@ -159,15 +191,9 @@ public class CrateOpenService {
      * Otwarcie natychmiastowe (bez animacji) - konsumuje 1 klucz i od razu wydaje nagrodę.
      */
     public void openInstant(Player player, Crate crate) {
-        if (!checkOpenLimit(player, crate)) {
+        if (!consumeSingleKey(player, crate)) {
             return;
         }
-        CrateKey key = keyRequired(crate);
-        if (key == null || !keyService.removeKeys(player, key.getId(), 1)) {
-            sendNoKey(player, crate, key);
-            return;
-        }
-        openLimitService.recordOpen(player.getUniqueId(), crate.getId());
         CrateReward reward = rollForCrate(crate);
         giveReward(player, crate, reward);
     }

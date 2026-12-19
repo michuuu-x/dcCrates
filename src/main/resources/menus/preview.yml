@@ -1,0 +1,26 @@
+# Wersja pliku - nie edytuj, służy do automatycznej migracji
+version: 4
+
+# Podgląd skrzynki - otwiera się po kliknięciu bloku skrzynki
+title: "<white>Skrzynka <crate_name>" # Tytuł (<crate_name>)
+size: 45 # Rozmiar (wielokrotność 9)
+border-material: GRAY_STAINED_GLASS_PANE # Wypełnienie pustych slotów
+# Przyciski otwierania - każdy otwiera skrzynkę zwykłym kliknięciem (slot -1 = bez przycisku)
+open-animation-slot: 38 # Slot: otwarcie z animacją
+open-animation-material: CHEST # Przedmiot przycisku
+open-animation-name: "<color:#05fa11>Otwórz z animacją" # Nazwa przycisku
+open-animation-lore: # Opis przycisku
+  - "<gray>Kliknij, aby otworzyć skrzynkę"
+  - "<gray>z animacją losowania"
+open-instant-slot: 40 # Slot: otwarcie bez animacji
+open-instant-material: HOPPER # Przedmiot przycisku
+open-instant-name: "<color:#05fa11>Otwórz bez animacji" # Nazwa przycisku
+open-instant-lore: # Opis przycisku
+  - "<gray>Kliknij, aby od razu dostać nagrodę"
+open-mass-slot: 42 # Slot: otwarcie masowe
+open-mass-material: ENDER_CHEST # Przedmiot przycisku
+open-mass-name: "<color:#05fa11>Otwórz masowo" # Nazwa przycisku
+open-mass-lore: # Opis przycisku
+  - "<gray>Kliknij, aby otworzyć kilka"
+  - "<gray>skrzynek naraz"
+reward-slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25] # Sloty z nagrodami

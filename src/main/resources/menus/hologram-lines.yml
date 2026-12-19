@@ -1,0 +1,30 @@
+# Wersja pliku - nie edytuj, służy do automatycznej migracji
+version: 4
+
+# Edycja linii hologramu skrzynki
+title: "<white>Hologram<dark_gray>:</dark_gray> <crate_name>" # Tytuł (<crate_name>)
+size: 27 # Rozmiar (wielokrotność 9)
+border-material: GRAY_STAINED_GLASS_PANE # Wypełnienie pustych slotów
+line-slots: [10, 11, 12, 13, 14, 15, 16] # Sloty linii hologramu
+line-item-material: PAPER # Przedmiot linii
+line-item-lore: # Opis linii
+  - "<gray>PPM <dark_gray>-</dark_gray> <white>usuń tę linię"
+add-slot: 21 # Slot przycisku dodawania linii
+add-item-material: LIME_DYE # Przedmiot przycisku dodawania
+add-item-name: "<color:#05fa11>Dodaj linię" # Nazwa przycisku dodawania
+clear-slot: 23 # Slot przycisku czyszczenia
+clear-item-material: BARRIER # Przedmiot przycisku czyszczenia
+clear-item-name: "<color:#f01f1f>Wyczyść wszystkie linie" # Nazwa przycisku czyszczenia
+clear-item-lore: # Opis przycisku czyszczenia
+  - "<gray>Przywraca domyślną treść hologramu"
+toggle-slot: 19 # Slot przełącznika widoczności
+toggle-item-material-on: LIME_DYE # Przedmiot przełącznika, gdy hologram włączony
+toggle-item-material-off: GRAY_DYE # Przedmiot przełącznika, gdy hologram wyłączony
+toggle-item-name: "<yellow>Stan hologramu<dark_gray>:</dark_gray> <value>" # Nazwa przełącznika (<value>)
+toggle-item-lore: # Opis przełącznika
+  - "<gray>Kliknij, aby przełączyć widoczność"
+back-slot: 26 # Slot przycisku powrotu
+back-item-material: ARROW # Przedmiot przycisku powrotu
+back-item-name: "<gray>« Powrót" # Nazwa przycisku powrotu
+
+main-menu-slot: 18 # Slot przycisku powrotu do menu głównego edytora (-1 = bez przycisku; wygląd w global.yml)

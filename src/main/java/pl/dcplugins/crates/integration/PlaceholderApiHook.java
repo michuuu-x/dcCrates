@@ -1,4 +1,4 @@
-package pl.dcplugins.crates.hook;
+package pl.dcplugins.crates.integration;
 
 import me.clip.placeholderapi.PlaceholderAPI;
 import org.bukkit.Bukkit;

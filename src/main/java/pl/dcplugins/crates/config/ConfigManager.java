@@ -9,7 +9,7 @@ import java.io.IOException;
 
 public class ConfigManager {
 
-    private static final int CURRENT_VERSION = 2;
+    private static final int CURRENT_VERSION = 3;
 
     private final JavaPlugin plugin;
     private final File file;
@@ -263,5 +263,52 @@ public class ConfigManager {
     /** Wszystkie opcje wyglądu hologramu (TextDisplay) z sekcji "hologram". */
     public HologramSettings getHologramSettings() {
         return HologramSettings.from(config.getConfigurationSection("hologram"));
+    }
+
+    // ------------------------------------------------------------------ animacja ROLL
+
+    public int getRollDurationTicks() {
+        return Math.max(1, config.getInt("animation.roll.duration-ticks", 100));
+    }
+
+    public int getRollFrameTicks() {
+        return Math.max(1, config.getInt("animation.roll.frame-interval-ticks", 1));
+    }
+
+    public int getRollSpinSlots() {
+        return Math.max(1, config.getInt("animation.roll.spin-slots", 45));
+    }
+
+    public int getRollClaimTimeoutSeconds() {
+        return Math.max(1, config.getInt("animation.roll.claim-timeout-seconds", 60));
+    }
+
+    // ------------------------------------------------------------------ liczby i paczka zasobów
+
+    public NumberFormatSettings getNumberFormatSettings() {
+        String locale = config.getString("number-formatting.short", "en_US");
+        return new NumberFormatSettings(
+                config.getInt("number-formatting.mode", NumberFormatSettings.MODE_SHORT),
+                config.getString("number-formatting.formatted", "#,###.##"),
+                java.util.Locale.forLanguageTag(locale.replace('_', '-')),
+                config.getString("number-formatting.currency-symbol", "⛃"));
+    }
+
+    public PackSettings getPackSettings() {
+        String zipName = config.getString("resource-pack.zip-file-name", "dccrates-pack.zip").trim();
+        if (!zipName.toLowerCase(java.util.Locale.ROOT).endsWith(".zip")) {
+            zipName += ".zip";
+        }
+        return new PackSettings(
+                config.getString("resource-pack.description", "dcCrates"),
+                config.getInt("resource-pack.min-format", 75),
+                config.getInt("resource-pack.max-format", 999),
+                config.getString("resource-pack.namespace", "dccrates").trim().toLowerCase(java.util.Locale.ROOT),
+                config.getBoolean("resource-pack.build-on-start", true),
+                config.getString("resource-pack.zip-folder", "plugins/dcCrates/generated-pack").trim(),
+                zipName,
+                config.getBoolean("resource-pack.hide-warning-button", true),
+                config.getBoolean("resource-pack.clone-on-build.use", true),
+                config.getString("resource-pack.clone-on-build.path", "").trim());
     }
 }

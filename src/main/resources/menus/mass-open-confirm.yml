@@ -1,0 +1,19 @@
+# Wersja pliku - nie edytuj, służy do automatycznej migracji
+version: 4
+
+# Potwierdzenie masowego otwierania
+title: "<white>Potwierdź otwarcie <dark_gray>x</dark_gray><amount>" # Tytuł (<amount>)
+size: 27 # Rozmiar (wielokrotność 9)
+border-material: GRAY_STAINED_GLASS_PANE # Wypełnienie pustych slotów
+info-slot: 13 # Slot informacji
+info-material: CHEST # Przedmiot informacji
+info-name: "<yellow><crate_name>" # Nazwa informacji (<crate_name>)
+info-lore: # Opis informacji (<amount>)
+  - "<gray>Ilość<dark_gray>:</dark_gray> <white><amount>"
+  - "<gray>Koszt<dark_gray>:</dark_gray> <white><amount> kluczy"
+confirm-slot: 11 # Slot przycisku potwierdzenia
+confirm-material: LIME_DYE # Przedmiot przycisku potwierdzenia
+confirm-name: "<color:#05fa11>Potwierdź" # Nazwa przycisku potwierdzenia
+cancel-slot: 15 # Slot przycisku anulowania
+cancel-material: RED_DYE # Przedmiot przycisku anulowania
+cancel-name: "<color:#f01f1f>Anuluj" # Nazwa przycisku anulowania

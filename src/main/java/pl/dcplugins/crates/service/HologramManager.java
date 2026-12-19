@@ -1,4 +1,4 @@
-package pl.dcplugins.crates.hologram;
+package pl.dcplugins.crates.service;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -14,7 +14,7 @@ import org.joml.Vector3f;
 import pl.dcplugins.crates.config.ConfigManager;
 import pl.dcplugins.crates.config.HologramSettings;
 import pl.dcplugins.crates.config.MessagesManager;
-import pl.dcplugins.crates.hook.PlaceholderApiHook;
+import pl.dcplugins.crates.integration.PlaceholderApiHook;
 import pl.dcplugins.crates.model.Crate;
 import pl.dcplugins.crates.model.CrateLocation;
 import pl.dcplugins.crates.service.CrateService;

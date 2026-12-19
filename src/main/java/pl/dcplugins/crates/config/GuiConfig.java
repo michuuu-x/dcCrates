@@ -1,57 +1,133 @@
 package pl.dcplugins.crates.config;
 
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.List;
 
+/**
+ * Menu GUI: każde menu ma własny plik {@code menus/<menu>.yml}. Wszystkie są składane w pamięci w jedną
+ * konfigurację z sekcją na menu ({@code preview.title}, {@code crate-editor.slot-name}...), więc menu czytają
+ * swoje klucze tak samo jak wcześniej ze wspólnego {@code gui.yml}.
+ * <p>
+ * Stary {@code gui.yml} jest przy pierwszym starcie rozdzielany na pliki menu (z zachowaniem zmian admina)
+ * i zmieniany na {@code gui.yml.old}.
+ */
 public class GuiConfig {
 
-    private static final int CURRENT_VERSION = 1;
+    private static final int CURRENT_VERSION = 4;
+    private static final List<String> OLD_BLOCK_MATERIAL_LORE = List.of(
+            "<gray>Aktualny<dark_gray>:</dark_gray> <white><value>", "", "<gray>Trzymaj przedmiot i kliknij, aby zmienić");
+    private static final List<String> NEW_BLOCK_MATERIAL_LORE = List.of(
+            "<gray>Aktualny<dark_gray>:</dark_gray> <white><value>", "", "<gray>Kliknij, a potem kliknij blok",
+            "<gray>w swoim ekwipunku, aby zmienić");
+    private static final List<String> OLD_ADD_REWARD_LORE = List.of(
+            "<gray>Trzymaj przedmiot w ręce i kliknij,", "<gray>aby dodać go jako nagrodę");
+    private static final List<String> NEW_ADD_REWARD_LORE = List.of(
+            "<gray>Kliknij przedmiot w swoim ekwipunku,", "<gray>aby dodać go jako nagrodę");
+    private static final String FOLDER = "menus/";
+    private static final String LEGACY_FILE = "gui.yml";
+    private static final String LEGACY_SUFFIX = ".old";
+    private static final String VERSION_KEY = "version";
+    /** Menu w plikach menus/<nazwa>.yml (menus/roll.yml ma własną klasę: RollMenuConfig); global = wspólne ustawienia. */
+    private static final List<String> MENUS = List.of(
+            "preview", "mass-open-select", "mass-open-confirm", "mass-open-animation", "main-menu",
+            "key-list", "crate-list", "crate-description", "hologram-lines", "rarity-select", "reward-edit",
+            "crate-open-commands", "command-list", "reward-list", "crate-editor", "key-editor", "global");
 
     private final JavaPlugin plugin;
-    private final File file;
-    private FileConfiguration config;
+    private FileConfiguration config = new YamlConfiguration();
 
     public GuiConfig(JavaPlugin plugin) {
         this.plugin = plugin;
-        this.file = new File(plugin.getDataFolder(), "gui.yml");
     }
 
     public void load() {
-        if (!file.exists()) {
-            plugin.saveResource("gui.yml", false);
+        File legacyFile = new File(plugin.getDataFolder(), LEGACY_FILE);
+        YamlConfiguration legacy = legacyFile.exists() ? YamlConfiguration.loadConfiguration(legacyFile) : null;
+
+        YamlConfiguration combined = new YamlConfiguration();
+        for (String menu : MENUS) {
+            YamlConfiguration menuConfig = loadMenu(menu, legacy);
+            for (String key : menuConfig.getKeys(true)) {
+                if (key.equals(VERSION_KEY) || menuConfig.isConfigurationSection(key)) continue;
+                combined.set(menu + "." + key, menuConfig.get(key));
+            }
         }
-        this.config = YamlConfiguration.loadConfiguration(file);
-        migrate();
+        this.config = combined;
+
+        if (legacy != null) {
+            File backup = new File(plugin.getDataFolder(), LEGACY_FILE + LEGACY_SUFFIX);
+            if (!legacyFile.renameTo(backup)) {
+                plugin.getLogger().warning("Nie udało się zmienić nazwy " + LEGACY_FILE + " na " + backup.getName());
+            }
+        }
     }
 
     public void reload() {
         load();
     }
 
-    private void migrate() {
-        boolean changed = YamlUpdater.addMissing(plugin, "gui.yml", config);
-        if (config.getInt("version", 0) < CURRENT_VERSION) {
-            config.set("version", CURRENT_VERSION);
+    public FileConfiguration raw() {
+        return config;
+    }
+
+    /** Stare wartości domyślne (niezmienione przez admina) zamienione na nowe. */
+    private void migrate(String menu, YamlConfiguration menuConfig) {
+        int version = menuConfig.getInt(VERSION_KEY, 0);
+        // Wersja 2: nagrodę dodaje się kliknięciem przedmiotu w ekwipunku, nie trzymaniem go w ręce
+        if (version < 2 && menu.equals("reward-list")
+                && menuConfig.getStringList("add-item-lore").equals(OLD_ADD_REWARD_LORE)) {
+            menuConfig.set("add-item-lore", NEW_ADD_REWARD_LORE);
+        }
+        // Wersja 3: materiał bloku skrzynki też wybiera się kliknięciem bloku w ekwipunku
+        if (version < 3 && menu.equals("crate-editor")
+                && menuConfig.getStringList("slot-block-material-lore").equals(OLD_BLOCK_MATERIAL_LORE)) {
+            menuConfig.set("slot-block-material-lore", NEW_BLOCK_MATERIAL_LORE);
+        }
+        // Wersja 4: jeden przycisk otwierania (LPM/SHIFT/PPM) zastąpiony trzema osobnymi (open-animation/
+        // -instant/-mass, dopisywane z pliku w jarze) - stare klucze usunięte
+        if (version < 4 && menu.equals("preview")) {
+            for (String key : List.of("open-slot", "open-item-material", "open-item-name", "open-item-lore")) {
+                menuConfig.set(key, null);
+            }
+        }
+    }
+
+    /** Plik menu z dopisanymi brakującymi kluczami; przy przenosinach z gui.yml - z wartościami admina. */
+    private YamlConfiguration loadMenu(String menu, YamlConfiguration legacy) {
+        String resource = FOLDER + menu + ".yml";
+        File file = new File(plugin.getDataFolder(), resource);
+        boolean created = !file.exists();
+        if (created) {
+            plugin.saveResource(resource, false);
+        }
+        YamlConfiguration menuConfig = YamlConfiguration.loadConfiguration(file);
+        boolean changed = YamlUpdater.addMissing(plugin, resource, menuConfig);
+
+        ConfigurationSection old = legacy != null ? legacy.getConfigurationSection(menu) : null;
+        if (created && old != null) {
+            for (String key : old.getKeys(true)) {
+                if (!old.isConfigurationSection(key)) menuConfig.set(key, old.get(key));
+            }
+            changed = true;
+        }
+        if (menuConfig.getInt(VERSION_KEY, 0) < CURRENT_VERSION) {
+            migrate(menu, menuConfig);
+            menuConfig.set(VERSION_KEY, CURRENT_VERSION);
             changed = true;
         }
         if (changed) {
-            save();
+            try {
+                menuConfig.save(file);
+            } catch (IOException e) {
+                plugin.getLogger().warning("Nie udało się zapisać " + resource + ": " + e.getMessage());
+            }
         }
-    }
-
-    private void save() {
-        try {
-            config.save(file);
-        } catch (IOException e) {
-            plugin.getLogger().warning("Nie udało się zapisać gui.yml: " + e.getMessage());
-        }
-    }
-
-    public FileConfiguration raw() {
-        return config;
+        return menuConfig;
     }
 }

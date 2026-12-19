@@ -5,7 +5,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import pl.dcplugins.crates.config.KeysConfig;
 import pl.dcplugins.crates.model.CrateKey;
-import pl.dcplugins.crates.storage.VirtualKeyRepository;
+import pl.dcplugins.crates.model.VirtualKeyRepository;
 import pl.dcplugins.crates.util.ItemBuilder;
 import pl.dcplugins.crates.util.Keys;
 
