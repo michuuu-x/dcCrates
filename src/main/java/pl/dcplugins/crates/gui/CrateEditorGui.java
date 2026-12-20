@@ -196,8 +196,12 @@ public class CrateEditorGui extends AbstractCrateGui {
     }
 
     private void renderAnimationTypeButton() {
-        String label = crate.getAnimationType() == null ? messages.raw("editor.value-default") : crate.getAnimationType().name();
-        inventory.setItem(slotAnimationType, button("slot-animation-type", Map.of("value", label)));
+        inventory.setItem(slotAnimationType, button("slot-animation-type", Map.of("value", effectiveAnimationType().name())));
+    }
+
+    /** Własny tryb animacji skrzyni albo domyślny z config.yml. */
+    private AnimationType effectiveAnimationType() {
+        return crate.getAnimationType() != null ? crate.getAnimationType() : configManager.getDefaultAnimationType();
     }
 
     private void renderRarityWeightsButton() {
@@ -473,22 +477,25 @@ public class CrateEditorGui extends AbstractCrateGui {
             player.openInventory(rewardListGui.getInventory());
         } else if (slot == slotAnimationType) {
             List<InputRequestService.Choice> choices = new ArrayList<>();
-            choices.add(new InputRequestService.Choice(InputRequestService.DEFAULT_CHOICE, messages.raw("editor.value-default")));
             for (AnimationType type : AnimationType.values()) {
-                choices.add(new InputRequestService.Choice(type.name(), type.name()));
+                choices.add(new InputRequestService.Choice(type.name(), type.name(),
+                        messages.raw("choice-info.animation-type." + type.name())));
             }
-            AnimationType current = crate.getAnimationType();
+            // bez opcji "domyślny" - dublowała tryb z config.yml; skrzynia bez własnego trybu ma podświetlony domyślny
             inputService.requestChoice(player, messages.raw("input.prompt-animation-type"), choices,
-                    current == null ? InputRequestService.DEFAULT_CHOICE : current.name(), id -> {
-                        crate.setAnimationType(id.equals(InputRequestService.DEFAULT_CHOICE) ? null : AnimationType.valueOf(id));
+                    effectiveAnimationType().name(), id -> {
+                        crate.setAnimationType(AnimationType.valueOf(id));
                         crateService.save(crate);
                         refresh(player);
                     });
         } else if (slot == slotRarityWeights) {
             List<InputRequestService.Choice> choices = List.of(
-                    new InputRequestService.Choice(InputRequestService.DEFAULT_CHOICE, messages.raw("editor.value-default")),
-                    new InputRequestService.Choice("true", messages.raw("editor.value-enabled")),
-                    new InputRequestService.Choice("false", messages.raw("editor.value-disabled")));
+                    new InputRequestService.Choice(InputRequestService.DEFAULT_CHOICE, messages.raw("editor.value-default"),
+                            messages.raw("choice-info.default")),
+                    new InputRequestService.Choice("true", messages.raw("editor.value-enabled"),
+                            messages.raw("choice-info.rarity-weights.enabled")),
+                    new InputRequestService.Choice("false", messages.raw("editor.value-disabled"),
+                            messages.raw("choice-info.rarity-weights.disabled")));
             Boolean current = crate.getRarityWeightsEnabled();
             inputService.requestChoice(player, messages.raw("input.prompt-rarity-weights"), choices,
                     current == null ? InputRequestService.DEFAULT_CHOICE : current.toString(), id -> {

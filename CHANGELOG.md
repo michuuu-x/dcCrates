@@ -4,7 +4,26 @@ Wszystkie znaczące zmiany w tym projekcie będą dokumentowane w tym pliku.
 
 ## [Unreleased]
 
-Ukończone zadania od ostatniej wersji: 2/3
+Ukończone zadania od ostatniej wersji: 0/3
+
+### build
+- **Wersja `0.1.0-b17`** (3 ukończone zadania od `0.1.0-b16`). Jar: `build/libs/dcCrates-0.1.0-b17.jar`.
+
+### fix (osobne menu animacji GUI)
+- Animacja `GUI` kręciła się w oknie podglądu skrzynki, więc przyciski otwierania działały w trakcie losowania: kolejne kliknięcie zabierało następny klucz i uruchamiało drugą animację w tych samych slotach. Teraz ruletka ma własne menu `menus/opening.yml` (tytuł, rozmiar, wypełnienie, znaczniki slotu wygranej, `roulette-slots`, `final-slot`), w którym kliknięcia są zablokowane.
+- `config.yml` w wersji 5: `animation.roulette-slots` i `animation.final-slot` przeniesione do `menus/opening.yml` (z wartościami admina; rozmiar menu rośnie, gdy sloty się nie mieszczą).
+
+### refactor (wybór kształtu i cząsteczki efektów)
+- Z okien wyboru kształtu i cząsteczki w efektach bloku zniknęła opcja „domyślny (z config.yml)”, która dublowała wartość z `config.yml`. Skrzynia bez własnej wartości ma podświetloną tę z `config.yml`.
+
+### refactor (wybór trybu animacji)
+- Z okna wyboru trybu animacji zniknęła opcja „domyślny (z config.yml)”, bo robiła to samo co tryb ustawiony w `config.yml`. Zostały GUI / WORLD / ROLL; skrzynia bez własnego trybu ma podświetlony (i pokazany w menu edytora) tryb z `animation.type`.
+
+### build
+- **Wersja `0.1.0-b16`** (3 ukończone zadania od `0.1.0-b15`). Jar: `build/libs/dcCrates-0.1.0-b16.jar`.
+
+### feat (opisy opcji w oknach wyboru)
+- Każdy przycisk w oknach wyboru edytora skrzyni, efektów i nagrody (tryb animacji, wagi rzadkości, kształt i cząsteczka efektu, typ nagrody, „domyślny (z config.yml)”) pokazuje po najechaniu opis, co robi. Teksty w nowej sekcji `choice-info` w `messages.yml` (stare pliki dostają ją automatycznie).
 
 ### fix (układ menu flag przedmiotu)
 - Ostatnia flaga (`HIDE_ARMOR_TRIM`) stała na prawej ramce menu. Menu ma teraz 4 rzędy (`size: 36`): 7 flag w drugim rzędzie, `HIDE_ARMOR_TRIM` w trzecim pod `HIDE_ENCHANTS` (slot 19), powrót w slocie 31, menu główne w 27. Migracja menu do wersji 13 przestawia niezmieniony przez admina układ.

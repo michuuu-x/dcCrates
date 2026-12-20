@@ -47,8 +47,14 @@ public class InputRequestService {
     private final MessagesManager messages;
     private final ConfigManager config;
 
-    /** Opcja okna wyboru: {@code id} trafia do callbacku, {@code label} (MiniMessage) jest na przycisku. */
-    public record Choice(String id, String label) {
+    /**
+     * Opcja okna wyboru: {@code id} trafia do callbacku, {@code label} (MiniMessage) jest na przycisku,
+     * {@code description} (MiniMessage, pusty = brak) to opis po najechaniu na przycisk.
+     */
+    public record Choice(String id, String label, String description) {
+        public Choice(String id, String label) {
+            this(id, label, "");
+        }
     }
 
     public InputRequestService(JavaPlugin plugin, MessagesManager messages, ConfigManager config) {
@@ -76,7 +82,9 @@ public class InputRequestService {
         for (Choice choice : choices) {
             String format = messages.raw(choice.id().equals(currentId) ? "input.choice-current" : "input.choice-option");
             Component label = TextUtil.parse(format, Map.of("option", choice.label()));
-            buttons.add(button(label, width, (response, audience) -> onMain(() -> onPick.accept(choice.id()))));
+            Component tooltip = choice.description() == null || choice.description().isBlank()
+                    ? null : TextUtil.parse(choice.description());
+            buttons.add(button(label, tooltip, width, (response, audience) -> onMain(() -> onPick.accept(choice.id()))));
         }
         int columns = Math.clamp(config.getInputDialogChoiceColumns(), 1, Math.max(1, buttons.size()));
         player.showDialog(Dialog.create(factory -> factory.empty()
@@ -139,8 +147,15 @@ public class InputRequestService {
         }));
     }
 
-    /** @param width szerokość przycisku; 0 = domyślna */
     private ActionButton button(Component label, int width, DialogActionCallback callback) {
+        return button(label, null, width, callback);
+    }
+
+    /**
+     * @param tooltip opis po najechaniu na przycisk; null = brak
+     * @param width   szerokość przycisku; 0 = domyślna
+     */
+    private ActionButton button(Component label, @Nullable Component tooltip, int width, DialogActionCallback callback) {
         ClickCallback.Options options = ClickCallback.Options.builder()
                 .uses(1)
                 .lifetime(Duration.ofMinutes(config.getInputDialogLifetimeMinutes()))
@@ -148,6 +163,7 @@ public class InputRequestService {
         ActionButton.Builder builder = ActionButton.builder(label)
                 .action(DialogAction.customClick(callback, options));
         if (width > 0) builder.width(width);
+        if (tooltip != null) builder.tooltip(tooltip);
         return builder.build();
     }
 

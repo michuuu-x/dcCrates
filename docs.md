@@ -47,7 +47,12 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
   `menus/preview.yml`: `open-animation-*`, `open-instant-*`, `open-mass-*`):
   - **Otwórz z animacją** - otwarcie z animacją. Tryb animacji wybierany globalnie w `config.yml`
     (`animation.type: GUI`, `WORLD` lub `ROLL`) lub nadpisywany per-skrzynka w edytorze:
-    - `GUI` - ruletka w GUI (przewijające się itemy w slotach, kończy się w slocie finałowym),
+    - `GUI` - ruletka w osobnym menu `menus/opening.yml` (podgląd zamyka się po pobraniu klucza):
+      przewijające się itemy w `roulette-slots`, zatrzymują się na `final-slot`; dalej `title`,
+      `size`, `filler-material`, `marker-material` i `marker-slots` (znaczniki slotu wygranej).
+      Kliknięcia w tym menu nic nie robią, więc w trakcie animacji nie da się otworzyć skrzynki
+      drugi raz. Migracja `config.yml` do wersji 5 przenosi stare `animation.roulette-slots`
+      i `animation.final-slot` do tego menu,
     - `WORLD` - fizyczna ruletka z encji `ItemDisplay` unoszących się nad blokiem skrzynki:
       taśma przedmiotów płynnie przesuwa się w bok i łagodnie zwalnia (ease-out), przedmioty
       wjeżdżają i zjeżdżają na krawędziach przez zmianę skali, przy każdym mijającym środek gra
@@ -102,7 +107,8 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
   `menus/item-flags.yml`: przełączniki `HIDE_ENCHANTS`, `HIDE_ATTRIBUTES` itd. z opisem, co robi
   każda flaga (`flag-descriptions`), zapisywane
   na przedmiocie nagrody, więc działają też na przedmiocie, który dostaje gracz], usuwanie), czas animacji, tryb
-  animacji (wybór w oknie dialogowym: domyślny / GUI / WORLD / ROLL), wagi rzadkości (wybór
+  animacji (wybór w oknie dialogowym: GUI / WORLD / ROLL; skrzynia bez własnego trybu używa
+  `animation.type` z `config.yml` i ten tryb jest podświetlony), wagi rzadkości (wybór
   w oknie dialogowym: domyślne / włączone / wyłączone), materiał
   bloku (kliknij przycisk, potem blok we własnym ekwipunku; przedmioty, które nie są
   blokami, są odrzucane), przedmiot skrzyni (upuść przedmiot na slot, aby ustawić + przełącznik
@@ -123,7 +129,8 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
   slot 33) otwiera menu `menus/crate-effects.yml`:
   - **Cząsteczki** wokół bloku: włącznik, kształt (`RING`, `HELIX`, `SPIRAL`, `SPHERE`, `PULSAR`,
     `BEACON`, `VORTEX`, `CUBE`) i cząsteczka (z listy `effects.particles.types`). Kliknięcie otwiera
-    okno dialogowe z przyciskiem każdej opcji (plus „domyślny (z config.yml)”); aktualna jest wyróżniona.
+    okno dialogowe z przyciskiem każdej opcji; aktualna jest wyróżniona (skrzynia bez własnej
+    wartości ma wyróżnioną tę z `config.yml`).
   - **Krążące nagrody** - losowe nagrody skrzynki (encje `ItemDisplay`) krążą nad blokiem, lekko się
     unoszą i co `swap-seconds` po kolei płynnie maleją i zmieniają się na inne. Włącznik i liczba
     nagród (klik - suwak w oknie dialogowym od 1 do `max-count`, SHIFT + prawy - z `config.yml`). Na czas
@@ -142,7 +149,8 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
   i bez przeklikiwania przycisku): tekst i liczby - pole tekstowe z przyciskami „Zapisz” / „Anuluj”
   (opis pytania: `editor.prompt-*` / `editor.set-*-title`); opcje z listy (kształt i cząsteczka
   efektu, tryb animacji, wagi rzadkości, typ nagrody) - przycisk każdej opcji, kliknięcie od razu
-  wybiera (`input.choice-option` / `input.choice-current`); liczba krążących nagród - suwak. Po zapisie menu edytora otwiera się ponownie z nową wartością, a „Anuluj”
+  wybiera (`input.choice-option` / `input.choice-current`), a po najechaniu na przycisk widać opis,
+  co dana opcja robi (sekcja `choice-info` w `messages.yml`, pusty tekst = brak opisu); liczba krążących nagród - suwak. Po zapisie menu edytora otwiera się ponownie z nową wartością, a „Anuluj”
   albo Esc wraca do menu, z którego padło pytanie. Przy złej liczbie okno otwiera się ponownie
   z wpisanym tekstem. Teksty okien: sekcja `input` w `messages.yml`; szerokość pola, limit znaków,
   układ przycisków wyboru i czas ważności przycisków: sekcja `input-dialog` w `config.yml`

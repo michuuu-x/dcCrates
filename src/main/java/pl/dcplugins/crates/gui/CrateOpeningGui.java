@@ -1,0 +1,72 @@
+package pl.dcplugins.crates.gui;
+
+import org.bukkit.Material;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.inventory.ItemStack;
+import pl.dcplugins.crates.config.GuiConfig;
+import pl.dcplugins.crates.model.Crate;
+import pl.dcplugins.crates.util.ItemBuilder;
+import pl.dcplugins.crates.util.TextUtil;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Osobne menu animacji otwierania w trybie GUI (menus/opening.yml). Ruletka kręci się w nim zamiast
+ * w podglądzie skrzynki, więc w trakcie animacji nie ma przycisków, którymi dałoby się otworzyć
+ * skrzynkę drugi raz. Wszystkie kliknięcia są blokowane.
+ */
+public class CrateOpeningGui extends AbstractCrateGui {
+
+    private static final int ROW = 9;
+    private static final int MAX_SIZE = 54;
+
+    private final List<Integer> rouletteSlots;
+    private final int finalSlot;
+
+    public CrateOpeningGui(GuiConfig guiConfig, Crate crate) {
+        ConfigurationSection section = guiConfig.raw().getConfigurationSection("opening");
+        if (section == null) section = new org.bukkit.configuration.MemoryConfiguration();
+
+        int size = Math.clamp(section.getInt("size", 27) / ROW * ROW, ROW, MAX_SIZE);
+        create(TextUtil.parse(section.getString("title", ""), Map.of("crate_name", crate.getDisplayName())), size);
+
+        this.rouletteSlots = section.getIntegerList("roulette-slots").stream()
+                .filter(slot -> slot >= 0 && slot < size).toList();
+        int configuredFinal = section.getInt("final-slot", 13);
+        this.finalSlot = configuredFinal >= 0 && configuredFinal < size ? configuredFinal
+                : (rouletteSlots.isEmpty() ? 0 : rouletteSlots.get(rouletteSlots.size() / 2));
+
+        Material filler = Material.matchMaterial(section.getString("filler-material", ""));
+        if (filler != null && !filler.isAir()) {
+            ItemStack fillerItem = new ItemBuilder(filler).name(" ").build();
+            for (int slot = 0; slot < size; slot++) {
+                if (!rouletteSlots.contains(slot) && slot != finalSlot) inventory.setItem(slot, fillerItem);
+            }
+        }
+        Material marker = Material.matchMaterial(section.getString("marker-material", ""));
+        if (marker != null && !marker.isAir()) {
+            ItemStack markerItem = new ItemBuilder(marker).name(" ").build();
+            for (int slot : section.getIntegerList("marker-slots")) {
+                if (slot >= 0 && slot < size && !rouletteSlots.contains(slot) && slot != finalSlot) {
+                    inventory.setItem(slot, markerItem);
+                }
+            }
+        }
+    }
+
+    public List<Integer> rouletteSlots() {
+        return rouletteSlots;
+    }
+
+    public int finalSlot() {
+        return finalSlot;
+    }
+
+    @Override
+    public void onClick(InventoryClickEvent event, Player player) {
+        event.setCancelled(true);
+    }
+}

@@ -1,5 +1,5 @@
 # Wersja pliku - nie edytuj, służy do automatycznej migracji
-version: 4
+version: 5
 
 # Poziomy logów w konsoli
 logging:
@@ -23,8 +23,7 @@ animation:
   type: GUI
   duration-ticks: 60 # Czas "kręcenia" nagrodami w GUI (20 ticków = 1 sekunda)
   interval-ticks: 2 # Co ile ticków zmienia się item podczas animacji w GUI
-  roulette-slots: [10, 11, 12, 13, 14, 15, 16] # Sloty GUI, po których "leci" ruletka
-  final-slot: 13 # Slot, na którym zatrzymuje się wylosowana nagroda
+  # Wygląd menu animacji GUI (tytuł, rozmiar, sloty ruletki i wygranej) - menus/opening.yml
   sound-tick: "UI_BUTTON_CLICK" # Dźwięk przełączenia itemu
   sound-tick-volume: 0.6 # Głośność dźwięku przełączenia
   sound-tick-pitch: 1.0 # Wysokość dźwięku przełączenia

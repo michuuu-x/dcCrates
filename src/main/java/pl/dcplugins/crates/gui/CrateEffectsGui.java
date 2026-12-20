@@ -150,25 +150,26 @@ public class CrateEffectsGui extends AbstractCrateGui {
             crate.setParticlesEnabled(!crate.isParticlesEnabled());
             changed(player, "editor.effects-particles-updated");
         } else if (slot == slotShape) {
-            List<InputRequestService.Choice> choices = withDefault();
+            // bez opcji "domyślny" - dublowała wartość z config.yml, która i tak jest podświetlona
+            List<InputRequestService.Choice> choices = new ArrayList<>();
             for (ParticleShape shape : ParticleShape.values()) {
-                choices.add(new InputRequestService.Choice(shape.name(), shape.name()));
+                choices.add(new InputRequestService.Choice(shape.name(), shape.name(),
+                        messages.raw("choice-info.particle-shape." + shape.name())));
             }
-            String current = crate.getParticleShape() == null ? InputRequestService.DEFAULT_CHOICE
-                    : effectsManager.shapeFor(crate).name();
+            String current = effectsManager.shapeFor(crate).name();
             inputService.requestChoice(player, messages.raw("input.prompt-shape"), choices, current, id -> {
-                crate.setParticleShape(id.equals(InputRequestService.DEFAULT_CHOICE) ? null : ParticleShape.fromString(id));
+                crate.setParticleShape(ParticleShape.fromString(id));
                 changed(player, "editor.effects-shape-updated");
             });
         } else if (slot == slotParticle) {
-            List<InputRequestService.Choice> choices = withDefault();
+            List<InputRequestService.Choice> choices = new ArrayList<>();
             for (Particle particle : effectsManager.settings().particleTypes()) {
-                choices.add(new InputRequestService.Choice(particle.name(), particle.name()));
+                choices.add(new InputRequestService.Choice(particle.name(), particle.name(),
+                        messages.raw("choice-info.particle")));
             }
-            String current = EffectsSettings.parseParticle(crate.getParticle()) == null ? InputRequestService.DEFAULT_CHOICE
-                    : effectsManager.particleFor(crate).name();
+            String current = effectsManager.particleFor(crate).name();
             inputService.requestChoice(player, messages.raw("input.prompt-particle"), choices, current, id -> {
-                crate.setParticle(id.equals(InputRequestService.DEFAULT_CHOICE) ? null : id);
+                crate.setParticle(id);
                 changed(player, "editor.effects-particle-updated");
             });
         } else if (slot == slotRewards) {
@@ -191,13 +192,6 @@ public class CrateEffectsGui extends AbstractCrateGui {
                         changed(player, "editor.effects-rewards-count-updated");
                     });
         }
-    }
-
-    /** Lista opcji okna wyboru zaczynająca się od "domyślny (z config.yml)". */
-    private List<InputRequestService.Choice> withDefault() {
-        List<InputRequestService.Choice> choices = new ArrayList<>();
-        choices.add(new InputRequestService.Choice(InputRequestService.DEFAULT_CHOICE, messages.raw("editor.value-default")));
-        return choices;
     }
 
     /** Zapisuje zmianę i odświeża menu; otwiera je ponownie, gdy zamknęło je okno dialogowe. */

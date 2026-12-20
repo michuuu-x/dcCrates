@@ -9,7 +9,8 @@ import java.io.IOException;
 
 public class ConfigManager {
 
-    private static final int CURRENT_VERSION = 4;
+    private static final int CURRENT_VERSION = 5;
+    private static final String OPENING_MENU = "menus/opening.yml";
 
     private final JavaPlugin plugin;
     private final File file;
@@ -44,6 +45,10 @@ public class ConfigManager {
             config.set("animation.world.max-interval-ticks", null);
             changed = true;
         }
+        if (config.getInt("version", 0) < 5) {
+            moveRouletteSlotsToMenu();
+            changed = true;
+        }
         changed |= YamlUpdater.addMissing(plugin, "config.yml", config);
         if (config.getInt("version", 0) < CURRENT_VERSION) {
             config.set("version", CURRENT_VERSION);
@@ -69,6 +74,37 @@ public class ConfigManager {
         }
         moveKey("hologram.line-offset-y", "hologram.offset.y");
         moveKey("hologram.refresh-interval-ticks", "hologram.update-interval-ticks");
+    }
+
+    /**
+     * v4 -> v5: animacja GUI kręci się w osobnym menu (menus/opening.yml), nie w podglądzie skrzynki.
+     * Sloty ruletki ustawione przez admina w config.yml trafiają do tego menu (o ile plik jeszcze
+     * nie istnieje), a rozmiar menu rośnie tak, żeby się w nim zmieściły. Stare klucze znikają.
+     */
+    private void moveRouletteSlotsToMenu() {
+        String slotsKey = "animation.roulette-slots";
+        String finalKey = "animation.final-slot";
+        if (!config.contains(slotsKey) && !config.contains(finalKey)) return;
+        File menuFile = new File(plugin.getDataFolder(), OPENING_MENU);
+        if (!menuFile.exists()) {
+            plugin.saveResource(OPENING_MENU, false);
+            YamlConfiguration menu = YamlConfiguration.loadConfiguration(menuFile);
+            java.util.List<Integer> slots = config.contains(slotsKey)
+                    ? config.getIntegerList(slotsKey) : menu.getIntegerList("roulette-slots");
+            int finalSlot = config.getInt(finalKey, menu.getInt("final-slot", 13));
+            menu.set("roulette-slots", slots);
+            menu.set("final-slot", finalSlot);
+            int highest = Math.max(finalSlot, slots.stream().mapToInt(Integer::intValue).max().orElse(0));
+            int neededSize = Math.min(54, (highest / 9 + 1) * 9);
+            if (menu.getInt("size", 27) < neededSize) menu.set("size", neededSize);
+            try {
+                menu.save(menuFile);
+            } catch (IOException e) {
+                plugin.getLogger().warning("Nie udało się zapisać " + OPENING_MENU + ": " + e.getMessage());
+            }
+        }
+        config.set(slotsKey, null);
+        config.set(finalKey, null);
     }
 
     private void moveKey(String from, String to) {
@@ -133,14 +169,6 @@ public class ConfigManager {
 
     public int getAnimationIntervalTicks() {
         return config.getInt("animation.interval-ticks", 2);
-    }
-
-    public java.util.List<Integer> getRouletteSlots() {
-        return config.getIntegerList("animation.roulette-slots");
-    }
-
-    public int getFinalSlot() {
-        return config.getInt("animation.final-slot", 13);
     }
 
     public String getSoundTick() {

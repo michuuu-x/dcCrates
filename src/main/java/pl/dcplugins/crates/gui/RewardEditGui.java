@@ -163,7 +163,8 @@ public class RewardEditGui extends AbstractCrateGui {
         } else if (slot == slotType) {
             List<InputRequestService.Choice> choices = new ArrayList<>();
             for (RewardType type : RewardType.values()) {
-                choices.add(new InputRequestService.Choice(type.name(), type.name()));
+                choices.add(new InputRequestService.Choice(type.name(), type.name(),
+                        messages.raw("choice-info.reward-type." + type.name())));
             }
             inputService.requestChoice(player, messages.raw("input.prompt-reward-type"), choices,
                     reward.getRewardType().name(), id -> {

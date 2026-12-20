@@ -11,6 +11,7 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.plugin.java.JavaPlugin;
 import pl.dcplugins.crates.config.GuiConfig;
 import pl.dcplugins.crates.config.MessagesManager;
+import pl.dcplugins.crates.gui.CrateOpeningGui;
 import pl.dcplugins.crates.gui.CratePreviewGui;
 import pl.dcplugins.crates.gui.MassOpenAnimationGui;
 import pl.dcplugins.crates.gui.MassOpenConfirmGui;
@@ -175,7 +176,8 @@ public class BlockInteractListener implements Listener {
                 if (roll) {
                     rollService.openSingle(player, crate);
                 } else {
-                    crateOpenService.openWithAnimation(player, crate, gui.getInventory(), block.getLocation());
+                    crateOpenService.openWithAnimation(player, crate, block.getLocation(),
+                            () -> new CrateOpeningGui(guiConfig, crate));
                 }
             }
             case INSTANT -> {

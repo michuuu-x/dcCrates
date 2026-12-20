@@ -1,0 +1,11 @@
+# Wersja pliku - nie edytuj, służy do automatycznej migracji
+version: 13
+
+# Menu animacji otwierania w trybie GUI - otwiera się po kliknięciu "Otwórz z animacją" w podglądzie
+title: "<black><bold>OTWIERANIE <crate_name>" # Tytuł (<crate_name>)
+size: 27 # Rozmiar (wielokrotność 9)
+filler-material: BLACK_STAINED_GLASS_PANE # Wypełnienie slotów poza ruletką (AIR = puste)
+marker-material: LIME_STAINED_GLASS_PANE # Znacznik wskazujący slot wygranej
+marker-slots: [4, 22] # Sloty znaczników ([] = bez znaczników)
+roulette-slots: [10, 11, 12, 13, 14, 15, 16] # Sloty, po których "leci" ruletka
+final-slot: 13 # Slot, na którym zatrzymuje się wylosowana nagroda

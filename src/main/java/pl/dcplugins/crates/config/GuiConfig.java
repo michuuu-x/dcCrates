@@ -107,7 +107,7 @@ public class GuiConfig {
     private static final String VERSION_KEY = "version";
     /** Menu w plikach menus/<nazwa>.yml (menus/roll.yml ma własną klasę: RollMenuConfig); global = wspólne ustawienia. */
     private static final List<String> MENUS = List.of(
-            "preview", "mass-open-select", "mass-open-confirm", "mass-open-animation", "main-menu",
+            "preview", "opening", "mass-open-select", "mass-open-confirm", "mass-open-animation", "main-menu",
             "key-list", "crate-list", "crate-description", "hologram-lines", "rarity-select", "reward-edit", "item-flags",
             "crate-open-commands", "command-list", "reward-list", "crate-editor", "crate-effects", "key-editor", "model-select", "animation-select", "key-select", "crate-select", "global");
 

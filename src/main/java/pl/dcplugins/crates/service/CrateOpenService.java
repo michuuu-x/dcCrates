@@ -10,6 +10,7 @@ import pl.dcplugins.crates.service.ItemDisplayRouletteAnimation;
 import pl.dcplugins.crates.config.ConfigManager;
 import pl.dcplugins.crates.config.MessagesManager;
 import pl.dcplugins.crates.config.RaritiesConfig;
+import pl.dcplugins.crates.gui.CrateOpeningGui;
 import pl.dcplugins.crates.model.AnimationType;
 import pl.dcplugins.crates.model.Crate;
 import pl.dcplugins.crates.model.CrateKey;
@@ -160,14 +161,16 @@ public class CrateOpenService {
     /**
      * Otwarcie z animacją - konsumuje 1 klucz, losuje finałową nagrodę z góry i uruchamia
      * animację w trybie wynikającym z ustawień skrzynki (nadpisanie) lub globalnej wartości
-     * domyślnej z config.yml: GUI - ruletka w inventory, WORLD - ruletka z encji ItemDisplay
-     * nad blokiem skrzynki.
+     * domyślnej z config.yml: GUI - ruletka w osobnym menu (menus/opening.yml), WORLD - ruletka
+     * z encji ItemDisplay nad blokiem skrzynki.
      *
      * @param worldLocation lokalizacja fizycznego bloku skrzynki - wymagana dla trybu WORLD,
      *                       może być {@code null}, jeśli skrzynka nie jest fizycznie zbindowana
      *                       (wtedy automatycznie użyty zostanie tryb GUI)
+     * @param openingMenu    tworzy menu animacji GUI - dopiero po pobraniu klucza, tylko w trybie GUI
      */
-    public void openWithAnimation(Player player, Crate crate, Inventory animationInventory, Location worldLocation) {
+    public void openWithAnimation(Player player, Crate crate, Location worldLocation,
+                                  java.util.function.Supplier<CrateOpeningGui> openingMenu) {
         if (!consumeSingleKey(player, crate)) {
             return;
         }
@@ -190,8 +193,11 @@ public class CrateOpenService {
             return;
         }
 
-        List<Integer> slots = configManager.getRouletteSlots();
-        int finalSlot = configManager.getFinalSlot();
+        CrateOpeningGui menu = openingMenu.get();
+        player.openInventory(menu.getInventory());
+        Inventory animationInventory = menu.getInventory();
+        List<Integer> slots = menu.rouletteSlots();
+        int finalSlot = menu.finalSlot();
         int duration = crate.getAnimationDurationTicks() > 0 ? crate.getAnimationDurationTicks() : configManager.getAnimationDurationTicks();
         int interval = configManager.getAnimationIntervalTicks();
         Sound tick = safeSound(configManager.getSoundTick());

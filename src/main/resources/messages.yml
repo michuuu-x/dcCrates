@@ -337,3 +337,27 @@ input:
     message: "<yellow>Anulowano wprowadzanie wartości."
   invalid-number: # Wpisano nie-liczbę
     message: "<error-prefix><yellow>Podana wartość musi być liczbą."
+
+# Opisy przycisków w oknach wyboru - widać je po najechaniu na przycisk (pusty = brak opisu)
+choice-info:
+  default: "<gray>Używa wartości ustawionej w <white>config.yml</white>" # Opcja "domyślny (z config.yml)"
+  animation-type: # Tryb animacji otwierania
+    GUI: "<gray>Ruletka w oknie ekwipunku" # GUI
+    WORLD: "<gray>Ruletka z przedmiotami nad blokiem skrzynki" # WORLD
+    ROLL: "<gray>Pasek slotów przewijany w oknie dialogowym <dark_gray>(</dark_gray>wymaga paczki zasobów<dark_gray>)</dark_gray>" # ROLL
+  rarity-weights: # Losowanie z wagami rzadkości
+    enabled: "<gray>Najpierw losowana jest rzadkość <dark_gray>(</dark_gray>wg wagi<dark_gray>)</dark_gray>, potem nagroda z niej" # Włączone
+    disabled: "<gray>Liczą się tylko szanse ustawione przy nagrodach" # Wyłączone
+  particle-shape: # Kształt cząsteczek wokół skrzynki
+    RING: "<gray>Cztery punkty krążące wokół bloku" # RING
+    HELIX: "<gray>Dwie spirale wznoszące się wokół bloku" # HELIX
+    SPIRAL: "<gray>Jedna spirala wznosząca się z ogonem" # SPIRAL
+    SPHERE: "<gray>Kula złożona z kolejnych okręgów" # SPHERE
+    PULSAR: "<gray>Fala rozchodząca się przy ziemi" # PULSAR
+    BEACON: "<gray>Słup światła krążący wokół bloku" # BEACON
+    VORTEX: "<gray>Lej - dwie spirale schodzące do bloku" # VORTEX
+    CUBE: "<gray>Obrys krawędzi bloku" # CUBE
+  particle: "<gray>Cząsteczka, z której rysowany jest kształt efektu" # Każda cząsteczka na liście
+  reward-type: # Typ nagrody
+    ITEM: "<gray>Gracz dostaje przedmiot nagrody" # ITEM
+    COMMAND: "<gray>Wykonuje komendy nagrody z konsoli" # COMMAND
