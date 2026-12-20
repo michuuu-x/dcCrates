@@ -17,11 +17,11 @@ dependencies:
       required: false
       join-classpath: true
     # Nexo startuje po dcCrates: paczka ROLL skopiowana do Nexo (clone-on-build) jest już gotowa,
-    # gdy Nexo składa swoją paczkę dla graczy
+    # gdy Nexo składa swoją paczkę dla graczy. join-classpath: wygląd kluczy z przedmiotów Nexo (material: nexo:<id>)
     Nexo:
       load: AFTER
       required: false
-      join-classpath: false
+      join-classpath: true
 
 permissions:
   dccrates.admin:

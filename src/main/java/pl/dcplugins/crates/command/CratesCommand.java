@@ -7,6 +7,8 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import pl.dcplugins.crates.integration.NexoHook;
 import pl.dcplugins.crates.config.CommandSettings;
 import pl.dcplugins.crates.config.ConfigManager;
 import pl.dcplugins.crates.config.GuiConfig;
@@ -377,7 +379,12 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
             return;
         }
         String id = args[2].toLowerCase();
-        Material material = Material.matchMaterial(args[3].toUpperCase());
+        // nexo:<id> - klucz z wyglądem przedmiotu Nexo (materiał zapasowy z tego przedmiotu)
+        String nexoId = NexoHook.configId(args[3]);
+        ItemStack nexoItem = keyService.getNexoHook().item(nexoId);
+        Material material = nexoId != null
+                ? (nexoItem == null ? null : nexoItem.getType())
+                : Material.matchMaterial(args[3].toUpperCase());
         if (material == null) {
             Map<String, String> placeholders = new HashMap<>();
             placeholders.put("material", args[3]);
@@ -389,6 +396,7 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
             return;
         }
         CrateKey key = new CrateKey(id, material, id, new ArrayList<>(), false, null);
+        key.setNexoId(nexoId);
         keysConfig.put(key);
         keysConfig.save();
         Map<String, String> placeholders = new HashMap<>();
@@ -512,6 +520,11 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
                 return filter(List.of("create", "edit", "delete", "give", "list", "balance"), arg(args, 1));
             }
             String keyAction = commandSettings.resolveKeySubcommand(arg(args, 1));
+            if (keyAction.equalsIgnoreCase("create") && args.length == 4) {
+                // Materiał klucza: podpowiadane przedmioty Nexo jako nexo:<id> (zwykły materiał wpisuje się ręcznie)
+                return filter(keyService.getNexoHook().itemIds().stream().map(id -> NexoHook.PREFIX + id).toList(),
+                        arg(args, 3));
+            }
             if (keyAction.equalsIgnoreCase("edit") || keyAction.equalsIgnoreCase("delete")) {
                 if (args.length <= 3) {
                     return filter(keysConfig.getKeys().keySet().stream().toList(), arg(args, 2));

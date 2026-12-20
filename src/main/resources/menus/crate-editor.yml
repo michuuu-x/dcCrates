@@ -42,7 +42,7 @@ slot-model-lore:
   - "<dark_gray>•</dark_gray> <white>Obrót<dark_gray>:</dark_gray> <#fcb138><yaw>°"
   - "<dark_gray>•</dark_gray> <white>ModelEngine<dark_gray>:</dark_gray> <status>"
   - ""
-  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby ustawić model"
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby wybrać model z listy"
   - "<gradient:#FF6E1B:#FFAC27>SHIFT + Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby obrócić"
   - "<gradient:#FF6E1B:#FFAC27>Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>żeby usunąć model"
 

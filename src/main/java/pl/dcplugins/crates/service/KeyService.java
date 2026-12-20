@@ -1,16 +1,17 @@
 package pl.dcplugins.crates.service;
 
+import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import pl.dcplugins.crates.config.KeysConfig;
+import pl.dcplugins.crates.integration.NexoHook;
 import pl.dcplugins.crates.model.CrateKey;
 import pl.dcplugins.crates.model.VirtualKeyRepository;
 import pl.dcplugins.crates.util.ItemBuilder;
 import pl.dcplugins.crates.util.Keys;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.Set;
 
 /**
  * Zarządza kluczami - zarówno fizycznymi (zwykłe przedmioty w ekwipunku, oznaczone
@@ -21,21 +22,27 @@ import java.util.Map;
  */
 public class KeyService {
 
+    /** Przestrzeń nazw danych (PDC), po których Nexo rozpoznaje swoje przedmioty. */
+    private static final String NEXO_NAMESPACE = "nexo";
+
     private final KeysConfig keysConfig;
     private final Keys keys;
     private final VirtualKeyRepository virtualKeyRepository;
+    private final NexoHook nexoHook;
 
-    public KeyService(KeysConfig keysConfig, Keys keys, VirtualKeyRepository virtualKeyRepository) {
+    public KeyService(KeysConfig keysConfig, Keys keys, VirtualKeyRepository virtualKeyRepository, NexoHook nexoHook) {
         this.keysConfig = keysConfig;
         this.keys = keys;
         this.virtualKeyRepository = virtualKeyRepository;
+        this.nexoHook = nexoHook;
+    }
+
+    public NexoHook getNexoHook() {
+        return nexoHook;
     }
 
     public ItemStack buildKeyItem(CrateKey key, int amount) {
-        Map<String, String> placeholders = new HashMap<>();
-        placeholders.put("crate", key.getLinkedCrateId() == null ? "-" : key.getLinkedCrateId());
-
-        return new ItemBuilder(key.getMaterial())
+        return new ItemBuilder(baseItem(key))
                 .name(key.getDisplayName())
                 .lore(key.getLore())
                 .glow(key.isGlow())
@@ -43,6 +50,26 @@ public class KeyService {
                 .maxStackSize(key.isStackable() ? null : 1)
                 .pdc(keys.keyId, PersistentDataType.STRING, key.getId())
                 .build();
+    }
+
+    /**
+     * Podstawa przedmiotu klucza: przy {@code material: nexo:<id>} materiał i wszystkie komponenty przedmiotu
+     * Nexo (model, tekstura, kolor...) bez danych Nexo (PDC {@code nexo:*}), żeby Nexo nie traktowało klucza jak
+     * swojego przedmiotu i go nie podmieniało. Bez Nexo (albo przy nieznanym id) - materiał zapasowy klucza.
+     */
+    private ItemStack baseItem(CrateKey key) {
+        ItemStack nexoItem = nexoHook.item(key.getNexoId());
+        if (nexoItem == null) {
+            return ItemStack.of(key.getMaterial());
+        }
+        ItemStack base = nexoItem.clone();
+        base.setAmount(1);
+        base.editPersistentDataContainer(pdc -> {
+            for (NamespacedKey dataKey : Set.copyOf(pdc.getKeys())) {
+                if (dataKey.getNamespace().equals(NEXO_NAMESPACE)) pdc.remove(dataKey);
+            }
+        });
+        return base;
     }
 
     public String getKeyIdFromItem(ItemStack item) {

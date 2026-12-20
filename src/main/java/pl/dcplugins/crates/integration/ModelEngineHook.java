@@ -7,6 +7,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import pl.dcplugins.crates.config.ModelEngineSettings;
 import pl.dcplugins.crates.util.PluginLogger;
 
+import java.util.List;
 import java.util.function.BiConsumer;
 
 /**
@@ -55,6 +56,18 @@ public class ModelEngineHook {
             bridge.listen(onModelsReloaded, onClick);
         } catch (NoClassDefFoundError | RuntimeException error) {
             logger.warn("Nie udało się podpiąć zdarzeń ModelEngine: " + error);
+        }
+    }
+
+    /** ID wszystkich modeli ModelEngine, alfabetycznie (pusta lista bez ModelEngine). */
+    public List<String> modelIds() {
+        if (!available()) {
+            return List.of();
+        }
+        try {
+            return bridge.modelIds();
+        } catch (NoClassDefFoundError | RuntimeException error) {
+            return List.of();
         }
     }
 

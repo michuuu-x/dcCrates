@@ -4,9 +4,19 @@ Wszystkie znaczące zmiany w tym projekcie będą dokumentowane w tym pliku.
 
 ## [Unreleased]
 
-Ukończone zadania od ostatniej wersji: 0/3
+Ukończone zadania od ostatniej wersji: 1/3
+
+### feat (modele z listy i klucze z Nexo)
+- Nowe menu wyboru modelu `menus/model-select.yml`: lista modeli jako papier z ID modelu, ze stronami, wyróżnieniem aktualnego modelu, powrotem do edytora i przyciskiem menu głównego.
+- Edytor skrzynki: przycisk „Model ModelEngine” otwiera listę wczytanych modeli ModelEngine zamiast pytania o ID na czacie. Usunięte nieużywane `editor.prompt-model-id` i `editor.model-not-found` z `messages.yml`.
+- Klucze z wyglądem przedmiotów Nexo: `material: nexo:<id>` w `keys.yml` i w `/crates key create <id> nexo:<id>` (z podpowiedziami). Klucz dostaje materiał i komponenty przedmiotu Nexo (model, tekstura...) bez danych Nexo; bez Nexo - materiał zapasowy.
+- Edytor klucza: nowy przycisk „Model klucza” (`slot-model` w `menus/key-editor.yml`, domyślnie slot 11) - klik otwiera listę przedmiotów Nexo, prawy klik usuwa model. Upuszczenie przedmiotu Nexo na „Przedmiot klucza” też ustawia `nexo:<id>`.
+- `messages.yml`: `editor.key-model-saved`, `editor.key-model-cleared`, `editor.nexo-unavailable`.
+- API Nexo tylko w `integration/NexoHook`. W konsoli `Detected: Nexo (<wersja>)`.
 
 ### build
+- Zależność `compileOnly` `com.nexomc:nexo:1.30.2` z repozytorium Nexo (`exclusiveContent`).
+- `paper-plugin.yml`: Nexo z `join-classpath: true` (nadal ładowane po dcCrates).
 - **Wersja `0.1.0-b10`** (3 ukończone zadania od `0.1.0-b9`). Jar: `build/libs/dcCrates-0.1.0-b10.jar`.
 - Zależność `compileOnly` `com.ticxo.modelengine:ModelEngine:R4.2.0` z repozytorium Lumine (`exclusiveContent` - inne repozytoria nie są o nią pytane); repozytorium extendedclip ograniczone do grupy `me.clip`.
 

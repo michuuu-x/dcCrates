@@ -26,6 +26,7 @@ import pl.dcplugins.crates.service.RollService;
 import pl.dcplugins.crates.service.InputRequestService;
 import pl.dcplugins.crates.service.HologramManager;
 import pl.dcplugins.crates.integration.ModelEngineHook;
+import pl.dcplugins.crates.integration.NexoHook;
 import pl.dcplugins.crates.integration.PlaceholderApiHook;
 import pl.dcplugins.crates.model.CrateLocation;
 import pl.dcplugins.crates.service.CrateModelManager;
@@ -73,6 +74,7 @@ public class Main extends JavaPlugin {
         this.pluginLogger = new PluginLogger(getLogger(), getComponentLogger());
         PlaceholderApiHook placeholderApiHook = new PlaceholderApiHook();
         ModelEngineHook modelEngineHook = new ModelEngineHook(this, pluginLogger);
+        NexoHook nexoHook = new NexoHook();
 
         this.configManager = new ConfigManager(this);
         this.commandSettings = new CommandSettings(this, configManager);
@@ -93,7 +95,7 @@ public class Main extends JavaPlugin {
         VirtualKeyRepository virtualKeyRepository = new VirtualKeyRepository(databaseManager, pluginLogger);
 
         Keys keys = new Keys(this);
-        KeyService keyService = new KeyService(keysConfig, keys, virtualKeyRepository);
+        KeyService keyService = new KeyService(keysConfig, keys, virtualKeyRepository, nexoHook);
         RewardService rewardService = new RewardService();
         RewardPresentationService presentationService = new RewardPresentationService(raritiesConfig, messagesManager);
         OpenLimitService openLimitService = new OpenLimitService();
@@ -142,7 +144,7 @@ public class Main extends JavaPlugin {
             hologramManager.spawnAll();
             hologramManager.startAutoRefresh();
             crateModelManager.spawnAll();
-            logDetectedIntegrations(placeholderApiHook, modelEngineHook);
+            logDetectedIntegrations(placeholderApiHook, modelEngineHook, nexoHook);
         });
     }
 
@@ -208,12 +210,16 @@ public class Main extends JavaPlugin {
      * Loguje (INFO, ukrywane przez logging.info: false) każdą integrację, z której plugin
      * faktycznie korzysta - opcjonalną tylko, gdy jest zainstalowana i jej hook działa.
      */
-    private void logDetectedIntegrations(PlaceholderApiHook placeholderApiHook, ModelEngineHook modelEngineHook) {
+    private void logDetectedIntegrations(PlaceholderApiHook placeholderApiHook, ModelEngineHook modelEngineHook,
+                                         NexoHook nexoHook) {
         if (placeholderApiHook.available()) {
             logDetected(Bukkit.getPluginManager().getPlugin("PlaceholderAPI"));
         }
         if (modelEngineHook.available()) {
             logDetected(Bukkit.getPluginManager().getPlugin("ModelEngine"));
+        }
+        if (nexoHook.available()) {
+            logDetected(Bukkit.getPluginManager().getPlugin(NexoHook.PLUGIN_NAME));
         }
     }
 

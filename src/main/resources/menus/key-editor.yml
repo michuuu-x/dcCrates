@@ -17,6 +17,17 @@ slot-material-lore:
   - ""
   - "<gradient:#FF6E1B:#FFAC27>Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>żeby przełączyć stackowanie"
 
+# Model klucza z Nexo (<value> model, <status> czy Nexo działa); -1 = ukryty
+slot-model: 11
+slot-model-material: ITEM_FRAME
+slot-model-name: "<#fcb138><bold>MODEL KLUCZA"
+slot-model-lore:
+  - "<dark_gray>•</dark_gray> <white>Model<dark_gray>:</dark_gray> <#fcb138><value>"
+  - "<dark_gray>•</dark_gray> <white>Nexo<dark_gray>:</dark_gray> <status>"
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby wybrać model z listy"
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>żeby usunąć model"
+
 # Klucz wirtualny (<value>)
 slot-virtual: 9
 slot-virtual-material: ENDER_PEARL

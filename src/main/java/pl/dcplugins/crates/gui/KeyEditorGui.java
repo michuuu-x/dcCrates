@@ -8,6 +8,7 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import pl.dcplugins.crates.config.GuiConfig;
 import pl.dcplugins.crates.config.MessagesManager;
+import pl.dcplugins.crates.integration.NexoHook;
 import pl.dcplugins.crates.service.InputRequestService;
 import pl.dcplugins.crates.model.CrateKey;
 import pl.dcplugins.crates.service.KeyService;
@@ -34,6 +35,7 @@ public class KeyEditorGui extends AbstractCrateGui {
     private final GuiConfig guiConfig;
 
     private final int slotMaterial;
+    private final int slotModel;
     private final int slotVirtual;
     private final int slotLinkedCrate;
     private final int slotName;
@@ -64,6 +66,7 @@ public class KeyEditorGui extends AbstractCrateGui {
         placeMainMenuButton(guiConfig, section);
 
         this.slotMaterial = section.getInt("slot-material", 10);
+        this.slotModel = section.getInt("slot-model", 11);
         this.slotVirtual = section.getInt("slot-virtual", 9);
         this.slotLinkedCrate = section.getInt("slot-linked-crate", 17);
         this.slotName = section.getInt("slot-name", 12);
@@ -81,6 +84,7 @@ public class KeyEditorGui extends AbstractCrateGui {
 
     private void render() {
         renderMaterialButton();
+        renderModelButton();
         renderVirtualButton();
         renderLinkedCrateButton();
         inventory.setItem(slotName, button("slot-name", Map.of("value", key.getDisplayName())));
@@ -106,6 +110,15 @@ public class KeyEditorGui extends AbstractCrateGui {
                 .lore(lore)
                 .build();
         inventory.setItem(slotMaterial, item);
+    }
+
+    /** Model klucza z Nexo (-1 w slot-model = przycisk ukryty). */
+    private void renderModelButton() {
+        if (slotModel < 0) return;
+        String model = key.getNexoId() == null ? messages.raw("editor.value-not-set") : key.getNexoId();
+        String status = keyService.getNexoHook().available()
+                ? messages.raw("editor.value-enabled") : messages.raw("editor.value-disabled");
+        inventory.setItem(slotModel, button("slot-model", Map.of("value", model, "status", status)));
     }
 
     private void renderVirtualButton() {
@@ -166,7 +179,9 @@ public class KeyEditorGui extends AbstractCrateGui {
         if (slot == slotMaterial) {
             ItemStack cursor = event.getCursor();
             if (cursor != null && cursor.getType() != Material.AIR) {
+                // Upuszczony przedmiot Nexo daje kluczowi jego wygląd (material: nexo:<id>)
                 key.setMaterial(cursor.getType());
+                key.setNexoId(keyService.getNexoHook().idOf(cursor));
                 event.getView().setCursor(null);
                 save(player);
                 messages.send(player, "editor.key-material-set");
@@ -174,6 +189,27 @@ public class KeyEditorGui extends AbstractCrateGui {
                 key.setStackable(!key.isStackable());
                 save(player);
                 messages.send(player, "editor.key-stackable-updated");
+            }
+        } else if (slot == slotModel && slotModel >= 0) {
+            NexoHook nexo = keyService.getNexoHook();
+            if (event.getClick() == ClickType.RIGHT) {
+                key.setNexoId(null);
+                save(player);
+                messages.send(player, "editor.key-model-cleared");
+            } else if (!nexo.available()) {
+                messages.send(player, "editor.nexo-unavailable");
+            } else {
+                ModelSelectGui picker = new ModelSelectGui(guiConfig, ModelSelectGui.Source.NEXO, nexo.itemIds(),
+                        key.getNexoId(), model -> {
+                            ItemStack nexoItem = nexo.item(model);
+                            if (nexoItem != null) {
+                                key.setMaterial(nexoItem.getType());
+                            }
+                            key.setNexoId(model);
+                            save(player);
+                            messages.send(player, "editor.key-model-saved");
+                        }, () -> player.openInventory(inventory));
+                player.openInventory(picker.getInventory());
             }
         } else if (slot == slotVirtual) {
             key.setVirtual(!key.isVirtual());

@@ -14,14 +14,24 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
   `dccrates.quickopen`. Przedmioty, które nie mieszczą się w ekwipunku, lądują na ziemi pod
   graczem (dotyczy każdego sposobu otwierania).
 - **Modele ModelEngine na skrzynkach** (wymaga pluginu ModelEngine) - w edytorze skrzynki
-  przycisk „Model ModelEngine” (`slot-model` w `menus/crate-editor.yml`): klik ustawia ID modelu
-  (wpisywane na czacie, sprawdzane w ModelEngine), SHIFT + klik obraca model o
+  przycisk „Model ModelEngine” (`slot-model` w `menus/crate-editor.yml`): klik otwiera listę
+  wczytanych modeli ModelEngine (menu `menus/model-select.yml`, papier z ID modelu, strony),
+  kliknięcie modelu go ustawia; SHIFT + klik obraca model o
   `modelengine.yaw-step` stopni, prawy klik usuwa model. Model stoi na każdym powiązanym bloku
   skrzynki (na encji-atrapie, bez prawdziwej encji w świecie), gra w kółko animację
   `modelengine.idle-animation`, a przy otwarciu przez gracza z kluczem - raz animację
   `modelengine.open-animation` (z podglądu: animacja, bez animacji, masowo, oraz SHIFT + PPM).
   Klik w hitbox modelu działa jak klik w blok (`modelengine.click-opens`). Modele odświeżają się
   same po `/meg reload` i `/crates reload`; w `crates.yml` zapisane jako `model-id` i `model-yaw`.
+- **Klucze z wyglądem przedmiotów Nexo** (wymaga pluginu Nexo) - w `keys.yml`
+  `material: nexo:<id>` (np. `material: nexo:golden_key`) albo w edytorze klucza przycisk
+  „Model klucza” (`slot-model` w `menus/key-editor.yml`): klik otwiera listę przedmiotów Nexo
+  (menu `menus/model-select.yml`), kliknięcie wybiera model, prawy klik go usuwa. Upuszczenie
+  przedmiotu Nexo na „Przedmiot klucza” też ustawia `nexo:<id>`. Klucz dostaje materiał
+  i wszystkie komponenty przedmiotu Nexo (model, tekstura...) bez danych Nexo, więc Nexo nie
+  traktuje go jak swojego przedmiotu; nazwa, lore i świecenie są z klucza. Bez Nexo (albo przy
+  nieznanym id) klucz ma materiał zapasowy (materiał przedmiotu Nexo z chwili wyboru,
+  z `keys.yml` - `TRIPWIRE_HOOK`).
 - Podgląd skrzynki w GUI ("Skrzynka <Nazwa>") z pulą nagród i trzema osobnymi przyciskami
   otwarcia (każdy na zwykłe kliknięcie; slot, przedmiot, nazwa i opis każdego w
   `menus/preview.yml`: `open-animation-*`, `open-instant-*`, `open-mass-*`):
@@ -80,7 +90,8 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
   dodatkowego uprawnienia per-skrzynka (`dccrates.crate.<id>`), komendy wykonywane
   zawsze po otwarciu (niezależnie od nagrody), limity otwierania (cooldown + ilość
   w oknie czasowym), podgląd skrzynki, bindowanie/odpięcie bloku.
-- Edytor GUI kluczy: przedmiot (upuść, aby zmienić + PPM przełącza stackowanie),
+- Edytor GUI kluczy: przedmiot (upuść, aby zmienić + PPM przełącza stackowanie), model z Nexo
+  (lista do wyboru, PPM usuwa),
   przełącznik "wirtualny" (klucz jako licznik w bazie danych zamiast fizycznego
   przedmiotu - nie da się go zgubić ani stradować), powiązana skrzynia (informacyjne,
   do lore/komunikatów), nazwa, lore, efekt świecenia, usuwanie (wymaga [Q]).
@@ -99,7 +110,7 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
 | `/crates edit <id>` | Otwiera edytor skrzynki | `dccrates.admin` |
 | `/crates delete <id>` | Usuwa skrzynkę | `dccrates.admin` |
 | `/crates list` | Otwiera listę skrzynek bezpośrednio | `dccrates.admin` |
-| `/crates key create <id> <materiał>` | Tworzy nowy klucz | `dccrates.admin` |
+| `/crates key create <id> <materiał>` | Tworzy nowy klucz (materiał albo `nexo:<id>`, podpowiadane z Nexo) | `dccrates.admin` |
 | `/crates key edit <id>` | Otwiera edytor klucza | `dccrates.admin` |
 | `/crates key delete <id>` | Usuwa klucz | `dccrates.admin` |
 | `/crates key list` | Otwiera listę kluczy bezpośrednio | `dccrates.admin` |
@@ -137,6 +148,10 @@ w `command-settings.yml`.
   „Funkcje”). Całe API ModelEngine jest tylko w `integration/ModelEngineHook` (+ `ModelEngineBridge`);
   bez ModelEngine plugin działa normalnie, a przycisk w edytorze pokazuje „Wyłączone”. Przy
   starcie w konsoli: `Detected: ModelEngine (<wersja>)`.
+- **Nexo** (opcjonalnie, sprawdzone z 1.30.2) - wygląd kluczy z przedmiotów Nexo (patrz „Funkcje”)
+  i kopiowanie paczki ROLL do Nexo (`clone-on-build`). API Nexo jest tylko w
+  `integration/NexoHook`; bez Nexo klucze mają materiał zapasowy, a przycisk modelu w edytorze
+  klucza pokazuje „Wyłączone”. Przy starcie w konsoli: `Detected: Nexo (<wersja>)`.
 
 ## Pliki konfiguracyjne
 
@@ -214,7 +229,8 @@ automatycznie z domyślnego pliku (razem z komentarzami), istniejące wartości 
   lore): `preview`, `mass-open-select`, `mass-open-confirm`, `mass-open-animation`,
   `main-menu`, `key-list`, `crate-list`, `crate-description`, `hologram-lines`,
   `rarity-select`, `reward-edit`, `crate-open-commands`, `command-list`, `reward-list`,
-  `crate-editor`, `key-editor` (oraz `roll` - opis niżej). Stary wspólny `gui.yml` jest przy
+  `crate-editor`, `key-editor`, `model-select` (lista modeli Nexo / ModelEngine do wyboru:
+  przedmiot i opis pozycji, wyróżnienie wybranego, strony, powrót) (oraz `roll` - opis niżej). Stary wspólny `gui.yml` jest przy
   pierwszym starcie rozdzielany na te pliki z zachowaniem zmian i zmieniany na `gui.yml.old`.
   Każde menu edytora (listy skrzynek i kluczy, edytory, nagrody, hologram, opis, komendy,
   wybór rzadkości) ma przycisk powrotu do menu głównego edytora: slot w `main-menu-slot`
@@ -225,7 +241,8 @@ automatycznie z domyślnego pliku (razem z komentarzami), istniejące wartości 
   zapisu: każda zmiana zapisuje się od razu, a zamknięcie menu zapisuje skrzynkę / klucz
   jeszcze raz.
 - `crates.yml` - definicje skrzynek i ich nagród (generowany, edytowalny też z GUI).
-- `keys.yml` - definicje kluczy (generowany, edytowalny też z GUI).
+- `keys.yml` - definicje kluczy (generowany, edytowalny też z GUI). `material` to zwykły
+  materiał (`TRIPWIRE_HOOK`) albo przedmiot Nexo (`nexo:<id>`).
 - `rarities.yml` - poziomy rzadkości nagród (nazwa, świecenie, waga, `color` - tło slotu
   w animacji ROLL; brak = `colors.default-slot` z `menus/roll.yml`) - plik startowy
   z domyślnymi wartościami, edytowalny ręcznie (obecnie brak osobnego GUI edytora).

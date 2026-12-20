@@ -22,6 +22,11 @@ repositories {
         forRepository { maven("https://mvn.lumine.io/repository/maven-public/") }
         filter { includeGroup("com.ticxo.modelengine") }
     }
+    // Nexo tylko z repozytorium Nexo
+    exclusiveContent {
+        forRepository { maven("https://repo.nexomc.com/releases") }
+        filter { includeGroup("com.nexomc") }
+    }
 }
 
 dependencies {
@@ -29,6 +34,8 @@ dependencies {
     compileOnly("me.clip:placeholderapi:2.12.3")
     // Opcjonalne modele na skrzynkach; ModelEngine dostarcza serwer
     compileOnly("com.ticxo.modelengine:ModelEngine:R4.2.0")
+    // Opcjonalny wygląd kluczy z przedmiotów Nexo (material: nexo:<id>); Nexo dostarcza serwer
+    compileOnly("com.nexomc:nexo:1.30.2") { isTransitive = false }
     // Sterownik SQLite dostarcza serwer Paper w runtime, więc nie pakujemy go do jara
     compileOnly("org.xerial:sqlite-jdbc:3.49.1.0")
 }

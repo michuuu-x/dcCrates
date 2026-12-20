@@ -1,0 +1,52 @@
+# Wersja pliku - nie edytuj, służy do automatycznej migracji
+version: 5
+
+# Wybór modelu z listy: modele Nexo (wygląd klucza) i modele ModelEngine (model na skrzynce)
+title: "<black><bold>WYBÓR MODELU <source> <dark_gray>(</dark_gray><page>/<pages><dark_gray>)</dark_gray>" # Tytuł (<source>, <page>, <pages>)
+size: 54 # Rozmiar (wielokrotność 9); modele zajmują sloty wewnątrz ramki
+border-material: BLACK_STAINED_GLASS_PANE # Wypełnienie ramki i pustych slotów
+source-nexo: "NEXO" # <source> przy wyborze modelu klucza
+source-modelengine: "MODELENGINE" # <source> przy wyborze modelu skrzynki
+
+# Model na liście (<model> = ID modelu)
+entry-material: PAPER # Przedmiot modelu na liście
+entry-name: "<#fcb138><bold><model>" # Nazwa modelu na liście
+entry-lore: # Opis modelu na liście
+  - "<dark_gray>•</dark_gray> <white>ID<dark_gray>:</dark_gray> <#fcb138><model>"
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby wybrać"
+selected-glow: true # Świecenie aktualnie wybranego modelu
+selected-lore: # Opis aktualnie wybranego modelu
+  - "<dark_gray>•</dark_gray> <white>ID<dark_gray>:</dark_gray> <#fcb138><model>"
+  - ""
+  - "<color:#05fa11><bold>WYBRANY"
+
+# Pusta lista (brak modeli albo brak pluginu)
+empty-slot: 22 # Slot informacji o pustej liście
+empty-material: BARRIER # Przedmiot informacji o pustej liście
+empty-name: "<color:#f01f1f><bold>BRAK MODELI" # Nazwa informacji o pustej liście
+empty-lore: # Opis informacji o pustej liście
+  - "<dark_gray>•</dark_gray> <white>Plugin nie ma wczytanych modeli."
+
+# Poprzednia strona
+previous-slot: 48 # Slot przycisku poprzedniej strony
+previous-material: ARROW # Przedmiot przycisku poprzedniej strony
+previous-name: "<#fcb138><bold>POPRZEDNIA STRONA" # Nazwa przycisku poprzedniej strony
+previous-lore: # Opis przycisku poprzedniej strony
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby cofnąć stronę"
+
+# Następna strona
+next-slot: 50 # Slot przycisku następnej strony
+next-material: ARROW # Przedmiot przycisku następnej strony
+next-name: "<#fcb138><bold>NASTĘPNA STRONA" # Nazwa przycisku następnej strony
+next-lore: # Opis przycisku następnej strony
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby przejść dalej"
+
+# Powrót do edytora (bez zmiany modelu)
+back-slot: 45 # Slot przycisku powrotu
+back-material: ARROW # Przedmiot przycisku powrotu
+back-name: "<white>⏴ Powrót" # Nazwa przycisku powrotu
+back-lore: # Opis przycisku powrotu
+  - "<dark_gray>•</dark_gray> <white>Wróć do edytora bez zmian."
+
+main-menu-slot: 53 # Slot przycisku powrotu do menu głównego edytora (-1 = bez przycisku; wygląd w global.yml)

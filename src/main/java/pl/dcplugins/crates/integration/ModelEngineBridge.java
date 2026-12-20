@@ -18,6 +18,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import pl.dcplugins.crates.config.ModelEngineSettings;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.BiConsumer;
@@ -46,6 +47,11 @@ class ModelEngineBridge {
 
     void listen(Runnable onModelsReloaded, BiConsumer<Player, String> onClick) {
         Bukkit.getPluginManager().registerEvents(new ModelEngineListener(onModelsReloaded, onClick), plugin);
+    }
+
+    /** ID wszystkich wczytanych modeli (blueprintów), alfabetycznie. */
+    List<String> modelIds() {
+        return ModelEngineAPI.getAPI().getModelRegistry().getOrderedId().stream().sorted().toList();
     }
 
     boolean modelExists(String modelId) {

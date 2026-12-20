@@ -37,7 +37,7 @@ public class GuiConfig {
     private static final List<String> MENUS = List.of(
             "preview", "mass-open-select", "mass-open-confirm", "mass-open-animation", "main-menu",
             "key-list", "crate-list", "crate-description", "hologram-lines", "rarity-select", "reward-edit",
-            "crate-open-commands", "command-list", "reward-list", "crate-editor", "key-editor", "global");
+            "crate-open-commands", "command-list", "reward-list", "crate-editor", "key-editor", "model-select", "global");
 
     private final JavaPlugin plugin;
     private FileConfiguration config = new YamlConfiguration();

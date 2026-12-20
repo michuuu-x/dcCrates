@@ -5,6 +5,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
+import pl.dcplugins.crates.integration.NexoHook;
 import pl.dcplugins.crates.model.CrateKey;
 
 import java.io.File;
@@ -46,7 +47,10 @@ public class KeysConfig {
         for (String id : section.getKeys(false)) {
             ConfigurationSection s = section.getConfigurationSection(id);
             if (s == null) continue;
-            Material material = Material.matchMaterial(s.getString("material", "TRIPWIRE_HOOK"));
+            // material: zwykły materiał albo nexo:<id> (wtedy materiał zapasowy to TRIPWIRE_HOOK)
+            String materialSpec = s.getString("material", "TRIPWIRE_HOOK");
+            String nexoId = NexoHook.configId(materialSpec);
+            Material material = nexoId == null ? Material.matchMaterial(materialSpec) : null;
             if (material == null) material = Material.TRIPWIRE_HOOK;
 
             CrateKey key = new CrateKey(
@@ -57,6 +61,7 @@ public class KeysConfig {
                     s.getBoolean("glow", false),
                     s.getString("linked-crate-id")
             );
+            key.setNexoId(nexoId);
             key.setVirtual(s.getBoolean("virtual", false));
             key.setStackable(s.getBoolean("stackable", true));
             keys.put(id, key);
@@ -78,7 +83,8 @@ public class KeysConfig {
         config.set("version", CURRENT_VERSION);
         for (CrateKey key : keys.values()) {
             String path = "keys." + key.getId();
-            config.set(path + ".material", key.getMaterial().name());
+            config.set(path + ".material", key.getNexoId() != null
+                    ? NexoHook.PREFIX + key.getNexoId() : key.getMaterial().name());
             config.set(path + ".display-name", key.getDisplayName());
             config.set(path + ".lore", key.getLore());
             config.set(path + ".glow", key.isGlow());

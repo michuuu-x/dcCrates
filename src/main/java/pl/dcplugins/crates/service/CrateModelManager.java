@@ -42,6 +42,11 @@ public class CrateModelManager {
         return modelEngine.modelExists(modelId);
     }
 
+    /** ID modeli do wyboru w edytorze skrzynki. */
+    public java.util.List<String> modelIds() {
+        return modelEngine.modelIds();
+    }
+
     public void spawnAll() {
         for (CrateLocation location : crateService.getAllLocations()) {
             spawn(location);

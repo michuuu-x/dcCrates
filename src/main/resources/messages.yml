@@ -198,15 +198,12 @@ editor:
     message: "<yellow>Zaktualizowano cooldown."
   open-limit-amount-updated: # Zmieniono limit ilości
     message: "<yellow>Zaktualizowano limit ilości."
-  prompt-model-id: "<prefix><yellow>Podaj ID modelu ModelEngine<dark_gray>:</dark_gray>" # Prompt - ID modelu
   model-saved: # Ustawiono model ModelEngine
     message: "<yellow>Ustawiono model skrzynki."
   model-cleared: # Usunięto model ModelEngine ze skrzynki
     message: "<yellow>Usunięto model skrzynki."
   model-yaw-updated: # Obrócono model ModelEngine
     message: "<yellow>Obrócono model skrzynki."
-  model-not-found: # ModelEngine nie zna podanego modelu (<value>)
-    message: "<error-prefix><yellow>ModelEngine nie ma modelu <white><value></white>."
   model-unavailable: # Na serwerze nie ma ModelEngine
     message: "<error-prefix><yellow>Na serwerze nie ma pluginu <white>ModelEngine</white>."
   block-material-saved: # Zapisano materiał bloku
@@ -251,6 +248,12 @@ editor:
     message: "<error-prefix><yellow>Trzymaj przedmiot, który ma być materiałem klucza."
   key-material-set: # Zmieniono przedmiot klucza
     message: "<yellow>Zmieniono przedmiot klucza."
+  key-model-saved: # Wybrano model klucza z Nexo
+    message: "<yellow>Ustawiono model klucza."
+  key-model-cleared: # Usunięto model Nexo z klucza
+    message: "<yellow>Usunięto model klucza."
+  nexo-unavailable: # Na serwerze nie ma Nexo
+    message: "<error-prefix><yellow>Na serwerze nie ma pluginu <white>Nexo</white>."
   key-stackable-updated: # Zmieniono stackowanie klucza
     message: "<yellow>Zaktualizowano stackowanie klucza."
   key-virtual-updated: # Zmieniono "wirtualny"

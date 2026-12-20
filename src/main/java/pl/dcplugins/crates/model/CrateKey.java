@@ -14,7 +14,9 @@ import java.util.List;
 public class CrateKey {
 
     private final String id;
+    /** Materiał klucza; przy kluczu z Nexo - materiał zapasowy, gdy Nexo nie działa. */
     private Material material;
+    private String nexoId;
     private String displayName;
     private List<String> lore;
     private boolean glow;
@@ -41,6 +43,15 @@ public class CrateKey {
 
     public void setMaterial(Material material) {
         this.material = material;
+    }
+
+    /** Id przedmiotu Nexo, którego wygląd ma klucz ({@code material: nexo:<id>}), albo {@code null}. */
+    public String getNexoId() {
+        return nexoId;
+    }
+
+    public void setNexoId(String nexoId) {
+        this.nexoId = nexoId;
     }
 
     public String getDisplayName() {

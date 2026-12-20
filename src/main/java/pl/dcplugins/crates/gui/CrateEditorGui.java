@@ -459,16 +459,13 @@ public class CrateEditorGui extends AbstractCrateGui {
             } else if (!crateModelManager.available()) {
                 messages.send(player, "editor.model-unavailable");
             } else {
-                inputService.requestText(player, messages.raw("editor.prompt-model-id"), value -> {
-                    if (!crateModelManager.modelExists(value)) {
-                        messages.send(player, "editor.model-not-found", Map.of("value", value));
-                        refresh(player);
-                        return;
-                    }
-                    crate.setModelId(value);
-                    modelChanged("editor.model-saved", player);
-                    refresh(player);
-                });
+                ModelSelectGui picker = new ModelSelectGui(guiConfig, ModelSelectGui.Source.MODELENGINE,
+                        crateModelManager.modelIds(), crate.getModelId(), model -> {
+                            crate.setModelId(model);
+                            modelChanged("editor.model-saved", player);
+                            refresh(player);
+                        }, () -> refresh(player));
+                player.openInventory(picker.getInventory());
             }
         } else if (slot == slotDelete) {
             deleted = true;
