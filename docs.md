@@ -19,8 +19,9 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
       w kolorze rzadkości przewija się i zwalnia pod grubszą, pustą w środku ramką-wskaźnikiem,
       a nad paskiem widać nazwę nagrody pod wskaźnikiem. Przycisk **Pomiń** (i Escape) od razu
       pokazuje wynik. Potem drugie okno: wygrana powiększona w ramce (z liczbą sztuk), jej nazwa,
-      ile kluczy zostało i przyciski **Odbierz** (odbiera i zamyka okno, tak samo Escape) oraz
-      **Otwórz ponownie** (odbiera i od razu otwiera kolejną skrzynkę; znika, gdy nie ma kluczy).
+      ile kluczy zostało i przyciski **Otwórz ponownie** (odbiera i od razu otwiera kolejną
+      skrzynkę; znika, gdy nie ma kluczy) oraz pod nim **Odbierz** (odbiera i zamyka okno, tak samo
+      Escape).
       Masowe otwieranie w trybie ROLL: tytuł `<skrzynka> x<n>`, jeden rząd paska na skrzynkę,
       a w wyniku ramki obok siebie z nazwami pod spodem ("Otwórz ponownie" otwiera tyle samo,
       ile się da). Nagrody są wylosowane i klucze pobrane przed startem, a wydawane dopiero przy

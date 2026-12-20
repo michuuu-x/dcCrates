@@ -4,7 +4,7 @@ Wszystkie znaczące zmiany w tym projekcie będą dokumentowane w tym pliku.
 
 ## [Unreleased]
 
-Ukończone zadania od ostatniej wersji: 2/3
+Ukończone zadania od ostatniej wersji: 0/3
 
 ### fix (okno wygranej: dolna linia ramki i podwójne przyciski)
 - Ramka wygranej ma ciemną linię także na dole (kopia górnej linii wskaźnika; tekstura wskaźnika z gry jej nie ma).
@@ -101,6 +101,7 @@ Ukończone zadania od ostatniej wersji: 2/3
 - Sekcja `number-formatting` w `config.yml` i `NumberFormatter` (liczby w oknie ROLL).
 
 ### build
+- **Wersja `0.1.0-b8`** (3 ukończone zadania od `0.1.0-b7`). Jar: `build/libs/dcCrates-0.1.0-b8.jar`.
 - **Wersja `0.1.0-b7`** (3 ukończone zadania od `0.1.0-b6`). Jar: `build/libs/dcCrates-0.1.0-b7.jar`.
 - Do jara dołączane `font/include/default.json` i `space.json` z `default-pack-26.4` (folder `vanilla-fonts/`).
 - **Wersja `0.1.0-b6`** (3 ukończone zadania od `0.1.0-b5`). Jar: `build/libs/dcCrates-0.1.0-b6.jar`.
