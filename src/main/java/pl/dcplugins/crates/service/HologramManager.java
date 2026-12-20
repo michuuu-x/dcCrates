@@ -77,7 +77,7 @@ public class HologramManager {
             textLines = List.of(titleLine, messages.raw("hologram.line-hint"));
         }
 
-        Location anchor = anchor(base, settings);
+        Location anchor = anchor(base, offsetFor(crate), settings);
         List<HologramLine> lines = new ArrayList<>();
         for (int index = 0; index < textLines.size(); index++) {
             String raw = textLines.get(index);
@@ -93,8 +93,21 @@ public class HologramManager {
         hologramsByLocation.put(crateLocation.key(), lines);
     }
 
-    private static Location anchor(Location base, HologramSettings settings) {
-        Location anchor = base.clone().add(settings.offset());
+    /** Przesunięcie hologramu skrzynki: jej własne z edytora albo hologram.offset z config.yml. */
+    public Vector offsetFor(Crate crate) {
+        Vector own = crate == null ? null : crate.getHologramOffset();
+        return own != null ? own : configManager.getHologramSettings().offset().clone();
+    }
+
+    /** Odświeża hologramy na wszystkich blokach danej skrzynki (np. po zmianie offsetu w edytorze). */
+    public void respawnCrate(String crateId) {
+        for (CrateLocation location : crateService.getLocationsForCrate(crateId)) {
+            spawn(location);
+        }
+    }
+
+    private static Location anchor(Location base, Vector offset, HologramSettings settings) {
+        Location anchor = base.clone().add(offset);
         BlockFace facing = settings.facing();
         anchor.setDirection(new Vector(facing.getModX(), 0, facing.getModZ()));
         return anchor;
@@ -131,7 +144,7 @@ public class HologramManager {
         if (base == null || base.getWorld() == null) {
             return;
         }
-        Location searchCenter = base.clone().add(configManager.getHologramSettings().offset());
+        Location searchCenter = base.clone().add(offsetFor(crateService.get(crateLocation.getCrateId())));
         for (Entity entity : base.getWorld().getNearbyEntities(searchCenter,
                 ORPHAN_SEARCH_RADIUS, ORPHAN_SEARCH_RADIUS, ORPHAN_SEARCH_RADIUS)) {
             if (entity instanceof TextDisplay display) {

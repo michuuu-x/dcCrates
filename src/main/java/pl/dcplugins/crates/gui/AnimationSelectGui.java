@@ -14,7 +14,7 @@ import java.util.function.BiConsumer;
 /**
  * Lista animacji jednego modelu ModelEngine (otwierana SHIFT + PPM na modelu w liście modeli).
  * Klik ustawia animację jako animację bezczynności skrzynki, prawy klik - jako animację otwarcia,
- * SHIFT + LPM czyści wybór tej animacji (powrót do config.yml).
+ * SHIFT + LPM wyłącza tę animację dla skrzynki (także domyślną z config.yml).
  * Animacje używane teraz przez skrzynkę są wyróżnione. Wygląd w menus/animation-select.yml.
  */
 public class AnimationSelectGui extends AbstractListGui {
@@ -36,7 +36,7 @@ public class AnimationSelectGui extends AbstractListGui {
      * @param openAnimation animacja otwarcia używana teraz przez skrzynkę (wyróżniona)
      * @param onIdle        klik animacji - animacja bezczynności (animacja, strona listy)
      * @param onOpen        prawy klik animacji - animacja otwarcia (animacja, strona listy)
-     * @param onClear       SHIFT + LPM - czyści wybór tej animacji (animacja, strona listy)
+     * @param onClear       SHIFT + LPM - wyłącza tę animację dla skrzynki (animacja, strona listy)
      * @param onBack        powrót do listy modeli
      */
     public AnimationSelectGui(GuiConfig guiConfig, String model, List<String> animations, String idleAnimation,

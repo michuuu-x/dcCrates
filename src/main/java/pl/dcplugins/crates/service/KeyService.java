@@ -4,13 +4,18 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
+import pl.dcplugins.crates.config.ConfigManager;
+import pl.dcplugins.crates.config.CratesConfig;
 import pl.dcplugins.crates.config.KeysConfig;
 import pl.dcplugins.crates.integration.NexoHook;
+import pl.dcplugins.crates.model.Crate;
 import pl.dcplugins.crates.model.CrateKey;
 import pl.dcplugins.crates.model.VirtualKeyRepository;
 import pl.dcplugins.crates.util.ItemBuilder;
 import pl.dcplugins.crates.util.Keys;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -29,12 +34,45 @@ public class KeyService {
     private final Keys keys;
     private final VirtualKeyRepository virtualKeyRepository;
     private final NexoHook nexoHook;
+    private final ConfigManager configManager;
+    private final CratesConfig cratesConfig;
 
-    public KeyService(KeysConfig keysConfig, Keys keys, VirtualKeyRepository virtualKeyRepository, NexoHook nexoHook) {
+    public KeyService(KeysConfig keysConfig, Keys keys, VirtualKeyRepository virtualKeyRepository, NexoHook nexoHook,
+                      ConfigManager configManager, CratesConfig cratesConfig) {
         this.keysConfig = keysConfig;
         this.keys = keys;
         this.virtualKeyRepository = virtualKeyRepository;
         this.nexoHook = nexoHook;
+        this.configManager = configManager;
+        this.cratesConfig = cratesConfig;
+    }
+
+    /** Nazwa klucza: własna z edytora albo szablon key-template.name z config.yml. */
+    public String displayName(CrateKey key) {
+        String raw = key.getDisplayName() != null ? key.getDisplayName() : configManager.getKeyTemplateName();
+        return applyTemplate(raw, key);
+    }
+
+    /** Lore klucza przed podstawieniem placeholderów: własne albo szablon key-template.lore. */
+    public List<String> rawLore(CrateKey key) {
+        return key.getLore() != null ? key.getLore() : configManager.getKeyTemplateLore();
+    }
+
+    /** Lore klucza: własne z edytora albo szablon key-template.lore z config.yml. */
+    public List<String> lore(CrateKey key) {
+        List<String> raw = rawLore(key);
+        List<String> lines = new ArrayList<>(raw.size());
+        for (String line : raw) {
+            lines.add(applyTemplate(line, key));
+        }
+        return lines;
+    }
+
+    /** Placeholdery szablonu: {@code <key_id>} i {@code <crate_name>} (bez powiązanej skrzyni - ID klucza). */
+    private String applyTemplate(String raw, CrateKey key) {
+        Crate crate = key.getLinkedCrateId() == null ? null : cratesConfig.get(key.getLinkedCrateId());
+        String crateName = crate != null ? crate.getDisplayName() : key.getId();
+        return raw.replace("<key_id>", key.getId()).replace("<crate_name>", crateName);
     }
 
     public NexoHook getNexoHook() {
@@ -43,8 +81,8 @@ public class KeyService {
 
     public ItemStack buildKeyItem(CrateKey key, int amount) {
         return new ItemBuilder(baseItem(key))
-                .name(key.getDisplayName())
-                .lore(key.getLore())
+                .name(displayName(key))
+                .lore(lore(key))
                 .glow(key.isGlow())
                 .amount(amount)
                 .maxStackSize(key.isStackable() ? null : 1)

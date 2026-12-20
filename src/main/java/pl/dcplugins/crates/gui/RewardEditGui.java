@@ -22,7 +22,7 @@ import java.util.Map;
 
 /**
  * Pełny edytor pojedynczej nagrody: typ (ITEM/COMMAND), szansa, rzadkość, lista komend
- * (tylko dla typu COMMAND) oraz usunięcie. Wszystkie teksty/lore z menus/<menu>.yml (plik
+ * (tylko dla typu COMMAND), flagi przedmiotu oraz usunięcie. Wszystkie teksty/lore z menus/<menu>.yml (plik
  * reward-edit), komunikaty z messages.yml.
  */
 public class RewardEditGui extends AbstractCrateGui {
@@ -46,6 +46,7 @@ public class RewardEditGui extends AbstractCrateGui {
     private final int slotChance;
     private final int slotRarity;
     private final int slotCommands;
+    private final int slotItemFlags;
     private final int slotDelete;
     private final int slotBack;
 
@@ -76,6 +77,7 @@ public class RewardEditGui extends AbstractCrateGui {
         this.slotChance = section.getInt("slot-chance", 11);
         this.slotRarity = section.getInt("slot-rarity", 12);
         this.slotCommands = section.getInt("slot-commands", 14);
+        this.slotItemFlags = section.getInt("slot-item-flags", 17);
         this.slotDelete = section.getInt("slot-delete", 15);
         this.slotBack = section.getInt("slot-back", 22);
 
@@ -97,6 +99,9 @@ public class RewardEditGui extends AbstractCrateGui {
         inventory.setItem(slotRarity, button("slot-rarity", Map.of("value", rarity != null ? rarity.getDisplayName() : messages.raw("editor.value-not-set"))));
 
         inventory.setItem(slotCommands, button("slot-commands", Map.of("amount", String.valueOf(reward.getCommands().size()))));
+        org.bukkit.inventory.meta.ItemMeta meta = reward.getDisplayItem().getItemMeta();
+        int enabledFlags = meta == null ? 0 : meta.getItemFlags().size();
+        inventory.setItem(slotItemFlags, button("slot-item-flags", Map.of("amount", String.valueOf(enabledFlags))));
         inventory.setItem(slotDelete, button("slot-delete", Map.of()));
         inventory.setItem(slotBack, button("slot-back", Map.of()));
     }
@@ -180,6 +185,9 @@ public class RewardEditGui extends AbstractCrateGui {
             CommandListGui commandListGui = new CommandListGui(guiConfig, messages, inputService, crateService, keys, crate, reward,
                     () -> refresh(player));
             player.openInventory(commandListGui.getInventory());
+        } else if (slot == slotItemFlags) {
+            ItemFlagsGui itemFlagsGui = new ItemFlagsGui(guiConfig, crateService, crate, reward, () -> refresh(player));
+            player.openInventory(itemFlagsGui.getInventory());
         } else if (slot == slotDelete) {
             crate.getRewards().remove(reward);
             crateService.save(crate);

@@ -207,6 +207,34 @@ slot-open-limit-lore:
   - "<gradient:#FF6E1B:#FFAC27>SHIFT + Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby ustawić cooldown"
   - "<gradient:#FF6E1B:#FFAC27>Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>żeby ustawić limit ilości"
 
+# Przesunięcie hologramu tej skrzynki (<x>, <y>, <z>, <source> - własne / z config.yml); -1 = ukryty
+slot-hologram-offset: 32
+slot-hologram-offset-material: SPECTRAL_ARROW
+slot-hologram-offset-name: "<#fcb138><bold>POZYCJA HOLOGRAMU"
+slot-hologram-offset-lore:
+  - "<dark_gray>•</dark_gray> <white>Źródło<dark_gray>:</dark_gray> <#fcb138><source>"
+  - "<dark_gray>•</dark_gray> <white>X<dark_gray>:</dark_gray> <#fcb138><x>"
+  - "<dark_gray>•</dark_gray> <white>Y <dark_gray>(</dark_gray>wysokość<dark_gray>):</dark_gray> <#fcb138><y>"
+  - "<dark_gray>•</dark_gray> <white>Z<dark_gray>:</dark_gray> <#fcb138><z>"
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby ustawić wysokość <dark_gray>(</dark_gray>Y<dark_gray>)</dark_gray>"
+  - "<gradient:#FF6E1B:#FFAC27>SHIFT + Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby ustawić X"
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>żeby ustawić Z"
+  - "<gradient:#FF6E1B:#FFAC27>SHIFT + Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>żeby przywrócić z config.yml"
+
+# Efekty skrzyni - otwiera menu menus/crate-effects.yml (<particles>, <rewards> - status); -1 = ukryty
+slot-effects: 33
+slot-effects-material: BLAZE_POWDER
+slot-effects-name: "<#fcb138><bold>EFEKTY SKRZYNI"
+slot-effects-lore:
+  - "<dark_gray>•</dark_gray> <white>Cząsteczki<dark_gray>:</dark_gray> <particles>"
+  - "<dark_gray>•</dark_gray> <white>Krążące nagrody<dark_gray>:</dark_gray> <rewards>"
+  - ""
+  - "<dark_gray>•</dark_gray> <white>Cząsteczki wokół bloku i losowe"
+  - "<dark_gray>•</dark_gray> <white>nagrody krążące nad skrzynką."
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zarządzać"
+
 # Usunięcie skrzynki
 slot-delete: 53
 slot-delete-material: BARRIER

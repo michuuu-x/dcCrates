@@ -64,6 +64,16 @@ slot-commands-lore:
   - ""
   - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zarządzać"
 
+# Flagi przedmiotu nagrody (<amount> - ilość włączonych), otwiera menus/item-flags.yml
+slot-item-flags: 17
+slot-item-flags-material: WRITABLE_BOOK
+slot-item-flags-name: "<#fcb138><bold>FLAGI PRZEDMIOTU"
+slot-item-flags-lore:
+  - "<dark_gray>•</dark_gray> <white>Włączone<dark_gray>:</dark_gray> <#fcb138><amount>"
+  - "<dark_gray>•</dark_gray> <white>Ukrywają np. zaklęcia lub atrybuty w opisie."
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zarządzać"
+
 # Usunięcie nagrody
 slot-delete: 15
 slot-delete-material: BARRIER

@@ -35,6 +35,17 @@ public class CrateOpenService {
     private final OpenLimitService openLimitService;
     private final NumberFormatter numbers;
     private final PluginLogger logger;
+    /** Bloki z trwającą animacją WORLD (klucz bloku -> liczba animacji), np. do chowania efektów skrzyni. */
+    private final Map<String, Integer> worldAnimations = new HashMap<>();
+
+    /** Czy nad tym blokiem trwa teraz animacja WORLD. */
+    public boolean isWorldAnimationRunning(Location block) {
+        return worldAnimations.containsKey(blockKey(block));
+    }
+
+    private static String blockKey(Location location) {
+        return location.getWorld().getName() + ";" + location.getBlockX() + ";" + location.getBlockY() + ";" + location.getBlockZ();
+    }
 
     public CrateOpenService(org.bukkit.plugin.java.JavaPlugin plugin, ConfigManager configManager, MessagesManager messages,
                              KeyService keyService, RewardService rewardService, RewardPresentationService presentationService,
@@ -166,9 +177,14 @@ public class CrateOpenService {
 
         if (effectiveType == AnimationType.WORLD && worldLocation != null) {
             player.closeInventory();
+            String blockKey = blockKey(worldLocation);
+            worldAnimations.merge(blockKey, 1, Integer::sum);
             ItemDisplayRouletteAnimation animation = new ItemDisplayRouletteAnimation(
                     plugin, configManager, worldLocation, player, crate.getRewards(), rewardService, presentationService,
-                    finalReward, reward -> giveReward(player, crate, reward)
+                    finalReward, reward -> {
+                        worldAnimations.computeIfPresent(blockKey, (key, count) -> count > 1 ? count - 1 : null);
+                        giveReward(player, crate, reward);
+                    }
             );
             animation.start();
             return;

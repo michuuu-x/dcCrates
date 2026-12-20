@@ -17,7 +17,9 @@ public class CrateKey {
     /** Materiał klucza; przy kluczu z Nexo - materiał zapasowy, gdy Nexo nie działa. */
     private Material material;
     private String nexoId;
+    /** Własna nazwa klucza; null = key-template.name z config.yml. */
     private String displayName;
+    /** Własne lore klucza; null = key-template.lore z config.yml. */
     private List<String> lore;
     private boolean glow;
     private String linkedCrateId;
@@ -28,7 +30,7 @@ public class CrateKey {
         this.id = id;
         this.material = material;
         this.displayName = displayName;
-        this.lore = lore == null ? new ArrayList<>() : lore;
+        this.lore = lore == null ? null : new ArrayList<>(lore);
         this.glow = glow;
         this.linkedCrateId = linkedCrateId;
     }

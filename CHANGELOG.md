@@ -4,7 +4,65 @@ Wszystkie znaczące zmiany w tym projekcie będą dokumentowane w tym pliku.
 
 ## [Unreleased]
 
-Ukończone zadania od ostatniej wersji: 2/3
+Ukończone zadania od ostatniej wersji: 1/3
+
+### feat (płynna animacja WORLD)
+- Animacja WORLD przepisana: zamiast przedmiotów, które stały w miejscu i przeskakiwały na inne, taśma przedmiotów płynnie przesuwa się w bok (wygładzony teleport co klatkę) i łagodnie zwalnia (ease-out), aż na środku zatrzyma się nagroda.
+- Przedmioty wjeżdżają i zjeżdżają na krawędziach przez płynną zmianę skali; przy każdym mijającym środek gra klik (`animation.sound-tick`).
+- `config.yml` (wersja 4): nowe `animation.world.duration-ticks` i `frame-ticks`, `steps` oznacza teraz, o ile przedmiotów przesuwa się taśma. Usunięte `start-interval-ticks` i `max-interval-ticks` (migracja usuwa je same).
+
+### build
+- **Wersja `0.1.0-b14`** (3 ukończone zadania od `0.1.0-b13`). Jar: `build/libs/dcCrates-0.1.0-b14.jar`.
+
+### feat (krążące nagrody a animacja WORLD)
+- Krążące nagrody znikają na czas animacji WORLD nad tym blokiem (nie nachodzą na ruletkę) i wracają, z nowymi losowymi nagrodami, po jej końcu. Cząsteczki działają dalej.
+
+### feat (efekty skrzyni)
+- Edytor skrzynki: nowy przycisk „Efekty skrzyni” (`slot-effects`, domyślnie slot 33) otwiera nowe menu `menus/crate-effects.yml`.
+- Cząsteczki wokół bloku: włącznik, 8 kształtów (`RING`, `HELIX`, `SPIRAL`, `SPHERE`, `PULSAR`, `BEACON`, `VORTEX`, `CUBE`) i wybór cząsteczki z listy w `config.yml`.
+- Krążące nagrody: losowe nagrody skrzynki (`ItemDisplay`) krążą nad blokiem i co kilka sekund płynnie zmieniają się na inne; włącznik i liczba nagród.
+- Nowa sekcja `effects` w `config.yml` (dopisuje się sama). Efekty działają tylko przy graczu w pobliżu, encje nie zapisują się w świecie.
+- Nowe klasy: `service/CrateEffectsManager`, `service/ParticleShapeRenderer`, `config/EffectsSettings`, `model/ParticleShape`, `gui/CrateEffectsGui`. Zapis w `crates.yml` w sekcji `effects` skrzynki.
+- `messages.yml`: nowe `editor.effects-*`.
+
+### feat (klucze dla wszystkich online)
+- Nowa komenda `/crates keyall <skrzynia> <ilość>` (alias `giveall` w `command-settings.yml`, uprawnienie `dccrates.give`): daje klucz powiązany ze skrzynią każdemu graczowi online. Zamiast skrzyni można podać ID klucza. Podpowiada ID skrzyń.
+- Gracze dostają wiadomość i tytuł (`key.keyall-received`), wydający podsumowanie z liczbą graczy (`key.keyall-given`). Skrzynka bez klucza - `key.keyall-no-key`; ilość musi być większa od 0.
+- `messages.yml`: nowe `command.usage-keyall`, `key.keyall-*`; `keyall` w liście podkomend `command.unknown-subcommand` (w nowych plikach).
+
+### build
+- **Wersja `0.1.0-b13`** (3 ukończone zadania od `0.1.0-b12`). Jar: `build/libs/dcCrates-0.1.0-b13.jar`.
+
+### feat (usuwanie linii lore klucza)
+- Edytor klucza: SHIFT + prawy klik na „Dodaj linię lore” usuwa ostatnią linię. Przy lore z szablonu klucz dostaje własne lore - szablon bez ostatniej linii (placeholdery dalej działają).
+- `messages.yml`: nowe `editor.key-lore-removed`, `editor.key-lore-empty`.
+- Migracja menu do wersji 11 dopisuje opis SHIFT + prawego kliku w `menus/key-editor.yml` pod linią o szablonie.
+
+### feat (szablon nazwy i lore kluczy)
+- Nowa sekcja `key-template` w `config.yml` (`name`, `lore`, placeholdery `<key_id>`, `<crate_name>`) - domyślny wygląd kluczy. Dopisuje się do istniejącego configu sama.
+- Klucz bez własnej nazwy / lore (brak `display-name` / `lore` w `keys.yml`) używa szablonu; nowe klucze (z GUI i `/crates key create`) powstają bez własnych wartości.
+- Edytor klucza: prawy klik na „Nazwa klucza” / „Dodaj linię lore” wraca do szablonu; pierwsza dodana linia lore zastępuje szablon. Przyciski pokazują źródło (`<source>`: własne / szablon).
+- Migracja `keys.yml` do wersji 2: klucze z nieedytowaną nazwą (równą ID) i pustym lore przechodzą na szablon. Migracja menu do wersji 10 podmienia opisy przycisków nazwy i lore w `menus/key-editor.yml`, jeśli admin ich nie zmienił.
+- `messages.yml`: nowe `editor.value-template`, `editor.key-name-template`, `editor.key-lore-template`.
+
+### feat (pozycja hologramu per skrzynka)
+- Edytor skrzynki: nowy przycisk „Pozycja hologramu” (`slot-hologram-offset`, domyślnie slot 32, `-1` ukrywa). Klik - wysokość Y, SHIFT + klik - X, prawy klik - Z (wartość na czacie), SHIFT + prawy klik - powrót do `hologram.offset` z `config.yml`.
+- Własny offset zapisuje się w `crates.yml` jako `hologram-offset.x/y/z`; skrzynki bez niego dalej używają `hologram.offset` z `config.yml`. Hologramy na wszystkich blokach skrzynki przesuwają się od razu.
+- `messages.yml`: nowe `editor.value-own`, `editor.prompt-hologram-offset-x/y/z`, `editor.hologram-offset-saved`, `editor.hologram-offset-reset` (dopisują się same).
+
+### fix (wyłączanie animacji modelu)
+- SHIFT + LPM na liście animacji nic nie robił dla animacji z `config.yml` (np. domyślne `open`), bo czyścił tylko animację wybraną w skrzynce. Teraz wyłącza animację używaną przez skrzynkę, także domyślną: skrzynka zapisuje `''` (bez animacji).
+- `messages.yml`: `editor.model-animation-reset` zastąpione przez `editor.model-animation-cleared`.
+- Migracja menu do wersji 9 podmienia opis SHIFT + LPM w `menus/animation-select.yml`, jeśli admin go nie zmienił.
+
+### build
+- **Wersja `0.1.0-b12`** (3 ukończone zadania od `0.1.0-b11`). Jar: `build/libs/dcCrates-0.1.0-b12.jar`.
+
+### feat (flagi przedmiotu nagrody)
+- Edycja nagrody: nowy przycisk „Flagi przedmiotu” (`slot-item-flags`, domyślnie slot 17, z ilością włączonych flag) otwiera nowe menu `menus/item-flags.yml`.
+- Menu flag: przełączniki `HIDE_ENCHANTS`, `HIDE_ATTRIBUTES`, `HIDE_UNBREAKABLE`, `HIDE_DESTROYS`, `HIDE_PLACED_ON`, `HIDE_STORED_ENCHANTS`, `HIDE_DYE`, `HIDE_ARMOR_TRIM` (sloty w `flag-slots`, `-1` ukrywa flagę), inny przedmiot dla włączonej i wyłączonej flagi, status w opisie.
+- Flagi zapisują się na przedmiocie nagrody, więc działają w podglądzie, animacjach i na przedmiocie, który dostaje gracz.
+- Nowa klasa `gui/ItemFlagsGui`. Brakujące klucze `slot-item-flags-*` dopisują się do istniejącego `menus/reward-edit.yml` same.
 
 ### feat (wybór klucza i skrzyni z listy)
 - Edytor skrzynki: „Powiązany klucz” otwiera listę kluczy (nowe menu `menus/key-select.yml`) zamiast pytania o ID na czacie. Klucze mają wygląd swojego przedmiotu, wybrany świeci.

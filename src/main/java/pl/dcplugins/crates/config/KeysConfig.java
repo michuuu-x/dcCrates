@@ -15,7 +15,7 @@ import java.util.Map;
 
 public class KeysConfig {
 
-    private static final int CURRENT_VERSION = 1;
+    private static final int CURRENT_VERSION = 2;
 
     private final JavaPlugin plugin;
     private final File file;
@@ -56,8 +56,8 @@ public class KeysConfig {
             CrateKey key = new CrateKey(
                     id,
                     material,
-                    s.getString("display-name", id),
-                    s.getStringList("lore"),
+                    s.getString("display-name"), // brak = szablon key-template z config.yml
+                    s.isList("lore") ? s.getStringList("lore") : null,
                     s.getBoolean("glow", false),
                     s.getString("linked-crate-id")
             );
@@ -74,8 +74,31 @@ public class KeysConfig {
 
     private void migrate() {
         int version = config.getInt("version", 0);
+        if (version < 2) {
+            migrateToTemplate();
+        }
         if (version < CURRENT_VERSION) {
             config.set("version", CURRENT_VERSION);
+            try {
+                config.save(file);
+            } catch (IOException e) {
+                plugin.getLogger().warning("Nie udało się zapisać keys.yml: " + e.getMessage());
+            }
+        }
+    }
+
+    /**
+     * v1 -> v2: nieedytowana nazwa (równa ID klucza) i puste lore - wartości, z którymi klucz powstawał -
+     * są usuwane, żeby klucz używał szablonu key-template z config.yml.
+     */
+    private void migrateToTemplate() {
+        ConfigurationSection section = config.getConfigurationSection("keys");
+        if (section == null) return;
+        for (String id : section.getKeys(false)) {
+            ConfigurationSection s = section.getConfigurationSection(id);
+            if (s == null) continue;
+            if (id.equals(s.getString("display-name"))) s.set("display-name", null);
+            if (s.getStringList("lore").isEmpty()) s.set("lore", null);
         }
     }
 

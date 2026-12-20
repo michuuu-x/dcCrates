@@ -1,0 +1,34 @@
+# Wersja pliku - nie edytuj, służy do automatycznej migracji
+version: 8
+
+# Flagi przedmiotu nagrody (ItemFlag). Kliknięcie flagi włącza / wyłącza ją na przedmiocie nagrody.
+title: "<black><bold>FLAGI PRZEDMIOTU" # Tytuł
+size: 27 # Rozmiar (wielokrotność 9)
+border-material: BLACK_STAINED_GLASS_PANE # Wypełnienie pustych slotów
+
+# Sloty flag (nazwa flagi z Paper API: slot). Slot -1 = flaga niewidoczna w menu.
+flag-slots:
+  HIDE_ENCHANTS: 10 # Ukrywa zaklęcia
+  HIDE_ATTRIBUTES: 11 # Ukrywa atrybuty (obrażenia, prędkość ataku...)
+  HIDE_UNBREAKABLE: 12 # Ukrywa "Niezniszczalny"
+  HIDE_DESTROYS: 13 # Ukrywa "Może niszczyć" (tryb przygody)
+  HIDE_PLACED_ON: 14 # Ukrywa "Można postawić na" (tryb przygody)
+  HIDE_STORED_ENCHANTS: 15 # Ukrywa zaklęcia zaklętej księgi
+  HIDE_DYE: 16 # Ukrywa kolor farbowanej skórzanej zbroi
+  HIDE_ARMOR_TRIM: 17 # Ukrywa wykończenie zbroi
+
+flag-material-on: LIME_DYE # Przedmiot włączonej flagi
+flag-material-off: GRAY_DYE # Przedmiot wyłączonej flagi
+flag-name: "<#fcb138><bold><flag>" # Nazwa flagi (<flag> - nazwa flagi)
+flag-lore: # Opis flagi (<status> - status-on / status-off)
+  - "<dark_gray>•</dark_gray> <white>Status<dark_gray>:</dark_gray> <status>"
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby przełączyć"
+status-on: "<color:#05fa11>Włączona" # Tekst statusu włączonej flagi
+status-off: "<color:#f01f1f>Wyłączona" # Tekst statusu wyłączonej flagi
+
+back-slot: 22 # Slot przycisku powrotu
+back-item-material: ARROW # Przedmiot przycisku powrotu
+back-item-name: "<white>⏴ Powrót" # Nazwa przycisku powrotu
+
+main-menu-slot: 18 # Slot przycisku powrotu do menu głównego edytora (-1 = bez przycisku; wygląd w global.yml)

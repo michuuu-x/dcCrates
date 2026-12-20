@@ -23,6 +23,7 @@ import pl.dcplugins.crates.gui.KeyListGui;
 import pl.dcplugins.crates.gui.MainMenuGui;
 import pl.dcplugins.crates.service.HologramManager;
 import pl.dcplugins.crates.service.CrateModelManager;
+import pl.dcplugins.crates.service.CrateEffectsManager;
 import pl.dcplugins.crates.model.Crate;
 import pl.dcplugins.crates.model.CrateKey;
 import pl.dcplugins.crates.service.CrateService;
@@ -54,14 +55,17 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
     private final Runnable reloadAll;
     private final CommandSettings commandSettings;
     private final ResourcePackService packService;
+    private final CrateEffectsManager effectsManager;
 
     public CratesCommand(ConfigManager configManager, CommandSettings commandSettings, MessagesManager messages,
                           GuiConfig guiConfig, CrateService crateService, KeyService keyService, KeysConfig keysConfig,
                           RaritiesConfig raritiesConfig, RewardPresentationService presentationService,
                           HologramManager hologramManager, CrateModelManager crateModelManager,
+                          CrateEffectsManager effectsManager,
                           InputRequestService inputService, Keys keys,
                           ResourcePackService packService, Runnable reloadAll) {
         this.packService = packService;
+        this.effectsManager = effectsManager;
         this.crateModelManager = crateModelManager;
         this.configManager = configManager;
         this.commandSettings = commandSettings;
@@ -98,6 +102,7 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
                 }
             }
             case "key" -> handleKey(sender, args);
+            case "keyall" -> handleKeyAll(sender, args);
             case "rarity" -> handleRarity(sender, args);
             case "pack" -> handlePack(sender);
             default -> messages.send(sender, "command.unknown-subcommand");
@@ -189,7 +194,7 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
 
     private void openEditor(Player player, Crate crate) {
         CrateEditorGui editor = new CrateEditorGui(guiConfig, messages, inputService, crateService, configManager,
-                hologramManager, crateModelManager, raritiesConfig, presentationService, keys, keyService, crate,
+                hologramManager, crateModelManager, effectsManager, raritiesConfig, presentationService, keys, keyService, crate,
                 () -> openListForPlayer(player));
         player.openInventory(editor.getInventory());
     }
@@ -292,7 +297,7 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
                     String defaultMaterialName = guiConfig.raw().getConfigurationSection("key-list")
                             .getString("new-key-material", "TRIPWIRE_HOOK");
                     Material defaultMaterial = Material.matchMaterial(defaultMaterialName);
-                    CrateKey key = new CrateKey(id, defaultMaterial == null ? Material.TRIPWIRE_HOOK : defaultMaterial, id, new ArrayList<>(), false, null);
+                    CrateKey key = new CrateKey(id, defaultMaterial == null ? Material.TRIPWIRE_HOOK : defaultMaterial, null, null, false, null);
                     keysConfig.put(key);
                     keysConfig.save();
                     openKeyEditor(p, key);
@@ -395,7 +400,7 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
             messages.send(sender, "command.key-already-exists");
             return;
         }
-        CrateKey key = new CrateKey(id, material, id, new ArrayList<>(), false, null);
+        CrateKey key = new CrateKey(id, material, null, null, false, null);
         key.setNexoId(nexoId);
         keysConfig.put(key);
         keysConfig.save();
@@ -494,12 +499,77 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
         messages.send(target, "key.received", receivedPlaceholders);
     }
 
+    /**
+     * /crates keyall &lt;skrzynia&gt; &lt;ilość&gt; - klucz powiązany ze skrzynią dla każdego gracza online.
+     * Zamiast skrzyni można podać ID klucza (gdy nie ma skrzyni o takim ID).
+     */
+    private void handleKeyAll(CommandSender sender, String[] args) {
+        if (!sender.hasPermission("dccrates.give")) {
+            messages.send(sender, "general.no-permission");
+            return;
+        }
+        if (args.length < 3) {
+            messages.send(sender, "command.usage-keyall");
+            return;
+        }
+        String id = args[1].toLowerCase();
+        Crate crate = crateService.get(id);
+        CrateKey key;
+        if (crate != null) {
+            key = crate.getKeyId() == null ? null : keysConfig.get(crate.getKeyId());
+            if (key == null) {
+                messages.send(sender, "key.keyall-no-key", Map.of("crate", crate.getDisplayName()));
+                return;
+            }
+        } else {
+            key = keysConfig.get(id);
+            if (key == null) {
+                messages.send(sender, "general.unknown-crate", Map.of("id", args[1]));
+                return;
+            }
+        }
+        int amount;
+        try {
+            amount = Integer.parseInt(args[2]);
+        } catch (NumberFormatException e) {
+            messages.send(sender, "general.invalid-number");
+            return;
+        }
+        if (amount <= 0) {
+            messages.send(sender, "general.invalid-number");
+            return;
+        }
+
+        String crateName = crate != null ? crate.getDisplayName() : keyService.displayName(key);
+        Map<String, String> placeholders = Map.of(
+                "amount", String.valueOf(amount),
+                "crate", crateName,
+                "player", sender.getName());
+        int players = 0;
+        for (Player target : Bukkit.getOnlinePlayers()) {
+            keyService.giveKeys(target, key, amount);
+            messages.send(target, "key.keyall-received", placeholders);
+            players++;
+        }
+        messages.send(sender, "key.keyall-given", Map.of(
+                "amount", String.valueOf(amount),
+                "crate", crateName,
+                "players", String.valueOf(players)));
+    }
+
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length <= 1) {
-            return filter(List.of("create", "edit", "delete", "list", "key", "rarity", "pack", "reload"), arg(args, 0));
+            return filter(List.of("create", "edit", "delete", "list", "key", "keyall", "rarity", "pack", "reload"), arg(args, 0));
         }
         String sub = commandSettings.resolveSubcommand(arg(args, 0));
+
+        if (sub.equalsIgnoreCase("keyall")) {
+            if (args.length <= 2) {
+                return filter(crateService.getAll().keySet().stream().toList(), arg(args, 1));
+            }
+            return List.of();
+        }
 
         if (sub.equalsIgnoreCase("rarity")) {
             if (args.length <= 2) {

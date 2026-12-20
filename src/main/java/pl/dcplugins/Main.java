@@ -30,6 +30,7 @@ import pl.dcplugins.crates.integration.NexoHook;
 import pl.dcplugins.crates.integration.PlaceholderApiHook;
 import pl.dcplugins.crates.model.CrateLocation;
 import pl.dcplugins.crates.service.CrateModelManager;
+import pl.dcplugins.crates.service.CrateEffectsManager;
 import pl.dcplugins.crates.listener.BlockInteractListener;
 import pl.dcplugins.crates.listener.InventoryListener;
 import pl.dcplugins.crates.service.CrateOpenService;
@@ -61,6 +62,7 @@ public class Main extends JavaPlugin {
     private CrateService crateService;
     private HologramManager hologramManager;
     private CrateModelManager crateModelManager;
+    private CrateEffectsManager effectsManager;
     private PluginLogger pluginLogger;
     private IconsConfig iconsConfig;
     private RollMenuConfig rollMenuConfig;
@@ -95,7 +97,8 @@ public class Main extends JavaPlugin {
         VirtualKeyRepository virtualKeyRepository = new VirtualKeyRepository(databaseManager, pluginLogger);
 
         Keys keys = new Keys(this);
-        KeyService keyService = new KeyService(keysConfig, keys, virtualKeyRepository, nexoHook);
+        KeyService keyService = new KeyService(keysConfig, keys, virtualKeyRepository, nexoHook,
+                configManager, cratesConfig);
         RewardService rewardService = new RewardService();
         RewardPresentationService presentationService = new RewardPresentationService(raritiesConfig, messagesManager);
         OpenLimitService openLimitService = new OpenLimitService();
@@ -107,6 +110,8 @@ public class Main extends JavaPlugin {
 
         this.hologramManager = new HologramManager(this, configManager, messagesManager, crateService, placeholderApiHook);
         this.crateModelManager = new CrateModelManager(configManager, crateService, modelEngineHook, pluginLogger);
+        this.effectsManager = new CrateEffectsManager(this, configManager, crateService, presentationService,
+                crateOpenService);
         InputRequestService inputRequestService = new InputRequestService(this, messagesManager, commandSettings.getName());
 
         // Animacja ROLL: paczka zasobów (budowana od razu, żeby okno miało atlasy) i okna dialogowe
@@ -132,7 +137,8 @@ public class Main extends JavaPlugin {
 
         CratesCommand cratesCommand = new CratesCommand(
                 configManager, commandSettings, messagesManager, guiConfig, crateService, keyService, keysConfig,
-                raritiesConfig, presentationService, hologramManager, crateModelManager, inputRequestService, keys,
+                raritiesConfig, presentationService, hologramManager, crateModelManager, effectsManager,
+                inputRequestService, keys,
                 resourcePackService,
                 this::reloadAll
         );
@@ -144,6 +150,7 @@ public class Main extends JavaPlugin {
             hologramManager.spawnAll();
             hologramManager.startAutoRefresh();
             crateModelManager.spawnAll();
+            effectsManager.start();
             logDetectedIntegrations(placeholderApiHook, modelEngineHook, nexoHook);
         });
     }
@@ -155,6 +162,9 @@ public class Main extends JavaPlugin {
         }
         if (crateModelManager != null) {
             crateModelManager.removeAll();
+        }
+        if (effectsManager != null) {
+            effectsManager.stop();
         }
         if (hologramManager != null) {
             hologramManager.stopAutoRefresh();
@@ -189,6 +199,7 @@ public class Main extends JavaPlugin {
         hologramManager.spawnAll();
         hologramManager.startAutoRefresh();
         respawnModels();
+        effectsManager.start();
         resourcePackService.rebuild();
     }
 

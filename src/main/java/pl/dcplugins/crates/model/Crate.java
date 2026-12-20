@@ -2,6 +2,7 @@ package pl.dcplugins.crates.model;
 
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.util.Vector;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,6 +35,12 @@ public class Crate {
     private int modelYaw = 0; // obrót modelu w stopniach (0, 90, 180, 270)
     private String modelIdleAnimation = null; // animacja bezczynności modelu; null = z config.yml
     private String modelOpenAnimation = null; // animacja otwarcia modelu; null = z config.yml
+    private Vector hologramOffset = null; // przesunięcie hologramu; null = z config.yml
+    private boolean particlesEnabled = false; // efekty: cząsteczki wokół bloku
+    private String particle = null; // efekty: typ cząsteczki; null = effects.particles.default-particle
+    private ParticleShape particleShape = null; // efekty: kształt; null = effects.particles.default-shape
+    private boolean rewardsDisplayEnabled = false; // efekty: krążące nagrody (ItemDisplay) nad blokiem
+    private int rewardsDisplayCount = -1; // efekty: ile nagród krąży; -1 = effects.rewards.default-count
 
     public Crate(String id, String displayName, Material blockMaterial, String keyId) {
         this.id = id;
@@ -62,22 +69,74 @@ public class Crate {
         this.modelYaw = Math.floorMod(modelYaw, 360);
     }
 
-    /** Animacja bezczynności tego modelu; null = modelengine.idle-animation z config.yml. */
+    /** Animacja bezczynności tego modelu; null = modelengine.idle-animation z config.yml, "" = brak animacji. */
     public String getModelIdleAnimation() {
         return modelIdleAnimation;
     }
 
     public void setModelIdleAnimation(String animation) {
-        this.modelIdleAnimation = animation == null || animation.isBlank() ? null : animation;
+        this.modelIdleAnimation = animation == null ? null : animation.trim();
     }
 
-    /** Animacja otwarcia tego modelu; null = modelengine.open-animation z config.yml. */
+    /** Animacja otwarcia tego modelu; null = modelengine.open-animation z config.yml, "" = brak animacji. */
     public String getModelOpenAnimation() {
         return modelOpenAnimation;
     }
 
     public void setModelOpenAnimation(String animation) {
-        this.modelOpenAnimation = animation == null || animation.isBlank() ? null : animation;
+        this.modelOpenAnimation = animation == null ? null : animation.trim();
+    }
+
+    /** Przesunięcie hologramu od bloku skrzynki; null = hologram.offset z config.yml. */
+    public Vector getHologramOffset() {
+        return hologramOffset == null ? null : hologramOffset.clone();
+    }
+
+    public void setHologramOffset(Vector hologramOffset) {
+        this.hologramOffset = hologramOffset == null ? null : hologramOffset.clone();
+    }
+
+    public boolean isParticlesEnabled() {
+        return particlesEnabled;
+    }
+
+    public void setParticlesEnabled(boolean particlesEnabled) {
+        this.particlesEnabled = particlesEnabled;
+    }
+
+    /** Nazwa cząsteczki (np. END_ROD); null = effects.particles.default-particle z config.yml. */
+    public String getParticle() {
+        return particle;
+    }
+
+    public void setParticle(String particle) {
+        this.particle = particle == null || particle.isBlank() ? null : particle;
+    }
+
+    /** Kształt cząsteczek; null = effects.particles.default-shape z config.yml. */
+    public ParticleShape getParticleShape() {
+        return particleShape;
+    }
+
+    public void setParticleShape(ParticleShape particleShape) {
+        this.particleShape = particleShape;
+    }
+
+    public boolean isRewardsDisplayEnabled() {
+        return rewardsDisplayEnabled;
+    }
+
+    public void setRewardsDisplayEnabled(boolean rewardsDisplayEnabled) {
+        this.rewardsDisplayEnabled = rewardsDisplayEnabled;
+    }
+
+    /** Ile nagród krąży nad blokiem; -1 = effects.rewards.default-count z config.yml. */
+    public int getRewardsDisplayCount() {
+        return rewardsDisplayCount;
+    }
+
+    public void setRewardsDisplayCount(int rewardsDisplayCount) {
+        this.rewardsDisplayCount = rewardsDisplayCount;
     }
 
     public String getDisplayName() {

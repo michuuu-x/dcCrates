@@ -7,6 +7,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.util.Vector;
 import pl.dcplugins.crates.config.ConfigManager;
 import pl.dcplugins.crates.config.GuiConfig;
 import pl.dcplugins.crates.config.MessagesManager;
@@ -15,6 +16,7 @@ import pl.dcplugins.crates.config.RaritiesConfig;
 import pl.dcplugins.crates.service.InputRequestService;
 import pl.dcplugins.crates.service.HologramManager;
 import pl.dcplugins.crates.service.CrateModelManager;
+import pl.dcplugins.crates.service.CrateEffectsManager;
 import pl.dcplugins.crates.model.AnimationType;
 import pl.dcplugins.crates.model.Crate;
 import pl.dcplugins.crates.model.CrateKey;
@@ -48,6 +50,7 @@ public class CrateEditorGui extends AbstractCrateGui {
     private final ConfigManager configManager;
     private final HologramManager hologramManager;
     private final CrateModelManager crateModelManager;
+    private final CrateEffectsManager effectsManager;
     private final RaritiesConfig raritiesConfig;
     private final RewardPresentationService presentationService;
     private final Keys keys;
@@ -71,6 +74,8 @@ public class CrateEditorGui extends AbstractCrateGui {
     private final int slotOpenCommands;
     private final int slotOpenLimit;
     private final int slotModel;
+    private final int slotHologramOffset;
+    private final int slotEffects;
     private final int slotDelete;
     private final int slotBack;
     /** Po usunięciu skrzynki zamknięcie menu nie może jej zapisać z powrotem. */
@@ -82,12 +87,13 @@ public class CrateEditorGui extends AbstractCrateGui {
 
     public CrateEditorGui(GuiConfig guiConfig, MessagesManager messages, InputRequestService inputService,
                            CrateService crateService, ConfigManager configManager, HologramManager hologramManager,
-                           CrateModelManager crateModelManager,
+                           CrateModelManager crateModelManager, CrateEffectsManager effectsManager,
                            RaritiesConfig raritiesConfig, RewardPresentationService presentationService,
                            Keys keys, KeyService keyService, Crate crate, Runnable onBack) {
         this.onBack = onBack;
         this.keyService = keyService;
         this.crateModelManager = crateModelManager;
+        this.effectsManager = effectsManager;
         this.guiConfig = guiConfig;
         this.messages = messages;
         this.inputService = inputService;
@@ -125,6 +131,8 @@ public class CrateEditorGui extends AbstractCrateGui {
         this.slotOpenCommands = section.getInt("slot-open-commands", 30);
         this.slotOpenLimit = section.getInt("slot-open-limit", 31);
         this.slotModel = section.getInt("slot-model", 12);
+        this.slotHologramOffset = section.getInt("slot-hologram-offset", 32);
+        this.slotEffects = section.getInt("slot-effects", 33);
         this.slotDelete = section.getInt("slot-delete", 53);
         this.slotBack = section.getInt("slot-back", 45);
 
@@ -177,6 +185,12 @@ public class CrateEditorGui extends AbstractCrateGui {
         renderOpenCommandsButton();
         renderOpenLimitButton();
         renderModelButton();
+        renderHologramOffsetButton();
+        if (slotEffects >= 0) {
+            inventory.setItem(slotEffects, button("slot-effects", Map.of(
+                    "particles", crate.isParticlesEnabled() ? messages.raw("editor.value-enabled") : messages.raw("editor.value-disabled"),
+                    "rewards", crate.isRewardsDisplayEnabled() ? messages.raw("editor.value-enabled") : messages.raw("editor.value-disabled"))));
+        }
         inventory.setItem(slotDelete, button("slot-delete", Map.of()));
         inventory.setItem(slotBack, button("slot-back", Map.of()));
     }
@@ -302,19 +316,20 @@ public class CrateEditorGui extends AbstractCrateGui {
     }
 
     /**
-     * Czyści wybór animacji dla skrzynki (bezczynność i/lub otwarcie, jeśli to ta animacja) - wraca
-     * animacja z config.yml. Animacja niewybrana dla skrzynki niczego nie zmienia.
+     * Wyłącza animację dla skrzynki (bezczynność i/lub otwarcie, jeśli skrzynka jej używa - także gdy
+     * pochodzi z config.yml): skrzynka zapamiętuje "brak animacji". Animacja nieużywana niczego nie zmienia.
      */
     private void clearAnimation(Player player, String model, String animation) {
         if (!model.equals(crate.getModelId())) return;
-        boolean idle = animation.equals(crate.getModelIdleAnimation());
-        boolean open = animation.equals(crate.getModelOpenAnimation());
+        ModelEngineSettings settings = crateModelManager.settingsFor(crate);
+        boolean idle = animation.equals(settings.idleAnimation());
+        boolean open = animation.equals(settings.openAnimation());
         if (!idle && !open) return;
-        if (idle) crate.setModelIdleAnimation(null);
-        if (open) crate.setModelOpenAnimation(null);
+        if (idle) crate.setModelIdleAnimation("");
+        if (open) crate.setModelOpenAnimation("");
         crateService.save(crate);
         crateModelManager.respawnCrate(crate.getId());
-        messages.send(player, "editor.model-animation-reset", Map.of("animation", animation, "model", model));
+        messages.send(player, "editor.model-animation-cleared", Map.of("animation", animation, "model", model));
     }
 
     /** Zmiana modelu kasuje animacje wybrane dla poprzedniego (nowy model może ich nie mieć). */
@@ -330,6 +345,39 @@ public class CrateEditorGui extends AbstractCrateGui {
     private void modelChanged(String messagePath, Player player) {
         crateService.save(crate);
         crateModelManager.respawnCrate(crate.getId());
+        messages.send(player, messagePath);
+    }
+
+    /** Offset hologramu tej skrzynki (-1 w slot-hologram-offset = przycisk ukryty). */
+    private void renderHologramOffsetButton() {
+        if (slotHologramOffset < 0) return;
+        Vector offset = hologramManager.offsetFor(crate);
+        String source = crate.getHologramOffset() == null ? messages.raw("editor.value-default") : messages.raw("editor.value-own");
+        inventory.setItem(slotHologramOffset, button("slot-hologram-offset", Map.of(
+                "x", String.valueOf(offset.getX()),
+                "y", String.valueOf(offset.getY()),
+                "z", String.valueOf(offset.getZ()),
+                "source", source)));
+    }
+
+    /** Pyta na czacie o jedną oś offsetu hologramu; pozostałe osie zostają (pierwszy raz - z config.yml). */
+    private void requestHologramOffsetAxis(Player player, String axis) {
+        inputService.requestNumber(player, messages.raw("editor.prompt-hologram-offset-" + axis), value -> {
+            Vector offset = hologramManager.offsetFor(crate);
+            switch (axis) {
+                case "x" -> offset.setX(value);
+                case "y" -> offset.setY(value);
+                default -> offset.setZ(value);
+            }
+            crate.setHologramOffset(offset);
+            hologramOffsetChanged(player, "editor.hologram-offset-saved");
+            refresh(player);
+        });
+    }
+
+    private void hologramOffsetChanged(Player player, String messagePath) {
+        crateService.save(crate);
+        hologramManager.respawnCrate(crate.getId());
         messages.send(player, messagePath);
     }
 
@@ -393,7 +441,7 @@ public class CrateEditorGui extends AbstractCrateGui {
             Map<String, CrateKey> allKeys = keyService.getKeysConfig().getKeys();
             IdSelectGui picker = new IdSelectGui(guiConfig, IdSelectGui.Type.KEY, new ArrayList<>(allKeys.keySet()),
                     id -> keyService.buildKeyItem(allKeys.get(id), 1),
-                    id -> allKeys.get(id).getDisplayName(),
+                    id -> keyService.displayName(allKeys.get(id)),
                     crate.getKeyId(), id -> {
                         crate.setKeyId(id);
                         crateService.save(crate);
@@ -553,6 +601,22 @@ public class CrateEditorGui extends AbstractCrateGui {
                 messages.send(player, "editor.model-unavailable");
             } else {
                 openModelPicker(player, 0);
+            }
+        } else if (slot == slotEffects && slotEffects >= 0) {
+            CrateEffectsGui effectsGui = new CrateEffectsGui(guiConfig, messages, crateService, effectsManager, crate,
+                    () -> refresh(player));
+            player.openInventory(effectsGui.getInventory());
+        } else if (slot == slotHologramOffset && slotHologramOffset >= 0) {
+            switch (event.getClick()) {
+                case LEFT -> requestHologramOffsetAxis(player, "y");
+                case SHIFT_LEFT -> requestHologramOffsetAxis(player, "x");
+                case RIGHT -> requestHologramOffsetAxis(player, "z");
+                case SHIFT_RIGHT -> {
+                    crate.setHologramOffset(null);
+                    hologramOffsetChanged(player, "editor.hologram-offset-reset");
+                    renderHologramOffsetButton();
+                }
+                default -> { }
             }
         } else if (slot == slotDelete) {
             deleted = true;

@@ -21,7 +21,21 @@ import java.util.Map;
  */
 public class GuiConfig {
 
-    private static final int CURRENT_VERSION = 8;
+    private static final int CURRENT_VERSION = 11;
+    /** Wersja 11: opis usuwania ostatniej linii lore klucza, pod linią o szablonie. */
+    private static final String KEY_LORE_TEMPLATE_LINE =
+            "<gradient:#FF6E1B:#FFAC27>Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>żeby użyć szablonu";
+    private static final String KEY_LORE_REMOVE_LINE =
+            "<gradient:#FF6E1B:#FFAC27>SHIFT + Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>żeby usunąć ostatnią linię";
+    /** Wersja 10: opisy nazwy i lore klucza sprzed szablonu key-template. */
+    private static final List<String> OLD_KEY_NAME_LORE = List.of(
+            "<dark_gray>•</dark_gray> <white>Aktualna<dark_gray>:</dark_gray> <value>",
+            "",
+            "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zmienić");
+    private static final List<String> OLD_KEY_LORE_LORE = List.of(
+            "<dark_gray>•</dark_gray> <white>Linii<dark_gray>:</dark_gray> <#fcb138><amount>",
+            "",
+            "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby dodać");
     /** Wersja 8: klucz skrzynki i powiązaną skrzynię wybiera się z listy, nie przez ID na czacie. */
     private static final String OLD_CRATE_KEY_LINE =
             "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zmienić <dark_gray>(</dark_gray>ID klucza<dark_gray>)</dark_gray>";
@@ -71,6 +85,8 @@ public class GuiConfig {
             "<dark_gray>•</dark_gray> <white>Kliknij ustawioną, żeby wrócić do config.yml";
     private static final String NEW_ANIMATION_CLEAR_LINE =
             "<gradient:#FF6E1B:#FFAC27>SHIFT + LPM</gradient> <dark_gray>|</dark_gray> <white>wyczyść wybraną animację";
+    private static final String NEW_ANIMATION_DISABLE_LINE =
+            "<gradient:#FF6E1B:#FFAC27>SHIFT + LPM</gradient> <dark_gray>|</dark_gray> <white>wyłącz tę animację dla skrzynki";
     private static final String FOLDER = "menus/";
     private static final String LEGACY_FILE = "gui.yml";
     private static final String LEGACY_SUFFIX = ".old";
@@ -78,8 +94,8 @@ public class GuiConfig {
     /** Menu w plikach menus/<nazwa>.yml (menus/roll.yml ma własną klasę: RollMenuConfig); global = wspólne ustawienia. */
     private static final List<String> MENUS = List.of(
             "preview", "mass-open-select", "mass-open-confirm", "mass-open-animation", "main-menu",
-            "key-list", "crate-list", "crate-description", "hologram-lines", "rarity-select", "reward-edit",
-            "crate-open-commands", "command-list", "reward-list", "crate-editor", "key-editor", "model-select", "animation-select", "key-select", "crate-select", "global");
+            "key-list", "crate-list", "crate-description", "hologram-lines", "rarity-select", "reward-edit", "item-flags",
+            "crate-open-commands", "command-list", "reward-list", "crate-editor", "crate-effects", "key-editor", "model-select", "animation-select", "key-select", "crate-select", "global");
 
     private final JavaPlugin plugin;
     private FileConfiguration config = new YamlConfiguration();
@@ -167,6 +183,30 @@ public class GuiConfig {
         if (version < 8 && menu.equals("key-editor")) {
             replaceLoreLine(menuConfig, "slot-linked-crate-lore", OLD_LINKED_CRATE_LINE, NEW_LINKED_CRATE_LINES);
         }
+        // Wersja 9: SHIFT + LPM wyłącza animację dla skrzynki (także tę z config.yml)
+        if (version < 9 && menu.equals("animation-select")) {
+            replaceLoreLine(menuConfig, "entry-lore", NEW_ANIMATION_CLEAR_LINE, List.of(NEW_ANIMATION_DISABLE_LINE));
+        }
+        // Wersja 10: nazwa i lore klucza pokazują źródło (szablon / własne), prawy klik wraca do szablonu
+        if (version < 10 && menu.equals("key-editor")) {
+            replaceWithDefault(menu, menuConfig, "slot-name-lore", OLD_KEY_NAME_LORE);
+            replaceWithDefault(menu, menuConfig, "slot-lore-lore", OLD_KEY_LORE_LORE);
+        }
+        // Wersja 11: SHIFT + PPM usuwa ostatnią linię lore klucza (dopisane pod linią o szablonie)
+        if (version < 11 && menu.equals("key-editor")) {
+            List<String> lore = menuConfig.getStringList("slot-lore-lore");
+            if (!lore.contains(KEY_LORE_REMOVE_LINE)) {
+                replaceLoreLine(menuConfig, "slot-lore-lore", KEY_LORE_TEMPLATE_LINE,
+                        List.of(KEY_LORE_TEMPLATE_LINE, KEY_LORE_REMOVE_LINE));
+            }
+        }
+    }
+
+    /** Podmienia listę na tę z pliku w jarze, jeśli admin jej nie zmienił. */
+    private void replaceWithDefault(String menu, YamlConfiguration menuConfig, String path, List<String> oldValue) {
+        if (!menuConfig.getStringList(path).equals(oldValue)) return;
+        YamlConfiguration defaults = YamlUpdater.loadResource(plugin, FOLDER + menu + ".yml");
+        if (defaults != null) menuConfig.set(path, defaults.getStringList(path));
     }
 
     /** Zamienia jedną niezmienioną przez admina linię opisu na nowe linie. */

@@ -63,7 +63,7 @@ public class KeyEditorGui extends AbstractCrateGui {
 
         ConfigurationSection section = section();
         Map<String, String> placeholders = new HashMap<>();
-        placeholders.put("key_name", key.getDisplayName());
+        placeholders.put("key_name", keyService.displayName(key));
 
         create(TextUtil.parse(section.getString("title", "<white>Edycja klucza: <key_name>"), placeholders), section.getInt("size", 27));
         fillBorder(Material.matchMaterial(section.getString("border-material", "GRAY_STAINED_GLASS_PANE")));
@@ -91,11 +91,36 @@ public class KeyEditorGui extends AbstractCrateGui {
         renderModelButton();
         renderVirtualButton();
         renderLinkedCrateButton();
-        inventory.setItem(slotName, button("slot-name", Map.of("value", key.getDisplayName())));
-        inventory.setItem(slotLore, button("slot-lore", Map.of("amount", String.valueOf(key.getLore().size()))));
+        inventory.setItem(slotName, button("slot-name", Map.of(
+                "value", keyService.displayName(key),
+                "source", sourceLabel(key.getDisplayName() == null))));
+        inventory.setItem(slotLore, button("slot-lore", Map.of(
+                "amount", String.valueOf(keyService.lore(key).size()),
+                "source", sourceLabel(key.getLore() == null))));
         renderGlowButton();
         inventory.setItem(slotBack, button("slot-back", Map.of()));
         inventory.setItem(slotDelete, button("slot-delete", Map.of()));
+    }
+
+    /**
+     * Usuwa ostatnią linię lore. Przy lore z szablonu klucz dostaje własne lore: szablon bez ostatniej linii
+     * (placeholdery zostają i dalej się podstawiają).
+     */
+    private void removeLastLoreLine(Player player) {
+        List<String> lore = new ArrayList<>(keyService.rawLore(key));
+        if (lore.isEmpty()) {
+            messages.send(player, "editor.key-lore-empty");
+            return;
+        }
+        lore.removeLast();
+        key.setLore(lore);
+        save(player);
+        messages.send(player, "editor.key-lore-removed");
+    }
+
+    /** Etykieta źródła nazwy / lore: szablon z config.yml albo własne. */
+    private String sourceLabel(boolean template) {
+        return messages.raw(template ? "editor.value-template" : "editor.value-own");
     }
 
     private void renderMaterialButton() {
@@ -237,14 +262,31 @@ public class KeyEditorGui extends AbstractCrateGui {
                     }, () -> player.openInventory(inventory), 0);
             player.openInventory(picker.getInventory());
         } else if (slot == slotName) {
+            if (event.getClick() == ClickType.RIGHT) {
+                key.setDisplayName(null);
+                save(player);
+                messages.send(player, "editor.key-name-template");
+                return;
+            }
             inputService.requestText(player, messages.raw("editor.prompt-key-name"), value -> {
                 key.setDisplayName(value);
                 save(player);
                 messages.send(player, "editor.key-name-saved");
             });
         } else if (slot == slotLore) {
+            if (event.getClick() == ClickType.SHIFT_RIGHT) {
+                removeLastLoreLine(player);
+                return;
+            }
+            if (event.getClick() == ClickType.RIGHT) {
+                key.setLore(null);
+                save(player);
+                messages.send(player, "editor.key-lore-template");
+                return;
+            }
+            // Pierwsza dodana linia zaczyna własne lore (zamiast szablonu)
             inputService.requestText(player, messages.raw("editor.prompt-key-lore"), value -> {
-                List<String> lore = new ArrayList<>(key.getLore());
+                List<String> lore = key.getLore() == null ? new ArrayList<>() : new ArrayList<>(key.getLore());
                 lore.add(value);
                 key.setLore(lore);
                 save(player);

@@ -9,7 +9,7 @@ import java.io.IOException;
 
 public class ConfigManager {
 
-    private static final int CURRENT_VERSION = 3;
+    private static final int CURRENT_VERSION = 4;
 
     private final JavaPlugin plugin;
     private final File file;
@@ -36,6 +36,12 @@ public class ConfigManager {
         boolean changed = false;
         if (config.getInt("version", 0) < 2) {
             migrateToV2();
+            changed = true;
+        }
+        if (config.getInt("version", 0) < 4) {
+            // v4: animacja WORLD to płynna taśma - odstępy między przełączeniami zastąpione przez duration-ticks
+            config.set("animation.world.start-interval-ticks", null);
+            config.set("animation.world.max-interval-ticks", null);
             changed = true;
         }
         changed |= YamlUpdater.addMissing(plugin, "config.yml", config);
@@ -185,12 +191,14 @@ public class ConfigManager {
         return config.getInt("animation.world.steps", 24);
     }
 
-    public int getWorldAnimationStartIntervalTicks() {
-        return config.getInt("animation.world.start-interval-ticks", 2);
+    /** Czas przesuwania taśmy w animacji WORLD (ticki). */
+    public int getWorldAnimationDurationTicks() {
+        return config.getInt("animation.world.duration-ticks", 80);
     }
 
-    public int getWorldAnimationMaxIntervalTicks() {
-        return config.getInt("animation.world.max-interval-ticks", 10);
+    /** Co ile ticków przedmioty ruletki WORLD zmieniają położenie (1 = najpłynniej). */
+    public int getWorldAnimationFrameTicks() {
+        return config.getInt("animation.world.frame-ticks", 1);
     }
 
     public double getWorldAnimationScaleNormal() {
@@ -272,6 +280,21 @@ public class ConfigManager {
     /** Wszystkie opcje wyglądu hologramu (TextDisplay) z sekcji "hologram". */
     public HologramSettings getHologramSettings() {
         return HologramSettings.from(config.getConfigurationSection("hologram"));
+    }
+
+    /** Efekty skrzyń (sekcja "effects"): cząsteczki i krążące nagrody. */
+    public EffectsSettings getEffectsSettings() {
+        return EffectsSettings.from(config.getConfigurationSection("effects"));
+    }
+
+    /** Szablon nazwy klucza (key-template.name) dla kluczy bez własnej nazwy. */
+    public String getKeyTemplateName() {
+        return config.getString("key-template.name", "<crate_name>");
+    }
+
+    /** Szablon lore klucza (key-template.lore) dla kluczy bez własnego lore. */
+    public java.util.List<String> getKeyTemplateLore() {
+        return config.getStringList("key-template.lore");
     }
 
     /** Modele ModelEngine na skrzynkach (sekcja "modelengine"). */

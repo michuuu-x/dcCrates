@@ -25,11 +25,12 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
   same po `/meg reload` i `/crates reload`; w `crates.yml` zapisane jako `model-id` i `model-yaw`.
 - **Animacje modelu per skrzynka** - SHIFT + PPM na modelu w liście modeli otwiera listę jego
   animacji (menu `menus/animation-select.yml`). Klik ustawia animację bezczynności, prawy klik -
-  animację otwarcia (wybiera też ten model, jeśli był inny); SHIFT + LPM na wybranej animacji
-  czyści jej wybór (bezczynność i/lub otwarcie) i wraca do `modelengine.idle-animation` /
-  `open-animation` z `config.yml`. Animacje
+  animację otwarcia (wybiera też ten model, jeśli był inny); SHIFT + LPM na animacji używanej
+  przez skrzynkę wyłącza ją dla tej skrzynki (bezczynność i/lub otwarcie), także gdy pochodzi
+  z `modelengine.idle-animation` / `open-animation` w `config.yml`. Animacje
   używane przez skrzynkę świecą i mają opis „Używana jako”. Zapis w `crates.yml` jako
-  `model-idle-animation` i `model-open-animation` (brak = z `config.yml`). Zmiana albo usunięcie
+  `model-idle-animation` i `model-open-animation` (brak klucza = z `config.yml`, `''` = bez
+  animacji). Zmiana albo usunięcie
   modelu kasuje animacje wybrane dla poprzedniego. Przycisk modelu w edytorze pokazuje obie
   animacje (`<idle>`, `<open>` w `slot-model-lore`).
 - **Klucze z wyglądem przedmiotów Nexo** (wymaga pluginu Nexo) - w `keys.yml`
@@ -48,8 +49,12 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
     (`animation.type: GUI`, `WORLD` lub `ROLL`) lub nadpisywany per-skrzynka w edytorze:
     - `GUI` - ruletka w GUI (przewijające się itemy w slotach, kończy się w slocie finałowym),
     - `WORLD` - fizyczna ruletka z encji `ItemDisplay` unoszących się nad blokiem skrzynki:
-      rząd itemów przełącza się coraz wolniej (efekt zwolnienia), a finałowa nagroda płynnie
-      powiększa się (scale) z towarzyszącymi cząsteczkami i dźwiękiem,
+      taśma przedmiotów płynnie przesuwa się w bok i łagodnie zwalnia (ease-out), przedmioty
+      wjeżdżają i zjeżdżają na krawędziach przez zmianę skali, przy każdym mijającym środek gra
+      klik (`animation.sound-tick`), a finałowa nagroda płynnie powiększa się (scale)
+      z towarzyszącymi cząsteczkami i dźwiękiem. Ustawienia w `animation.world`: `item-count`,
+      `max-width`, `steps` (o ile przedmiotów przesuwa się taśma), `duration-ticks` (czas),
+      `frame-ticks` (co ile ticków ruch, 1 = najpłynniej) i dalsze opcje wyglądu,
     - `ROLL` - okno dialogowe (wymaga paczki zasobów pluginu, patrz niżej): pasek slotów z tłem
       w kolorze rzadkości przewija się i zwalnia pod grubszą, pustą w środku ramką-wskaźnikiem,
       a nad paskiem widać nazwę nagrody pod wskaźnikiem. Przycisk **Pomiń** (i Escape) od razu
@@ -86,11 +91,16 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
   np. `eco give %player% 1000`). Ikona nagrody (displayItem) służy zawsze do prezentacji
   w GUI/animacjach, niezależnie od typu.
 - Edytor GUI dla adminów: nazwa, klucz (wybierany z listy kluczy, `menus/key-select.yml`), hologram (osobne menu: dodawanie, usuwanie
-  pojedynczych linii, czyszczenie wszystkich, przełącznik widoczności), opis skrzyni
+  pojedynczych linii, czyszczenie wszystkich, przełącznik widoczności), pozycja hologramu
+  (przycisk `slot-hologram-offset`, domyślnie slot 32: klik - wysokość Y, SHIFT + klik - X,
+  prawy klik - Z, SHIFT + prawy klik - powrót do `hologram.offset` z `config.yml`; pierwsza
+  zmiana bierze pozostałe osie z `config.yml`; zapis w `crates.yml` jako `hologram-offset.x/y/z`), opis skrzyni
   (osobne menu, analogiczne do hologramu), nagrody (osobna lista ze statusem walidacji;
   nową nagrodę dodajesz kliknięciem przedmiotu we własnym ekwipunku, na dole okna listy,
   i podaniem szansy + pełny edytor pojedynczej nagrody: przedmiot [upuść na podgląd, aby zmienić], nazwa,
-  typ ITEM/COMMAND, szansa, rzadkość, lista komend, usuwanie), czas animacji, tryb
+  typ ITEM/COMMAND, szansa, rzadkość, lista komend, flagi przedmiotu [osobne menu
+  `menus/item-flags.yml`: przełączniki `HIDE_ENCHANTS`, `HIDE_ATTRIBUTES` itd., zapisywane
+  na przedmiocie nagrody, więc działają też na przedmiocie, który dostaje gracz], usuwanie), czas animacji, tryb
   animacji (przycisk-przełącznik: domyślny -> GUI ->
   WORLD -> ROLL), wagi rzadkości (przycisk-przełącznik: domyślne -> WŁ. -> WYŁ.), materiał
   bloku (kliknij przycisk, potem blok we własnym ekwipunku; przedmioty, które nie są
@@ -103,7 +113,30 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
   (lista do wyboru, PPM usuwa),
   przełącznik "wirtualny" (klucz jako licznik w bazie danych zamiast fizycznego
   przedmiotu - nie da się go zgubić ani stradować), powiązana skrzynia (informacyjne,
-  do lore/komunikatów; wybierana z listy skrzyń `menus/crate-select.yml`, PPM czyści), nazwa, lore, efekt świecenia, usuwanie (wymaga [Q]).
+  do lore/komunikatów; wybierana z listy skrzyń `menus/crate-select.yml`, PPM czyści), nazwa
+  (klik - własna, PPM - szablon), lore (klik dodaje linię - pierwsza zastępuje szablon, PPM -
+  szablon, SHIFT + PPM usuwa ostatnią linię; przy lore z szablonu klucz dostaje własne lore:
+  szablon bez ostatniej linii), efekt świecenia, usuwanie (wymaga [Q]). Przyciski nazwy i lore pokazują źródło
+  (`<source>`: własne / szablon).
+- **Efekty skrzyni** - przycisk „Efekty skrzyni” w edytorze skrzynki (`slot-effects`, domyślnie
+  slot 33) otwiera menu `menus/crate-effects.yml`:
+  - **Cząsteczki** wokół bloku: włącznik, kształt (`RING`, `HELIX`, `SPIRAL`, `SPHERE`, `PULSAR`,
+    `BEACON`, `VORTEX`, `CUBE`; klik - następny, prawy klik - poprzedni, SHIFT + prawy klik - z
+    `config.yml`) i cząsteczka (z listy `effects.particles.types`, tak samo klik / prawy / SHIFT + prawy).
+  - **Krążące nagrody** - losowe nagrody skrzynki (encje `ItemDisplay`) krążą nad blokiem, lekko się
+    unoszą i co `swap-seconds` po kolei płynnie maleją i zmieniają się na inne. Włącznik i liczba
+    nagród (klik +1, prawy klik -1, SHIFT + prawy - z `config.yml`, najwyżej `max-count`). Na czas
+    animacji WORLD nad blokiem krążące nagrody znikają i wracają po jej końcu.
+  - Ustawienia ogólne w sekcji `effects` w `config.yml`. Efekty działają tylko, gdy gracz jest bliżej
+    niż `effects.player-distance`; encje nagród nie zapisują się w świecie i odtwarzają się same po
+    załadowaniu chunka. Zapis w `crates.yml`: `effects.particles`, `particle`, `shape`, `rewards`,
+    `rewards-count` (brak `particle` / `shape`, `rewards-count: -1` = z `config.yml`).
+- **Szablon wyglądu kluczy** - `key-template.name` i `key-template.lore` w `config.yml`
+  (placeholdery `<key_id>`, `<crate_name>` - nazwa powiązanej skrzyni, bez niej ID klucza).
+  Używa go każdy klucz bez własnej nazwy / lore (w `keys.yml` brak `display-name` / `lore`),
+  także nowo tworzone klucze. Zmiana szablonu + `/crates reload` zmienia wygląd wszystkich
+  takich kluczy (nowo wydanych). Migracja `keys.yml` do wersji 2 przełącza na szablon klucze
+  z nieedytowaną nazwą (równą ID) i pustym lore.
 - Wprowadzanie wartości tekstowych/liczbowych w edytorach przez czat: po wpisaniu wartości menu
   edytora otwiera się ponownie z nową wartością, a po anulowaniu („anuluj” / przycisk „Anuluj”)
   albo złej liczbie wraca menu, z którego padło pytanie (patrz `InputRequestService`;
@@ -124,6 +157,7 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
 | `/crates key delete <id>` | Usuwa klucz | `dccrates.admin` |
 | `/crates key list` | Otwiera listę kluczy bezpośrednio | `dccrates.admin` |
 | `/crates key give <gracz> <id> <ilość>` | Wydaje klucz graczowi | `dccrates.give` |
+| `/crates keyall <skrzynia> <ilość>` (alias `giveall`) | Daje klucz powiązany ze skrzynią każdemu graczowi online (zamiast skrzyni można podać ID klucza). Gracze dostają wiadomość i tytuł (`key.keyall-received`), wydający podsumowanie z liczbą graczy | `dccrates.give` |
 | `/crates key balance <id> [gracz]` | Sprawdza liczbę posiadanych kluczy (przydatne dla wirtualnych) | brak (własne) / `dccrates.admin` (innego gracza) |
 | `/crates rarity list` | Wyświetla dostępne poziomy rzadkości | brak (każdy) |
 | `/crates pack` | Buduje paczkę zasobów animacji ROLL w tle (i kopiuje ją, gdy włączone `clone-on-build`); po `/crates reload` paczka też powstaje w tle. Przy starcie serwera paczka budowana jest od razu, przed Nexo (Nexo ładuje się po dcCrates), żeby gracze nie dostali starej wersji. Po przebudowaniu w trakcie gry przeładuj paczkę w Nexo | `dccrates.pack` |
@@ -139,7 +173,7 @@ w `command-settings.yml`.
 - `dccrates.open` (domyślnie: true) - otwieranie skrzynek.
 - `dccrates.quickopen` (domyślnie: true) - SHIFT + PPM na skrzynkę: otwarcie za wszystkie klucze z listą nagród na czacie.
 - `dccrates.reload` (domyślnie: op) - przeładowanie configu.
-- `dccrates.give` (domyślnie: op) - wydawanie kluczy innym graczom.
+- `dccrates.give` (domyślnie: op) - wydawanie kluczy innym graczom (`/crates key give`, `/crates keyall`).
 - `dccrates.pack` (domyślnie: op) - budowanie paczki zasobów komendą `/crates pack`.
 - `dccrates.crate.<id>` - dodatkowe uprawnienie specyficzne dla jednej skrzynki,
   egzekwowane tylko gdy admin włączy "Wymaganie uprawnień" dla tej skrzynki w edytorze.
@@ -172,11 +206,18 @@ automatycznie z domyślnego pliku (razem z komentarzami), istniejące wartości 
     (zastąpiły dawne `log-level`, migrowane automatycznie).
   - `hologram` - wygląd hologramów (TextDisplay): `enabled`, `line-spacing`, `background`
     (`transparent`, `default` albo kolor ARGB `#80000000`), `shadow`, `see-through`, `scale`,
-    `offset.x/y/z`, `facing` (`NORTH|EAST|SOUTH|WEST`), `billboard-type`
+    `offset.x/y/z` (domyślne dla skrzynek bez własnej pozycji z edytora), `facing` (`NORTH|EAST|SOUTH|WEST`), `billboard-type`
     (`FIXED|CENTER|HORIZONTAL|VERTICAL`), `alignment` (`LEFT|CENTER|RIGHT`),
     `visibility-distance` (w blokach) i `update-interval-ticks` (odświeżanie tekstu).
     Dawne `line-offset-y` i `refresh-interval-ticks` są migrowane do `offset.y`
     i `update-interval-ticks`.
+  - `effects` - efekty skrzyń: `player-distance`; `particles` (`interval-ticks`, `default-particle`,
+    `default-shape`, `size`, `speed`, `types` - lista do wyboru, bez cząsteczek wymagających danych
+    jak `DUST`); `rewards` (`default-count`, `max-count`, `height`, `radius`, `scale`, `orbit-speed`,
+    `bob-height`, `update-ticks`, `swap-seconds`, `swap-ticks`, `swap-stagger-ticks`,
+    `visibility-distance`).
+  - `key-template` - domyślna nazwa (`name`) i lore (`lore`) kluczy bez własnych (patrz „Szablon
+    wyglądu kluczy”).
   - `modelengine` - modele ModelEngine na skrzynkach: `enabled`, `offset.x/y/z` (od środka
     spodu bloku), `idle-animation` i `open-animation` (`""` = bez animacji), `animation-speed`,
     `lerp-in`/`lerp-out` (płynne wejście/wyjście w sekundach), `render-radius` (w blokach),
@@ -237,7 +278,9 @@ automatycznie z domyślnego pliku (razem z komentarzami), istniejące wartości 
 - `menus/<menu>.yml` - każde menu we własnym pliku (tytuł, rozmiar, sloty, przedmioty, nazwy,
   lore): `preview`, `mass-open-select`, `mass-open-confirm`, `mass-open-animation`,
   `main-menu`, `key-list`, `crate-list`, `crate-description`, `hologram-lines`,
-  `rarity-select`, `reward-edit`, `crate-open-commands`, `command-list`, `reward-list`,
+  `rarity-select`, `reward-edit`, `item-flags` (flagi przedmiotu nagrody: `flag-slots`
+  nazwa flagi → slot, `-1` ukrywa flagę, przedmiot włączonej / wyłączonej flagi, status),
+  `crate-open-commands`, `command-list`, `reward-list`,
   `crate-editor`, `key-editor`, `model-select` (lista modeli Nexo / ModelEngine do wyboru:
   przedmiot i opis pozycji, wyróżnienie wybranego, strony, powrót), `animation-select` (lista
   animacji modelu ModelEngine: etykiety `role-*`, strony, powrót do listy modeli), `key-select`

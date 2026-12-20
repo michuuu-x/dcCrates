@@ -1,5 +1,5 @@
 # Wersja pliku - nie edytuj, służy do automatycznej migracji
-version: 3
+version: 4
 
 # Poziomy logów w konsoli
 logging:
@@ -32,17 +32,18 @@ animation:
   sound-finish-volume: 1.0 # Głośność dźwięku końcowego
   sound-finish-pitch: 1.0 # Wysokość dźwięku końcowego
 
-  # Animacja WORLD - ruletka z encji ItemDisplay nad blokiem skrzynki, zwalnia stopniowo,
-  # a finałowy item powiększa się z cząsteczkami i dźwiękiem
+  # Animacja WORLD - taśma przedmiotów (ItemDisplay) nad blokiem skrzynki płynnie przesuwa się w bok
+  # i łagodnie zwalnia, aż na środku zatrzyma się nagroda; ta powiększa się z cząsteczkami i dźwiękiem.
+  # Klik (sound-tick wyżej) gra przy każdym przedmiocie mijającym środek
   world:
-    item-count: 5 # Liczba encji w ruletce (środkowa = slot docelowy)
+    item-count: 5 # Liczba widocznych miejsc w ruletce (środkowe = nagroda)
     max-width: 1.0 # Maksymalny zasięg ruletki w lewo i w prawo od skrzynki (w blokach)
     height-offset: 1.6 # Wysokość encji nad blokiem
     forward-offset: 0.0 # Przesunięcie do przodu (dodatnie = dalej od gracza), w blokach
     side-offset: 0.0 # Przesunięcie w bok, w blokach
-    steps: 24 # Liczba przełączeń itemów podczas animacji
-    start-interval-ticks: 2 # Najkrótszy odstęp między przełączeniami (początek)
-    max-interval-ticks: 10 # Najdłuższy odstęp między przełączeniami (koniec, efekt zwolnienia)
+    steps: 24 # O ile przedmiotów przesuwa się taśma, zanim się zatrzyma (więcej = szybciej na starcie)
+    duration-ticks: 80 # Czas przesuwania taśmy (20 ticków = 1 sekunda)
+    frame-ticks: 1 # Co ile ticków przedmioty zmieniają położenie (1 = najpłynniej)
     scale-normal: 0.6 # Skala niewylosowanych itemów
     scale-final: 1.1 # Docelowa skala wylosowanej nagrody
     scale-interpolation-ticks: 10 # Czas płynnego powiększenia nagrody (ticki)
@@ -117,6 +118,54 @@ modelengine:
   render-radius: 48 # Z ilu bloków gracze widzą model
   click-opens: true # Czy klik w hitbox modelu działa jak klik w blok skrzynki
   yaw-step: 90 # O ile stopni SHIFT + klik w edytorze obraca model
+
+# Efekty wokół bloków skrzynek. Włącza się je per skrzynka w edytorze (przycisk "Efekty skrzyni")
+effects:
+  player-distance: 32 # Efekty działają tylko, gdy gracz jest bliżej niż tyle bloków (oszczędza serwer)
+  particles:
+    interval-ticks: 2 # Co ile ticków rysuje się kolejna klatka kształtu
+    default-particle: END_ROD # Cząsteczka skrzynki bez własnego wyboru
+    default-shape: HELIX # Kształt skrzynki bez własnego wyboru: RING, HELIX, SPIRAL, SPHERE, PULSAR, BEACON, VORTEX, CUBE
+    size: 1.0 # Mnożnik wielkości kształtu
+    speed: 0.0 # Prędkość cząsteczek (0 = stoją w miejscu)
+    # Cząsteczki do wyboru w menu efektów (tylko takie, które nie wymagają dodatkowych danych, np. bez DUST)
+    types:
+      - END_ROD
+      - FLAME
+      - SOUL_FIRE_FLAME
+      - HAPPY_VILLAGER
+      - ENCHANT
+      - WITCH
+      - CHERRY_LEAVES
+      - TOTEM_OF_UNDYING
+      - ELECTRIC_SPARK
+      - GLOW
+      - WAX_ON
+      - NOTE
+  rewards:
+    default-count: 4 # Ile nagród krąży nad skrzynką bez własnej liczby
+    max-count: 8 # Najwięcej nagród do ustawienia w menu
+    height: 1.4 # Wysokość okręgu nad spodem bloku, w blokach
+    radius: 0.7 # Promień okręgu, w blokach
+    scale: 0.4 # Wielkość przedmiotów
+    orbit-speed: 2.0 # O ile stopni na tick obracają się nagrody wokół bloku
+    bob-height: 0.08 # Jak wysoko przedmioty unoszą się w górę i w dół
+    update-ticks: 2 # Co ile ticków przesuwają się przedmioty (ruch jest wygładzany)
+    swap-seconds: 6 # Co ile sekund nagrody zmieniają się na inne losowe
+    swap-ticks: 8 # Jak długo trwa płynne zmniejszenie i powiększenie przy zmianie
+    swap-stagger-ticks: 4 # Odstęp między zmianą kolejnych przedmiotów
+    visibility-distance: 24 # Z ilu bloków widać przedmioty
+
+# Domyślny wygląd kluczy. Używa go każdy klucz bez własnej nazwy / lore z edytora klucza
+# (prawy klik na "Nazwa klucza" / "Lore" w edytorze przywraca szablon).
+# Placeholdery: <key_id> - ID klucza, <crate_name> - nazwa powiązanej skrzyni (bez skrzyni - ID klucza)
+key-template:
+  name: "<#fcb138><bold>KLUCZ</bold> <dark_gray>(</dark_gray><white><crate_name></white><dark_gray>)</dark_gray>" # Nazwa przedmiotu klucza
+  lore: # Opis przedmiotu klucza
+    - ""
+    - "<dark_gray>•</dark_gray> <white>Otwiera skrzynię<dark_gray>:</dark_gray> <crate_name>"
+    - ""
+    - "<gradient:#FF6E1B:#FFAC27>Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>na skrzynię, żeby ją otworzyć"
 
 # Formatowanie liczb w GUI i wiadomościach
 number-formatting:

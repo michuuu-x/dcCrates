@@ -22,6 +22,9 @@ subcommands:
     aliases: [] # /crates list - lista skrzynek
   key:
     aliases: [] # /crates key ... - zarządzanie kluczami
+  keyall:
+    aliases: # /crates keyall <skrzynia> <ilość> - klucz dla wszystkich graczy online
+      - "giveall"
   rarity:
     aliases: [] # /crates rarity list - lista rzadkości
   pack:

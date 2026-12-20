@@ -40,7 +40,7 @@ permissions:
     description: "Pozwala zbudować paczkę zasobów animacji ROLL komendą /crates pack."
     default: op
   dccrates.give:
-    description: "Pozwala wydawać innym graczom klucze do skrzynek komendą /crates key give."
+    description: "Pozwala wydawać innym graczom klucze do skrzynek komendami /crates key give i /crates keyall (wszyscy online)."
     default: op
   dccrates.crate.*:
     description: "Dostęp do wszystkich skrzynek z włączonym wymogiem uprawnień (dccrates.crate.<id>)."

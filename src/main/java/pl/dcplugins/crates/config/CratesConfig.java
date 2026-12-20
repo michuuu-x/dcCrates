@@ -75,6 +75,19 @@ public class CratesConfig {
             crate.setModelYaw(s.getInt("model-yaw", 0));
             crate.setModelIdleAnimation(s.getString("model-idle-animation"));
             crate.setModelOpenAnimation(s.getString("model-open-animation"));
+            ConfigurationSection effects = s.getConfigurationSection("effects");
+            if (effects != null) {
+                crate.setParticlesEnabled(effects.getBoolean("particles", false));
+                crate.setParticle(effects.getString("particle"));
+                crate.setParticleShape(pl.dcplugins.crates.model.ParticleShape.fromString(effects.getString("shape")));
+                crate.setRewardsDisplayEnabled(effects.getBoolean("rewards", false));
+                crate.setRewardsDisplayCount(effects.getInt("rewards-count", -1));
+            }
+            ConfigurationSection offset = s.getConfigurationSection("hologram-offset");
+            if (offset != null) {
+                crate.setHologramOffset(new org.bukkit.util.Vector(
+                        offset.getDouble("x"), offset.getDouble("y"), offset.getDouble("z")));
+            }
 
             ConfigurationSection rewardsSection = s.getConfigurationSection("rewards");
             if (rewardsSection != null) {
@@ -133,6 +146,18 @@ public class CratesConfig {
             config.set(path + ".model-yaw", crate.getModelYaw());
             config.set(path + ".model-idle-animation", crate.getModelIdleAnimation());
             config.set(path + ".model-open-animation", crate.getModelOpenAnimation());
+            config.set(path + ".effects.particles", crate.isParticlesEnabled());
+            config.set(path + ".effects.particle", crate.getParticle());
+            config.set(path + ".effects.shape", crate.getParticleShape() == null ? null : crate.getParticleShape().name());
+            config.set(path + ".effects.rewards", crate.isRewardsDisplayEnabled());
+            config.set(path + ".effects.rewards-count", crate.getRewardsDisplayCount());
+            org.bukkit.util.Vector offset = crate.getHologramOffset();
+            config.set(path + ".hologram-offset", null);
+            if (offset != null) {
+                config.set(path + ".hologram-offset.x", offset.getX());
+                config.set(path + ".hologram-offset.y", offset.getY());
+                config.set(path + ".hologram-offset.z", offset.getZ());
+            }
 
             config.set(path + ".rewards", null);
             for (CrateReward reward : crate.getRewards()) {

@@ -1,0 +1,83 @@
+# Wersja pliku - nie edytuj, służy do automatycznej migracji
+version: 11
+
+# Efekty skrzyni: cząsteczki wokół bloku i krążące nad nim nagrody.
+# Przyciski: slot-<nazwa> (slot, -1 = ukryty), -material (przedmiot), -name (nazwa), -lore (opis).
+# Ustawienia ogólne (wielkość, prędkość, lista cząsteczek...) - sekcja "effects" w config.yml
+title: "<black><bold>EFEKTY SKRZYNI" # Tytuł (<crate_name>)
+size: 27 # Rozmiar (wielokrotność 9)
+border-material: BLACK_STAINED_GLASS_PANE # Wypełnienie pustych slotów
+
+# Włącznik cząsteczek (<status>); -material-on / -off - przedmiot przy włączonych / wyłączonych
+slot-particles: 10
+slot-particles-material-on: LIME_DYE
+slot-particles-material-off: GRAY_DYE
+slot-particles-name: "<#fcb138><bold>CZĄSTECZKI"
+slot-particles-lore:
+  - "<dark_gray>•</dark_gray> <white>Status<dark_gray>:</dark_gray> <status>"
+  - ""
+  - "<dark_gray>•</dark_gray> <white>Cząsteczki w wybranym kształcie"
+  - "<dark_gray>•</dark_gray> <white>wokół bloku skrzynki."
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby przełączyć"
+
+# Kształt cząsteczek (<value>, <source> - własny / z config.yml)
+slot-shape: 11
+slot-shape-material: BLAZE_POWDER
+slot-shape-name: "<#fcb138><bold>KSZTAŁT"
+slot-shape-lore:
+  - "<dark_gray>•</dark_gray> <white>Aktualny<dark_gray>:</dark_gray> <#fcb138><value>"
+  - "<dark_gray>•</dark_gray> <white>Źródło<dark_gray>:</dark_gray> <source>"
+  - ""
+  - "<dark_gray>•</dark_gray> <white>RING, HELIX, SPIRAL, SPHERE,"
+  - "<dark_gray>•</dark_gray> <white>PULSAR, BEACON, VORTEX, CUBE"
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>następny kształt"
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>poprzedni kształt"
+  - "<gradient:#FF6E1B:#FFAC27>SHIFT + Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>z config.yml"
+
+# Cząsteczka (<value>, <source>); lista do wyboru - effects.particles.types w config.yml
+slot-particle: 12
+slot-particle-material: GLOWSTONE_DUST
+slot-particle-name: "<#fcb138><bold>CZĄSTECZKA"
+slot-particle-lore:
+  - "<dark_gray>•</dark_gray> <white>Aktualna<dark_gray>:</dark_gray> <#fcb138><value>"
+  - "<dark_gray>•</dark_gray> <white>Źródło<dark_gray>:</dark_gray> <source>"
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>następna cząsteczka"
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>poprzednia cząsteczka"
+  - "<gradient:#FF6E1B:#FFAC27>SHIFT + Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>z config.yml"
+
+# Włącznik krążących nagród (<status>)
+slot-rewards: 14
+slot-rewards-material-on: GLOW_ITEM_FRAME
+slot-rewards-material-off: ITEM_FRAME
+slot-rewards-name: "<#fcb138><bold>KRĄŻĄCE NAGRODY"
+slot-rewards-lore:
+  - "<dark_gray>•</dark_gray> <white>Status<dark_gray>:</dark_gray> <status>"
+  - ""
+  - "<dark_gray>•</dark_gray> <white>Losowe nagrody krążą nad skrzynką"
+  - "<dark_gray>•</dark_gray> <white>i co chwilę płynnie zmieniają się na inne."
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby przełączyć"
+
+# Liczba krążących nagród (<value>, <max>, <source>)
+slot-rewards-count: 15
+slot-rewards-count-material: CHEST
+slot-rewards-count-name: "<#fcb138><bold>LICZBA NAGRÓD"
+slot-rewards-count-lore:
+  - "<dark_gray>•</dark_gray> <white>Aktualnie<dark_gray>:</dark_gray> <#fcb138><value> <dark_gray>/</dark_gray> <white><max>"
+  - "<dark_gray>•</dark_gray> <white>Źródło<dark_gray>:</dark_gray> <source>"
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby dodać"
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>żeby odjąć"
+  - "<gradient:#FF6E1B:#FFAC27>SHIFT + Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>z config.yml"
+
+# Powrót do edytora skrzynki
+slot-back: 18
+slot-back-material: ARROW
+slot-back-name: "<white>⏴ Powrót"
+slot-back-lore:
+  - "<dark_gray>•</dark_gray> <white>Wróć do edytora skrzynki."
+
+main-menu-slot: 22 # Slot przycisku powrotu do menu głównego edytora (-1 = bez przycisku; wygląd w global.yml)

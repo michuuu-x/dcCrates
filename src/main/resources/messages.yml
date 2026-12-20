@@ -31,7 +31,7 @@ general:
 
 command:
   unknown-subcommand: # Nieznana podkomenda
-    message: "<error-prefix><yellow>Nieznana podkomenda. Użyj<dark_gray>:</dark_gray> <white>/crates <dark_gray>[</dark_gray>create<dark_gray>|</dark_gray>edit<dark_gray>|</dark_gray>delete<dark_gray>|</dark_gray>list<dark_gray>|</dark_gray>key<dark_gray>|</dark_gray>rarity<dark_gray>|</dark_gray>pack<dark_gray>|</dark_gray>reload<dark_gray>]</dark_gray>"
+    message: "<error-prefix><yellow>Nieznana podkomenda. Użyj<dark_gray>:</dark_gray> <white>/crates <dark_gray>[</dark_gray>create<dark_gray>|</dark_gray>edit<dark_gray>|</dark_gray>delete<dark_gray>|</dark_gray>list<dark_gray>|</dark_gray>key<dark_gray>|</dark_gray>keyall<dark_gray>|</dark_gray>rarity<dark_gray>|</dark_gray>pack<dark_gray>|</dark_gray>reload<dark_gray>]</dark_gray>"
   pack-building: # Start /crates pack - budowanie trwa kilka sekund w tle
     message: "<yellow>Buduję paczkę zasobów..."
   pack-built: # Po /crates pack (<file>, <sha1>)
@@ -58,6 +58,8 @@ command:
     message: "<yellow>Użycie<dark_gray>:</dark_gray> <white>/crates key edit <dark_gray>\\<</dark_gray>id<dark_gray>></dark_gray>"
   usage-key-give: # Użycie /crates key give
     message: "<yellow>Użycie<dark_gray>:</dark_gray> <white>/crates key give <dark_gray>\\<</dark_gray>gracz<dark_gray>></dark_gray> <dark_gray>\\<</dark_gray>id<dark_gray>></dark_gray> <dark_gray>\\<</dark_gray>ilość<dark_gray>></dark_gray>"
+  usage-keyall: # Użycie /crates keyall
+    message: "<yellow>Użycie<dark_gray>:</dark_gray> <white>/crates keyall <dark_gray>\\<</dark_gray>skrzynia<dark_gray>></dark_gray> <dark_gray>\\<</dark_gray>ilość<dark_gray>></dark_gray>"
   usage-key-balance: # Użycie /crates key balance
     message: "<yellow>Użycie<dark_gray>:</dark_gray> <white>/crates key balance <dark_gray>\\<</dark_gray>id<dark_gray>></dark_gray> <dark_gray>[</dark_gray>gracz<dark_gray>]</dark_gray>"
   usage-rarity: # Użycie /crates rarity
@@ -117,6 +119,16 @@ key:
     message: "<yellow>Wydano <white><amount>x</white> klucz <white><id></white> graczowi <white><player></white>."
   received: # Do otrzymującego (<amount>, <crate>)
     message: "<yellow>Otrzymujesz <white><amount>x</white> klucz do skrzynki <white><crate></white><yellow>."
+  keyall-received: # /crates keyall - do każdego gracza online (<amount>, <crate>, <player> - kto rozdał)
+    message: "<yellow>Wszyscy gracze online dostają <white><amount>x</white> klucz do skrzynki <white><crate></white><yellow>!"
+    title: "<gradient:#FF6E1B:#FFAC27><bold>KLUCZE DLA WSZYSTKICH"
+    subtitle: "<white><amount>x</white> <dark_gray>-</dark_gray> <crate>"
+    time-title: "0.5;3;0.5"
+    time-subtitle: "0.5;3;0.5"
+  keyall-given: # /crates keyall - do wydającego (<amount>, <crate>, <players>)
+    message: "<yellow>Rozdano <white><amount>x</white> klucz do skrzynki <white><crate></white> <white><players></white> graczom online."
+  keyall-no-key: # /crates keyall - skrzynka bez powiązanego klucza (<crate>)
+    message: "<error-prefix><yellow>Skrzynka <white><crate></white> nie ma powiązanego klucza."
   balance: # Stan kluczy (<player>, <amount>, <id>)
     message: "<yellow>Gracz <white><player></white> posiada <white><amount>x</white> klucz <white><id></white>."
 
@@ -153,6 +165,8 @@ editor:
   # Etykiety wartości w lore przycisków edytora (zwykłe teksty)
   value-not-set: "brak" # Wartość nieustawiona
   value-default: "domyślny (z config.yml)" # Wartość z config.yml
+  value-own: "<color:#05fa11>własny</color>" # Wartość ustawiona dla tej skrzynki / klucza
+  value-template: "szablon (z config.yml)" # Nazwa / lore klucza z key-template
   value-enabled: "<color:#05fa11>Włączone</color>" # Włączone
   value-disabled: "<color:#f01f1f>Wyłączone</color>" # Wyłączone
   rewards-status-ok: "<color:#05fa11>✔ OK</color>" # Pula nagród poprawna
@@ -206,8 +220,27 @@ editor:
     message: "<yellow>Animacja bezczynności<dark_gray>:</dark_gray> <white><animation></white>."
   model-open-animation-saved: # Ustawiono animację otwarcia modelu (<animation>, <model>)
     message: "<yellow>Animacja otwarcia<dark_gray>:</dark_gray> <white><animation></white>."
-  model-animation-reset: # Animacja wróciła do ustawienia z config.yml (<animation>, <model>)
-    message: "<yellow>Przywrócono animację z <white>config.yml</white>."
+  model-animation-cleared: # Wyłączono animację modelu dla skrzynki (<animation>, <model>)
+    message: "<yellow>Wyłączono animację <white><animation></white> dla tej skrzynki."
+  prompt-hologram-offset-x: "<prefix><yellow>Podaj przesunięcie hologramu w osi <white>X</white> <dark_gray>(</dark_gray>w blokach<dark_gray>):</dark_gray>" # Prompt - offset X
+  prompt-hologram-offset-y: "<prefix><yellow>Podaj wysokość hologramu nad blokiem <white>Y</white> <dark_gray>(</dark_gray>w blokach<dark_gray>):</dark_gray>" # Prompt - offset Y
+  prompt-hologram-offset-z: "<prefix><yellow>Podaj przesunięcie hologramu w osi <white>Z</white> <dark_gray>(</dark_gray>w blokach<dark_gray>):</dark_gray>" # Prompt - offset Z
+  effects-particles-updated: # Włączono/wyłączono cząsteczki skrzynki
+    message: "<yellow>Zaktualizowano cząsteczki skrzynki."
+  effects-shape-updated: # Zmieniono kształt cząsteczek
+    message: "<yellow>Zmieniono kształt cząsteczek."
+  effects-particle-updated: # Zmieniono cząsteczkę
+    message: "<yellow>Zmieniono cząsteczkę."
+  effects-rewards-updated: # Włączono/wyłączono krążące nagrody
+    message: "<yellow>Zaktualizowano krążące nagrody."
+  effects-rewards-count-updated: # Zmieniono liczbę krążących nagród
+    message: "<yellow>Zmieniono liczbę krążących nagród."
+  effects-rewards-empty: # Skrzynka bez nagród - nie ma czego pokazać
+    message: "<error-prefix><yellow>Skrzynka nie ma nagród do pokazania."
+  hologram-offset-saved: # Zapisano offset hologramu skrzynki
+    message: "<yellow>Zapisano przesunięcie hologramu."
+  hologram-offset-reset: # Offset hologramu wrócił do config.yml
+    message: "<yellow>Przywrócono przesunięcie hologramu z <white>config.yml</white>."
   model-yaw-updated: # Obrócono model ModelEngine
     message: "<yellow>Obrócono model skrzynki."
   model-unavailable: # Na serwerze nie ma ModelEngine
@@ -250,6 +283,14 @@ editor:
     message: "<yellow>Zapisano nazwę klucza."
   key-lore-added: # Dodano linię lore klucza
     message: "<yellow>Dodano linię lore."
+  key-lore-removed: # Usunięto ostatnią linię lore klucza
+    message: "<yellow>Usunięto ostatnią linię lore."
+  key-lore-empty: # Lore klucza nie ma linii do usunięcia
+    message: "<error-prefix><yellow>Lore klucza nie ma żadnej linii."
+  key-name-template: # Nazwa klucza wróciła do szablonu key-template
+    message: "<yellow>Nazwa klucza używa teraz szablonu z <white>config.yml</white>."
+  key-lore-template: # Lore klucza wróciło do szablonu key-template
+    message: "<yellow>Lore klucza używa teraz szablonu z <white>config.yml</white>."
   hold-key-material-required: # Brak przedmiotu na materiał klucza
     message: "<error-prefix><yellow>Trzymaj przedmiot, który ma być materiałem klucza."
   key-material-set: # Zmieniono przedmiot klucza

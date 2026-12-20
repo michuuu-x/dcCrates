@@ -1,5 +1,5 @@
 # Wersja pliku - nie edytuj, służy do automatycznej migracji
-version: 8
+version: 11
 
 # Edytor klucza. Przyciski: slot-<nazwa> (slot), -material (przedmiot), -name (nazwa), -lore (opis)
 title: "<black><bold>EDYCJA KLUCZA" # Tytuł (<key_name>)
@@ -55,23 +55,30 @@ slot-linked-crate-lore:
   - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby wybrać skrzynię z listy"
   - "<gradient:#FF6E1B:#FFAC27>Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>żeby wyczyścić"
 
-# Nazwa klucza (<value>)
+# Nazwa klucza (<value>, <source> - własna / szablon key-template z config.yml)
 slot-name: 12
 slot-name-material: NAME_TAG
 slot-name-name: "<#fcb138><bold>NAZWA KLUCZA"
 slot-name-lore:
   - "<dark_gray>•</dark_gray> <white>Aktualna<dark_gray>:</dark_gray> <value>"
+  - "<dark_gray>•</dark_gray> <white>Źródło<dark_gray>:</dark_gray> <source>"
   - ""
   - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zmienić"
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>żeby użyć szablonu"
 
-# Dodanie linii lore (<amount>)
+# Dodanie linii lore (<amount>, <source> - własne / szablon key-template z config.yml)
 slot-lore: 13
 slot-lore-material: PAPER
 slot-lore-name: "<#fcb138><bold>DODAJ LINIĘ LORE"
 slot-lore-lore:
   - "<dark_gray>•</dark_gray> <white>Linii<dark_gray>:</dark_gray> <#fcb138><amount>"
+  - "<dark_gray>•</dark_gray> <white>Źródło<dark_gray>:</dark_gray> <source>"
+  - ""
+  - "<dark_gray>•</dark_gray> <white>Pierwsza linia zastępuje szablon."
   - ""
   - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby dodać"
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>żeby użyć szablonu"
+  - "<gradient:#FF6E1B:#FFAC27>SHIFT + Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>żeby usunąć ostatnią linię"
 
 # Efekt świecenia (<value> = label-on / label-off)
 slot-glow: 14
