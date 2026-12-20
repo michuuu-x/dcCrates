@@ -250,7 +250,8 @@ automatycznie z domyślnego pliku (razem z komentarzami), istniejące wartości 
   - `key-template` - domyślna nazwa (`name`) i lore (`lore`) kluczy bez własnych (patrz „Szablon
     wyglądu kluczy”).
   - `nexo-model` - modele Nexo na skrzynkach: `enabled`, `offset.x/y/z` (od środka spodu bloku,
-    domyślnie `y: 0.5`), `scale`, `display-transform` (`FIXED`, `HEAD`, `GROUND`, `GUI`, `NONE`...),
+    domyślnie `y: 0.5`), `scale`, `display-transform` (domyślnie `NONE` jak meble Nexo;
+    `FIXED`, `HEAD`, `GROUND`, `GUI`...; przy `FIXED` modele mebli zwykle leżą),
     `view-range`, `check-interval-ticks`, `yaw-step`.
   - `modelengine` - modele ModelEngine na skrzynkach: `enabled`, `offset.x/y/z` (od środka
     spodu bloku), `idle-animation` i `open-animation` (`""` = bez animacji), `animation-speed`,

@@ -4,7 +4,10 @@ Wszystkie znaczące zmiany w tym projekcie będą dokumentowane w tym pliku.
 
 ## [Unreleased]
 
-Ukończone zadania od ostatniej wersji: 1/3
+Ukończone zadania od ostatniej wersji: 2/3
+
+### fix (model Nexo leżał na skrzynce)
+- Model Nexo na skrzynce był rysowany w trybie `FIXED` (jak w ramce), przez co modele mebli Nexo (z obrotem `display.fixed` pod ramkę na podłodze) leżały na plecach. Domyślny `nexo-model.display-transform` to teraz `NONE` - tak samo jak meble Nexo. Migracja `config.yml` do wersji 6 zamienia `FIXED` na `NONE`.
 
 ### fix (duże nazwy w masowym losowaniu)
 - Nazwy nagród nad rzędami paska przy masowym otwieraniu były zwykłym, małym tekstem. Teraz używają tej samej powiększonej czcionki co nazwa nad paskiem przy pojedynczym otwieraniu (`reward-name-scale`). Nowy klucz `mass-reward-names-big` w `menus/roll.yml` (`false` = zwykły tekst).

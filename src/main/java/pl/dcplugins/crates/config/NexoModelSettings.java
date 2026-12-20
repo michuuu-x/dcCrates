@@ -34,7 +34,7 @@ public record NexoModelSettings(
                 s.getBoolean("enabled", true),
                 new Vector(s.getDouble("offset.x", 0.0), s.getDouble("offset.y", 0.5), s.getDouble("offset.z", 0.0)),
                 (float) Math.max(0.01, s.getDouble("scale", 1.0)),
-                transform(s.getString("display-transform", "FIXED")),
+                transform(s.getString("display-transform", "NONE")),
                 (float) Math.max(0.01, s.getDouble("view-range", 1.0)),
                 Math.max(1, s.getInt("check-interval-ticks", 20)),
                 Math.max(1, s.getInt("yaw-step", 90))
@@ -45,7 +45,7 @@ public record NexoModelSettings(
         try {
             return ItemDisplay.ItemDisplayTransform.valueOf(raw.trim().toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
-            return ItemDisplay.ItemDisplayTransform.FIXED;
+            return ItemDisplay.ItemDisplayTransform.NONE;
         }
     }
 }

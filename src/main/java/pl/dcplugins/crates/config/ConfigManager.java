@@ -9,7 +9,7 @@ import java.io.IOException;
 
 public class ConfigManager {
 
-    private static final int CURRENT_VERSION = 5;
+    private static final int CURRENT_VERSION = 6;
     private static final String OPENING_MENU = "menus/opening.yml";
 
     private final JavaPlugin plugin;
@@ -47,6 +47,13 @@ public class ConfigManager {
         }
         if (config.getInt("version", 0) < 5) {
             moveRouletteSlotsToMenu();
+            changed = true;
+        }
+        if (config.getInt("version", 0) < 6) {
+            // v6: modele Nexo rysowane jak meble Nexo (NONE) - FIXED kładł modele mebli na plecach
+            if ("FIXED".equalsIgnoreCase(config.getString("nexo-model.display-transform"))) {
+                config.set("nexo-model.display-transform", "NONE");
+            }
             changed = true;
         }
         changed |= YamlUpdater.addMissing(plugin, "config.yml", config);
