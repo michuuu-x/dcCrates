@@ -50,6 +50,20 @@ slot-model-lore:
   - "<gradient:#FF6E1B:#FFAC27>SHIFT + Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby obrócić"
   - "<gradient:#FF6E1B:#FFAC27>Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>żeby usunąć model"
 
+# Model Nexo na bloku skrzynki - przedmiot Nexo pokazany encją ItemDisplay (<value> przedmiot, <yaw> obrót,
+# <status> czy Nexo działa; wygląd w config.yml -> nexo-model); -1 = ukryty
+slot-nexo-model: 34
+slot-nexo-model-material: ITEM_FRAME
+slot-nexo-model-name: "<#fcb138><bold>MODEL NEXO"
+slot-nexo-model-lore:
+  - "<dark_gray>•</dark_gray> <white>Model<dark_gray>:</dark_gray> <#fcb138><value>"
+  - "<dark_gray>•</dark_gray> <white>Obrót<dark_gray>:</dark_gray> <#fcb138><yaw>°"
+  - "<dark_gray>•</dark_gray> <white>Nexo<dark_gray>:</dark_gray> <status>"
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby wybrać przedmiot Nexo z listy"
+  - "<gradient:#FF6E1B:#FFAC27>SHIFT + Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby obrócić"
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>żeby usunąć model"
+
 # Opis skrzyni (<amount>)
 slot-description: 15
 slot-description-material: WRITABLE_BOOK

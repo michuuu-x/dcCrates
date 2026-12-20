@@ -6,6 +6,21 @@ Wszystkie znaczące zmiany w tym projekcie będą dokumentowane w tym pliku.
 
 Ukończone zadania od ostatniej wersji: 1/3
 
+### fix (duże nazwy w masowym losowaniu)
+- Nazwy nagród nad rzędami paska przy masowym otwieraniu były zwykłym, małym tekstem. Teraz używają tej samej powiększonej czcionki co nazwa nad paskiem przy pojedynczym otwieraniu (`reward-name-scale`). Nowy klucz `mass-reward-names-big` w `menus/roll.yml` (`false` = zwykły tekst).
+
+### build
+- **Wersja `0.1.0-b19`** (3 ukończone zadania od `0.1.0-b18`). Jar: `build/libs/dcCrates-0.1.0-b19.jar`.
+
+### feat (model Nexo na skrzynce)
+- Nowy przycisk „Model Nexo” w edytorze skrzynki (`slot-nexo-model` w `menus/crate-editor.yml`, slot 34): wybór przedmiotu Nexo z listy (z teksturami i wyszukiwarką), SHIFT + klik obraca, prawy klik usuwa. Przedmiot stoi na każdym bloku skrzynki jako ItemDisplay.
+- Nowa sekcja `nexo-model` w `config.yml` (`enabled`, `offset`, `scale`, `display-transform`, `view-range`, `check-interval-ticks`, `yaw-step`) i komunikaty `editor.nexo-model-saved` / `-cleared` / `-yaw-updated`.
+- W `crates/<id>.yml` nowe klucze `nexo-model-id` i `nexo-model-yaw`.
+
+### refactor (osobny plik na każdą skrzynkę)
+- Każda skrzynka jest zapisywana w osobnym pliku `plugins/dcCrates/crates/<id>.yml` (nazwa pliku = ID skrzynki) zamiast we wspólnym `crates.yml`. Usunięcie skrzynki usuwa jej plik.
+- Migracja: istniejący `crates.yml` jest przy starcie rozdzielany na osobne pliki (bez nadpisywania istniejących), a stary plik zostaje jako `crates.yml.old`.
+
 ### feat (okno ROLL: nazwy w masowym losowaniu, tekstury Nexo, pełny ekwipunek)
 - Masowe otwieranie w oknie ROLL pokazuje nad każdym rzędem paska nazwę nagrody pod wskaźnikiem (wcześniej nazwa była tylko przy pojedynczym otwieraniu). Nowy klucz `mass-reward-names` w `menus/roll.yml` (domyślnie `true`).
 - Przedmioty Nexo w oknie ROLL mają własną teksturę zamiast ikony materiału (np. papieru). Tekstury są czytane z plików Nexo (`Pack.texture`, `Pack.textures`, `layer0` z `Pack.model`) i dodawane do paczki dcCrates. Nowy klucz `nexo-items` w `icons.yml` (domyślnie `true`).

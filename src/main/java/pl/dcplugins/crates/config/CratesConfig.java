@@ -2,111 +2,58 @@ package pl.dcplugins.crates.config;
 
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.util.Vector;
+import pl.dcplugins.crates.model.AnimationType;
 import pl.dcplugins.crates.model.Crate;
 import pl.dcplugins.crates.model.CrateReward;
+import pl.dcplugins.crates.model.ParticleShape;
+import pl.dcplugins.crates.model.RewardType;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Przechowuje definicje skrzynek (typy, nagrody, hologramy) w pliku crates.yml.
- * Plik jest edytowalny zarówno ręcznie, jak i przez GUI edytora w grze.
+ * Definicje skrzynek (typy, nagrody, hologramy): każda skrzynka w osobnym pliku {@code crates/<id>.yml}
+ * (nazwa pliku = ID skrzynki). Pliki są edytowalne ręcznie i przez GUI edytora w grze. Stary wspólny
+ * {@code crates.yml} jest przy starcie rozdzielany na osobne pliki i zostaje jako {@code crates.yml.old}.
  */
 public class CratesConfig {
 
     private static final int CURRENT_VERSION = 1;
+    private static final String FOLDER = "crates";
+    private static final String EXTENSION = ".yml";
+    private static final String LEGACY_FILE = "crates.yml";
+    private static final String LEGACY_BACKUP_SUFFIX = ".old";
 
     private final JavaPlugin plugin;
-    private final File file;
-    private FileConfiguration config;
+    private final File folder;
     private final Map<String, Crate> crates = new LinkedHashMap<>();
 
     public CratesConfig(JavaPlugin plugin) {
         this.plugin = plugin;
-        this.file = new File(plugin.getDataFolder(), "crates.yml");
+        this.folder = new File(plugin.getDataFolder(), FOLDER);
     }
 
     public void load() {
-        if (!file.exists()) {
-            try {
-                file.getParentFile().mkdirs();
-                file.createNewFile();
-            } catch (IOException e) {
-                plugin.getLogger().warning("Nie udało się utworzyć crates.yml: " + e.getMessage());
-            }
+        if (!folder.exists() && !folder.mkdirs()) {
+            plugin.getLogger().warning("Nie udało się utworzyć folderu " + FOLDER + "/");
         }
-        this.config = YamlConfiguration.loadConfiguration(file);
-        migrate();
+        migrateLegacyFile();
         crates.clear();
 
-        ConfigurationSection section = config.getConfigurationSection("crates");
-        if (section == null) {
-            return;
-        }
-        for (String id : section.getKeys(false)) {
-            ConfigurationSection s = section.getConfigurationSection(id);
-            if (s == null) continue;
-
-            Material blockMaterial = Material.matchMaterial(s.getString("block-material", "CHEST"));
-            if (blockMaterial == null) blockMaterial = Material.CHEST;
-
-            Crate crate = new Crate(id, s.getString("display-name", id), blockMaterial, s.getString("key-id"));
-            crate.setAnimationDurationTicks(s.getInt("animation-duration-ticks", -1));
-            crate.setAnimationType(pl.dcplugins.crates.model.AnimationType.fromString(s.getString("animation-type", null)));
-            crate.setRarityWeightsEnabled(s.isSet("rarity-weights-enabled") ? s.getBoolean("rarity-weights-enabled") : null);
-            crate.setHologramLines(s.getStringList("hologram-lines"));
-            crate.setDescription(s.getStringList("description"));
-            crate.setCrateItem(s.getItemStack("crate-item"));
-            crate.setCrateItemStackable(s.getBoolean("crate-item-stackable", true));
-            crate.setKnockbackEnabled(s.getBoolean("knockback-enabled", false));
-            crate.setPermissionRequired(s.getBoolean("permission-required", false));
-            crate.setOpenCommands(s.getStringList("open-commands"));
-            crate.setHologramEnabled(s.getBoolean("hologram-enabled", true));
-            crate.setOpenLimitEnabled(s.getBoolean("open-limit-enabled", false));
-            crate.setOpenLimitCooldownSeconds(s.getInt("open-limit-cooldown-seconds", 0));
-            crate.setOpenLimitAmount(s.getInt("open-limit-amount", 1));
-            crate.setModelId(s.getString("model-id"));
-            crate.setModelYaw(s.getInt("model-yaw", 0));
-            crate.setModelIdleAnimation(s.getString("model-idle-animation"));
-            crate.setModelOpenAnimation(s.getString("model-open-animation"));
-            ConfigurationSection effects = s.getConfigurationSection("effects");
-            if (effects != null) {
-                crate.setParticlesEnabled(effects.getBoolean("particles", false));
-                crate.setParticle(effects.getString("particle"));
-                crate.setParticleShape(pl.dcplugins.crates.model.ParticleShape.fromString(effects.getString("shape")));
-                crate.setRewardsDisplayEnabled(effects.getBoolean("rewards", false));
-                crate.setRewardsDisplayCount(effects.getInt("rewards-count", -1));
-            }
-            ConfigurationSection offset = s.getConfigurationSection("hologram-offset");
-            if (offset != null) {
-                crate.setHologramOffset(new org.bukkit.util.Vector(
-                        offset.getDouble("x"), offset.getDouble("y"), offset.getDouble("z")));
-            }
-
-            ConfigurationSection rewardsSection = s.getConfigurationSection("rewards");
-            if (rewardsSection != null) {
-                for (String rewardId : rewardsSection.getKeys(false)) {
-                    ConfigurationSection r = rewardsSection.getConfigurationSection(rewardId);
-                    if (r == null) continue;
-                    ItemStack item = r.getItemStack("item");
-                    double chance = r.getDouble("chance", 1.0);
-                    String displayName = r.getString("display-name", rewardId);
-                    if (item != null) {
-                        CrateReward reward = new CrateReward(rewardId, item, chance, displayName);
-                        reward.setRarityId(r.getString("rarity-id"));
-                        reward.setRewardType(pl.dcplugins.crates.model.RewardType.fromString(r.getString("reward-type")));
-                        reward.setCommands(r.getStringList("commands"));
-                        crate.getRewards().add(reward);
-                    }
-                }
-            }
-            crates.put(id, crate);
+        File[] files = folder.listFiles((dir, name) -> name.toLowerCase().endsWith(EXTENSION));
+        if (files == null) return;
+        Arrays.sort(files);
+        for (File file : files) {
+            String id = file.getName().substring(0, file.getName().length() - EXTENSION.length());
+            if (id.isBlank()) continue;
+            crates.put(id, read(id, YamlConfiguration.loadConfiguration(file)));
         }
     }
 
@@ -114,66 +61,22 @@ public class CratesConfig {
         load();
     }
 
-    private void migrate() {
-        int version = config.getInt("version", 0);
-        if (version < CURRENT_VERSION) {
-            config.set("version", CURRENT_VERSION);
+    /** Zapisuje wszystkie skrzynki, każdą do jej pliku. */
+    public void save() {
+        for (Crate crate : crates.values()) {
+            save(crate);
         }
     }
 
-    public void save() {
+    private void save(Crate crate) {
+        YamlConfiguration config = new YamlConfiguration();
         config.set("version", CURRENT_VERSION);
-        for (Crate crate : crates.values()) {
-            String path = "crates." + crate.getId();
-            config.set(path + ".display-name", crate.getDisplayName());
-            config.set(path + ".block-material", crate.getBlockMaterial().name());
-            config.set(path + ".key-id", crate.getKeyId());
-            config.set(path + ".animation-duration-ticks", crate.getAnimationDurationTicks());
-            config.set(path + ".animation-type", crate.getAnimationType() == null ? null : crate.getAnimationType().name());
-            config.set(path + ".rarity-weights-enabled", crate.getRarityWeightsEnabled());
-            config.set(path + ".hologram-lines", crate.getHologramLines());
-            config.set(path + ".description", crate.getDescription());
-            config.set(path + ".crate-item", crate.getCrateItem());
-            config.set(path + ".crate-item-stackable", crate.isCrateItemStackable());
-            config.set(path + ".knockback-enabled", crate.isKnockbackEnabled());
-            config.set(path + ".permission-required", crate.isPermissionRequired());
-            config.set(path + ".open-commands", crate.getOpenCommands());
-            config.set(path + ".hologram-enabled", crate.isHologramEnabled());
-            config.set(path + ".open-limit-enabled", crate.isOpenLimitEnabled());
-            config.set(path + ".open-limit-cooldown-seconds", crate.getOpenLimitCooldownSeconds());
-            config.set(path + ".open-limit-amount", crate.getOpenLimitAmount());
-            config.set(path + ".model-id", crate.getModelId());
-            config.set(path + ".model-yaw", crate.getModelYaw());
-            config.set(path + ".model-idle-animation", crate.getModelIdleAnimation());
-            config.set(path + ".model-open-animation", crate.getModelOpenAnimation());
-            config.set(path + ".effects.particles", crate.isParticlesEnabled());
-            config.set(path + ".effects.particle", crate.getParticle());
-            config.set(path + ".effects.shape", crate.getParticleShape() == null ? null : crate.getParticleShape().name());
-            config.set(path + ".effects.rewards", crate.isRewardsDisplayEnabled());
-            config.set(path + ".effects.rewards-count", crate.getRewardsDisplayCount());
-            org.bukkit.util.Vector offset = crate.getHologramOffset();
-            config.set(path + ".hologram-offset", null);
-            if (offset != null) {
-                config.set(path + ".hologram-offset.x", offset.getX());
-                config.set(path + ".hologram-offset.y", offset.getY());
-                config.set(path + ".hologram-offset.z", offset.getZ());
-            }
-
-            config.set(path + ".rewards", null);
-            for (CrateReward reward : crate.getRewards()) {
-                String rewardPath = path + ".rewards." + reward.getId();
-                config.set(rewardPath + ".item", reward.getDisplayItem());
-                config.set(rewardPath + ".chance", reward.getChance());
-                config.set(rewardPath + ".display-name", reward.getDisplayName());
-                config.set(rewardPath + ".rarity-id", reward.getRarityId());
-                config.set(rewardPath + ".reward-type", reward.getRewardType().name());
-                config.set(rewardPath + ".commands", reward.getCommands());
-            }
-        }
+        write(config, crate);
+        File file = file(crate.getId());
         try {
             config.save(file);
         } catch (IOException e) {
-            plugin.getLogger().warning("Nie udało się zapisać crates.yml: " + e.getMessage());
+            plugin.getLogger().warning("Nie udało się zapisać " + FOLDER + "/" + file.getName() + ": " + e.getMessage());
         }
     }
 
@@ -191,6 +94,141 @@ public class CratesConfig {
 
     public void remove(String id) {
         crates.remove(id);
-        config.set("crates." + id, null);
+        File file = file(id);
+        if (file.exists() && !file.delete()) {
+            plugin.getLogger().warning("Nie udało się usunąć " + FOLDER + "/" + file.getName());
+        }
+    }
+
+    private File file(String id) {
+        return new File(folder, id + EXTENSION);
+    }
+
+    /**
+     * Stary {@code crates.yml} (sekcja {@code crates.<id>}): każda skrzynka trafia do własnego pliku
+     * (istniejące pliki nie są nadpisywane), a stary plik zostaje jako kopia {@code crates.yml.old}.
+     */
+    private void migrateLegacyFile() {
+        File legacy = new File(plugin.getDataFolder(), LEGACY_FILE);
+        if (!legacy.exists()) return;
+        ConfigurationSection section = YamlConfiguration.loadConfiguration(legacy).getConfigurationSection("crates");
+        int moved = 0;
+        if (section != null) {
+            for (String id : section.getKeys(false)) {
+                ConfigurationSection crateSection = section.getConfigurationSection(id);
+                if (crateSection == null || file(id).exists()) continue;
+                save(read(id, crateSection));
+                moved++;
+            }
+        }
+        File backup = new File(plugin.getDataFolder(), LEGACY_FILE + LEGACY_BACKUP_SUFFIX);
+        if ((backup.exists() && !backup.delete()) || !legacy.renameTo(backup)) {
+            plugin.getLogger().warning("Nie udało się zmienić nazwy " + LEGACY_FILE + " na " + backup.getName());
+            return;
+        }
+        plugin.getLogger().info("Przeniesiono " + moved + " skrzynek z " + LEGACY_FILE + " do folderu " + FOLDER
+                + "/ (stary plik: " + backup.getName() + ")");
+    }
+
+    private static Crate read(String id, ConfigurationSection s) {
+        Material blockMaterial = Material.matchMaterial(s.getString("block-material", "CHEST"));
+        if (blockMaterial == null) blockMaterial = Material.CHEST;
+
+        Crate crate = new Crate(id, s.getString("display-name", id), blockMaterial, s.getString("key-id"));
+        crate.setAnimationDurationTicks(s.getInt("animation-duration-ticks", -1));
+        crate.setAnimationType(AnimationType.fromString(s.getString("animation-type", null)));
+        crate.setRarityWeightsEnabled(s.isSet("rarity-weights-enabled") ? s.getBoolean("rarity-weights-enabled") : null);
+        crate.setHologramLines(s.getStringList("hologram-lines"));
+        crate.setDescription(s.getStringList("description"));
+        crate.setCrateItem(s.getItemStack("crate-item"));
+        crate.setCrateItemStackable(s.getBoolean("crate-item-stackable", true));
+        crate.setKnockbackEnabled(s.getBoolean("knockback-enabled", false));
+        crate.setPermissionRequired(s.getBoolean("permission-required", false));
+        crate.setOpenCommands(s.getStringList("open-commands"));
+        crate.setHologramEnabled(s.getBoolean("hologram-enabled", true));
+        crate.setOpenLimitEnabled(s.getBoolean("open-limit-enabled", false));
+        crate.setOpenLimitCooldownSeconds(s.getInt("open-limit-cooldown-seconds", 0));
+        crate.setOpenLimitAmount(s.getInt("open-limit-amount", 1));
+        crate.setModelId(s.getString("model-id"));
+        crate.setModelYaw(s.getInt("model-yaw", 0));
+        crate.setModelIdleAnimation(s.getString("model-idle-animation"));
+        crate.setModelOpenAnimation(s.getString("model-open-animation"));
+        crate.setNexoModelId(s.getString("nexo-model-id"));
+        crate.setNexoModelYaw(s.getInt("nexo-model-yaw", 0));
+        ConfigurationSection effects = s.getConfigurationSection("effects");
+        if (effects != null) {
+            crate.setParticlesEnabled(effects.getBoolean("particles", false));
+            crate.setParticle(effects.getString("particle"));
+            crate.setParticleShape(ParticleShape.fromString(effects.getString("shape")));
+            crate.setRewardsDisplayEnabled(effects.getBoolean("rewards", false));
+            crate.setRewardsDisplayCount(effects.getInt("rewards-count", -1));
+        }
+        ConfigurationSection offset = s.getConfigurationSection("hologram-offset");
+        if (offset != null) {
+            crate.setHologramOffset(new Vector(offset.getDouble("x"), offset.getDouble("y"), offset.getDouble("z")));
+        }
+
+        ConfigurationSection rewardsSection = s.getConfigurationSection("rewards");
+        if (rewardsSection != null) {
+            for (String rewardId : rewardsSection.getKeys(false)) {
+                ConfigurationSection r = rewardsSection.getConfigurationSection(rewardId);
+                if (r == null) continue;
+                ItemStack item = r.getItemStack("item");
+                if (item == null) continue;
+                CrateReward reward = new CrateReward(rewardId, item, r.getDouble("chance", 1.0),
+                        r.getString("display-name", rewardId));
+                reward.setRarityId(r.getString("rarity-id"));
+                reward.setRewardType(RewardType.fromString(r.getString("reward-type")));
+                reward.setCommands(r.getStringList("commands"));
+                crate.getRewards().add(reward);
+            }
+        }
+        return crate;
+    }
+
+    private static void write(ConfigurationSection s, Crate crate) {
+        s.set("display-name", crate.getDisplayName());
+        s.set("block-material", crate.getBlockMaterial().name());
+        s.set("key-id", crate.getKeyId());
+        s.set("animation-duration-ticks", crate.getAnimationDurationTicks());
+        s.set("animation-type", crate.getAnimationType() == null ? null : crate.getAnimationType().name());
+        s.set("rarity-weights-enabled", crate.getRarityWeightsEnabled());
+        s.set("hologram-lines", crate.getHologramLines());
+        s.set("description", crate.getDescription());
+        s.set("crate-item", crate.getCrateItem());
+        s.set("crate-item-stackable", crate.isCrateItemStackable());
+        s.set("knockback-enabled", crate.isKnockbackEnabled());
+        s.set("permission-required", crate.isPermissionRequired());
+        s.set("open-commands", crate.getOpenCommands());
+        s.set("hologram-enabled", crate.isHologramEnabled());
+        s.set("open-limit-enabled", crate.isOpenLimitEnabled());
+        s.set("open-limit-cooldown-seconds", crate.getOpenLimitCooldownSeconds());
+        s.set("open-limit-amount", crate.getOpenLimitAmount());
+        s.set("model-id", crate.getModelId());
+        s.set("model-yaw", crate.getModelYaw());
+        s.set("model-idle-animation", crate.getModelIdleAnimation());
+        s.set("model-open-animation", crate.getModelOpenAnimation());
+        s.set("nexo-model-id", crate.getNexoModelId());
+        s.set("nexo-model-yaw", crate.getNexoModelYaw());
+        s.set("effects.particles", crate.isParticlesEnabled());
+        s.set("effects.particle", crate.getParticle());
+        s.set("effects.shape", crate.getParticleShape() == null ? null : crate.getParticleShape().name());
+        s.set("effects.rewards", crate.isRewardsDisplayEnabled());
+        s.set("effects.rewards-count", crate.getRewardsDisplayCount());
+        Vector offset = crate.getHologramOffset();
+        if (offset != null) {
+            s.set("hologram-offset.x", offset.getX());
+            s.set("hologram-offset.y", offset.getY());
+            s.set("hologram-offset.z", offset.getZ());
+        }
+        for (CrateReward reward : crate.getRewards()) {
+            String path = "rewards." + reward.getId();
+            s.set(path + ".item", reward.getDisplayItem());
+            s.set(path + ".chance", reward.getChance());
+            s.set(path + ".display-name", reward.getDisplayName());
+            s.set(path + ".rarity-id", reward.getRarityId());
+            s.set(path + ".reward-type", reward.getRewardType().name());
+            s.set(path + ".commands", reward.getCommands());
+        }
     }
 }

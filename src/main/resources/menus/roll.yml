@@ -13,8 +13,9 @@ mass-title: "<#fcb138><bold><crate_name> <white><amount>x" # Tytuł przy masowym
 reward-name: "<white><name>" # Nazwa nagrody nad paskiem i pod ramką (<name>)
 # Powiększenie nazwy nagrody nad paskiem (1-4; 1 = zwykły tekst). Zapisane w paczce: po zmianie nowa paczka
 reward-name-scale: 2
-# Masowe otwieranie: nazwa nagrody pod wskaźnikiem nad każdym rzędem paska (zwykły tekst, format jak reward-name)
+# Masowe otwieranie: nazwa nagrody pod wskaźnikiem nad każdym rzędem paska (format jak reward-name)
 mass-reward-names: true
+mass-reward-names-big: true # Nazwy nad rzędami powiększone jak nad paskiem (reward-name-scale); false = zwykły tekst
 amount-suffix: " <gray>x<amount>" # Dopisywane do nazwy, gdy nagroda ma więcej niż 1 sztukę (<amount>)
 visible-slots: 9 # Liczba widocznych slotów paska (nieparzysta - środkowy to wskaźnik)
 # Powiększenie paska, slotów, ikon i ramki (1-4). Po zmianie: /crates reload i nowa paczka dla graczy

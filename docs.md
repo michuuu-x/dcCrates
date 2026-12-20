@@ -26,13 +26,21 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
   bezczynności, a przy otwarciu przez gracza z kluczem - raz animację otwarcia (z podglądu:
   animacja, bez animacji, masowo, oraz SHIFT + PPM).
   Klik w hitbox modelu działa jak klik w blok (`modelengine.click-opens`). Modele odświeżają się
-  same po `/meg reload` i `/crates reload`; w `crates.yml` zapisane jako `model-id` i `model-yaw`.
+  same po `/meg reload` i `/crates reload`; w `crates/<id>.yml` zapisane jako `model-id` i `model-yaw`.
+- **Modele Nexo na skrzynkach** (wymaga pluginu Nexo) - w edytorze skrzynki przycisk „Model Nexo”
+  (`slot-nexo-model` w `menus/crate-editor.yml`, domyślnie slot 34): klik otwiera listę przedmiotów
+  Nexo z ich teksturami (`menus/model-select.yml`, z wyszukiwarką), kliknięcie przedmiotu go ustawia,
+  SHIFT + klik obraca model o `nexo-model.yaw-step` stopni, prawy klik usuwa model. Przedmiot (także
+  mebel Nexo) stoi na każdym powiązanym bloku skrzynki jako encja ItemDisplay (niezapisywana w świecie,
+  stawiana w załadowanych chunkach co `nexo-model.check-interval-ticks`, także gdy Nexo wczyta
+  przedmioty po starcie). Żeby ukryć sam blok, ustaw skrzynce materiał bloku `BARRIER` - klik w blok
+  dalej otwiera skrzynkę. W `crates/<id>.yml` zapisane jako `nexo-model-id` i `nexo-model-yaw`.
 - **Animacje modelu per skrzynka** - SHIFT + PPM na modelu w liście modeli otwiera listę jego
   animacji (menu `menus/animation-select.yml`). Klik ustawia animację bezczynności, prawy klik -
   animację otwarcia (wybiera też ten model, jeśli był inny); SHIFT + LPM na animacji używanej
   przez skrzynkę wyłącza ją dla tej skrzynki (bezczynność i/lub otwarcie), także gdy pochodzi
   z `modelengine.idle-animation` / `open-animation` w `config.yml`. Animacje
-  używane przez skrzynkę świecą i mają opis „Używana jako”. Zapis w `crates.yml` jako
+  używane przez skrzynkę świecą i mają opis „Używana jako”. Zapis w `crates/<id>.yml` jako
   `model-idle-animation` i `model-open-animation` (brak klucza = z `config.yml`, `''` = bez
   animacji). Zmiana albo usunięcie
   modelu kasuje animacje wybrane dla poprzedniego. Przycisk modelu w edytorze pokazuje obie
@@ -106,7 +114,7 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
   pojedynczych linii, czyszczenie wszystkich, przełącznik widoczności), pozycja hologramu
   (przycisk `slot-hologram-offset`, domyślnie slot 32: klik - wysokość Y, SHIFT + klik - X,
   prawy klik - Z, SHIFT + prawy klik - powrót do `hologram.offset` z `config.yml`; pierwsza
-  zmiana bierze pozostałe osie z `config.yml`; zapis w `crates.yml` jako `hologram-offset.x/y/z`), opis skrzyni
+  zmiana bierze pozostałe osie z `config.yml`; zapis w `crates/<id>.yml` jako `hologram-offset.x/y/z`), opis skrzyni
   (osobne menu, analogiczne do hologramu), nagrody (osobna lista ze statusem walidacji;
   nową nagrodę dodajesz kliknięciem przedmiotu we własnym ekwipunku, na dole okna listy,
   i podaniem szansy + pełny edytor pojedynczej nagrody: przedmiot [upuść na podgląd, aby zmienić], nazwa,
@@ -144,7 +152,7 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
     animacji WORLD nad blokiem krążące nagrody znikają i wracają po jej końcu.
   - Ustawienia ogólne w sekcji `effects` w `config.yml`. Efekty działają tylko, gdy gracz jest bliżej
     niż `effects.player-distance`; encje nagród nie zapisują się w świecie i odtwarzają się same po
-    załadowaniu chunka. Zapis w `crates.yml`: `effects.particles`, `particle`, `shape`, `rewards`,
+    załadowaniu chunka. Zapis w `crates/<id>.yml`: `effects.particles`, `particle`, `shape`, `rewards`,
     `rewards-count` (brak `particle` / `shape`, `rewards-count: -1` = z `config.yml`).
 - **Szablon wyglądu kluczy** - `key-template.name` i `key-template.lore` w `config.yml`
   (placeholdery `<key_id>`, `<crate_name>` - nazwa powiązanej skrzyni, bez niej ID klucza).
@@ -241,6 +249,9 @@ automatycznie z domyślnego pliku (razem z komentarzami), istniejące wartości 
     `visibility-distance`).
   - `key-template` - domyślna nazwa (`name`) i lore (`lore`) kluczy bez własnych (patrz „Szablon
     wyglądu kluczy”).
+  - `nexo-model` - modele Nexo na skrzynkach: `enabled`, `offset.x/y/z` (od środka spodu bloku,
+    domyślnie `y: 0.5`), `scale`, `display-transform` (`FIXED`, `HEAD`, `GROUND`, `GUI`, `NONE`...),
+    `view-range`, `check-interval-ticks`, `yaw-step`.
   - `modelengine` - modele ModelEngine na skrzynkach: `enabled`, `offset.x/y/z` (od środka
     spodu bloku), `idle-animation` i `open-animation` (`""` = bez animacji), `animation-speed`,
     `lerp-in`/`lerp-out` (płynne wejście/wyjście w sekundach), `render-radius` (w blokach),
@@ -262,7 +273,8 @@ automatycznie z domyślnego pliku (razem z komentarzami), istniejące wartości 
   (`reward-name`, `amount-suffix`; bez nazwy nagrody pokazywana jest nazwa przedmiotu w języku
   gracza), `reward-name-scale` (powiększenie nazwy nad paskiem 1-4, domyślnie 2 - czcionka
   Minecrafta z polskimi literami, zapisana w paczce), `mass-reward-names` (nazwa nagrody nad
-  każdym rzędem paska przy masowym otwieraniu, domyślnie `true`), `visible-slots`, `scale` (powiększenie paska, ikon i ramki 1-4, domyślnie 2 - zapisane
+  każdym rzędem paska przy masowym otwieraniu, domyślnie `true`), `mass-reward-names-big` (te nazwy
+  powiększone jak nad paskiem - `reward-name-scale`; `false` = zwykły tekst), `visible-slots`, `scale` (powiększenie paska, ikon i ramki 1-4, domyślnie 2 - zapisane
   w paczce, więc po zmianie gracze potrzebują nowej paczki), `top-padding` / `result-top-padding`
   (odstęp od góry okna kręcenia / wygranej w px, spycha treść na środek ekranu),
   `rarity-opacity-top` / `rarity-opacity-bottom` (półprzezroczyste tło rzadkości w slocie:
@@ -332,7 +344,10 @@ automatycznie z domyślnego pliku (razem z komentarzami), istniejące wartości 
   usuwanie w prawym dolnym rogu (53 / 26). Edytory nie mają przycisku
   zapisu: każda zmiana zapisuje się od razu, a zamknięcie menu zapisuje skrzynkę / klucz
   jeszcze raz.
-- `crates.yml` - definicje skrzynek i ich nagród (generowany, edytowalny też z GUI).
+- `crates/<id>.yml` - definicja jednej skrzynki i jej nagród, osobny plik na każdą skrzynkę
+  (nazwa pliku = ID skrzynki; generowany, edytowalny też z GUI). Usunięcie skrzynki usuwa jej plik.
+  Stary wspólny `crates.yml` jest przy starcie rozdzielany na osobne pliki (istniejące pliki nie są
+  nadpisywane) i zostaje jako kopia `crates.yml.old`.
 - `keys.yml` - definicje kluczy (generowany, edytowalny też z GUI). `material` to zwykły
   materiał (`TRIPWIRE_HOOK`) albo przedmiot Nexo (`nexo:<id>`).
 - `rarities.yml` - poziomy rzadkości nagród (nazwa, świecenie, waga, `color` - tło slotu

@@ -119,6 +119,11 @@ public class RollMenuConfig {
         return config.getBoolean("mass-reward-names", true);
     }
 
+    /** Czy nazwy nad rzędami przy masowym otwieraniu są powiększone jak nad paskiem ({@code reward-name-scale}). */
+    public boolean massRewardNamesBig() {
+        return config.getBoolean("mass-reward-names-big", true);
+    }
+
     /** Najwięcej ramek w jednym rzędzie okna wygranej przy masowym otwieraniu (1-10). */
     public int framesPerRow() {
         return Math.clamp(config.getInt("frames-per-row", 5), 1, 10);

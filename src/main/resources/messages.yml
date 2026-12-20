@@ -301,6 +301,12 @@ editor:
     message: "<yellow>Ustawiono model klucza."
   key-model-cleared: # Usunięto model Nexo z klucza
     message: "<yellow>Usunięto model klucza."
+  nexo-model-saved: # Ustawiono model Nexo skrzynki
+    message: "<yellow>Ustawiono model Nexo skrzynki."
+  nexo-model-cleared: # Usunięto model Nexo ze skrzynki
+    message: "<yellow>Usunięto model Nexo skrzynki."
+  nexo-model-yaw-updated: # Obrócono model Nexo skrzynki
+    message: "<yellow>Obrócono model Nexo skrzynki."
   nexo-unavailable: # Na serwerze nie ma Nexo
     message: "<error-prefix><yellow>Na serwerze nie ma pluginu <white>Nexo</white>."
   key-stackable-updated: # Zmieniono stackowanie klucza

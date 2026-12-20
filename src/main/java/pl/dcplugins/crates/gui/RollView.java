@@ -80,7 +80,8 @@ public class RollView {
 
     /**
      * Okno kręcenia; {@code current} = nagroda pod wskaźnikiem w każdym rzędzie. Przy jednym rzędzie nazwa jest
-     * powiększona nad paskiem, przy masowym otwieraniu zwykłym tekstem nad każdym rzędem ({@code mass-reward-names}).
+     * powiększona nad paskiem, przy masowym otwieraniu nad każdym rzędem ({@code mass-reward-names}) - też
+     * powiększona ({@code reward-name-scale}), chyba że {@code mass-reward-names-big: false}.
      */
     public Dialog rolling(RollCanvas.Atlases atlases, Crate crate, int amount, List<Row> rows,
                           List<CrateReward> current) {
@@ -89,12 +90,13 @@ public class RollView {
         RollCanvas.Colors colors = colors();
         boolean single = rows.size() == 1;
         boolean rowNames = !single && menu.massRewardNames();
-        int nameLines = rowNames ? 1 : 0;
+        int nameScale = menu.massRewardNamesBig() ? menu.rewardNameScale() : 1;
+        int nameLines = rowNames ? NameFont.lines(nameScale) : 0;
         for (int i = 0; i < rows.size(); i++) {
             Row row = rows.get(i);
             int line = i * (nameLines + canvas.rowLines() + ROW_GAP_LINES);
             if (rowNames && i < current.size()) {
-                drawName(canvas, line, canvas.width() / 2, current.get(i), canvas.width());
+                drawName(canvas, line, canvas.width() / 2, current.get(i), canvas.width(), nameScale);
             }
             canvas.strip(line + nameLines, visible, row.cells(), row.first(), row.scroll(), colors);
         }
@@ -203,23 +205,31 @@ public class RollView {
         return body;
     }
 
-    /** Nazwa nagrody w rysunku, wyśrodkowana na {@code centerX}; dłuższa niż {@code max} px przycięta z wielokropkiem. */
+    /** Nazwa nagrody zwykłą czcionką w rysunku (pod ramką wygranej). */
     private void drawName(RollCanvas canvas, int line, int centerX, CrateReward reward, int max) {
+        drawName(canvas, line, centerX, reward, max, 1);
+    }
+
+    /**
+     * Nazwa nagrody w rysunku, wyśrodkowana na {@code centerX}, czcionką powiększoną {@code scale} razy;
+     * dłuższa niż {@code max} px przycięta z wielokropkiem.
+     */
+    private void drawName(RollCanvas canvas, int line, int centerX, CrateReward reward, int max, int scale) {
         Component name = rewardName(reward);
         // Szerokość liczona z nazwy przybliżonej: nazwa przedmiotu jest tłumaczona dopiero w kliencie gracza
         String plain = plainName(reward) + (reward.getDisplayItem().getAmount() > 1
                 ? PlainTextComponentSerializer.plainText().serialize(MINI.deserialize(menu.amountSuffix(), amountResolver(reward)))
                 : "");
-        if (canvas.textWidth(plain, false) > max) {
+        if (canvas.textWidth(plain, scale) > max) {
             // Za długa: sama nazwa bez formatowania z nagrody, przycięta z wielokropkiem
             String cut = plainName(reward);
-            while (!cut.isEmpty() && canvas.textWidth(cut + ELLIPSIS, false) > max) {
+            while (!cut.isEmpty() && canvas.textWidth(cut + ELLIPSIS, scale) > max) {
                 cut = cut.substring(0, cut.length() - 1);
             }
             plain = cut.strip() + ELLIPSIS;
             name = MINI.deserialize(menu.rewardName(), Placeholder.unparsed("name", plain));
         }
-        canvas.centeredText(line, centerX, name, plain, false);
+        canvas.centeredText(line, centerX, name, plain, scale);
     }
 
     private String rewardNameFormat(CrateReward reward) {

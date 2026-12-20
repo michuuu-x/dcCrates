@@ -358,6 +358,11 @@ public class ConfigManager {
         return config.getStringList("key-template.lore");
     }
 
+    /** Modele Nexo na skrzynkach (sekcja "nexo-model"). */
+    public NexoModelSettings getNexoModelSettings() {
+        return NexoModelSettings.from(config.getConfigurationSection("nexo-model"));
+    }
+
     /** Modele ModelEngine na skrzynkach (sekcja "modelengine"). */
     public ModelEngineSettings getModelEngineSettings() {
         return ModelEngineSettings.from(config.getConfigurationSection("modelengine"));

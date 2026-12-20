@@ -16,6 +16,7 @@ import pl.dcplugins.crates.config.RaritiesConfig;
 import pl.dcplugins.crates.service.InputRequestService;
 import pl.dcplugins.crates.service.HologramManager;
 import pl.dcplugins.crates.service.CrateModelManager;
+import pl.dcplugins.crates.service.CrateNexoModelManager;
 import pl.dcplugins.crates.service.CrateEffectsManager;
 import pl.dcplugins.crates.model.AnimationType;
 import pl.dcplugins.crates.model.Crate;
@@ -50,6 +51,7 @@ public class CrateEditorGui extends AbstractCrateGui {
     private final ConfigManager configManager;
     private final HologramManager hologramManager;
     private final CrateModelManager crateModelManager;
+    private final CrateNexoModelManager nexoModelManager;
     private final CrateEffectsManager effectsManager;
     private final RaritiesConfig raritiesConfig;
     private final RewardPresentationService presentationService;
@@ -74,6 +76,7 @@ public class CrateEditorGui extends AbstractCrateGui {
     private final int slotOpenCommands;
     private final int slotOpenLimit;
     private final int slotModel;
+    private final int slotNexoModel;
     private final int slotHologramOffset;
     private final int slotEffects;
     private final int slotDelete;
@@ -87,12 +90,14 @@ public class CrateEditorGui extends AbstractCrateGui {
 
     public CrateEditorGui(GuiConfig guiConfig, MessagesManager messages, InputRequestService inputService,
                            CrateService crateService, ConfigManager configManager, HologramManager hologramManager,
-                           CrateModelManager crateModelManager, CrateEffectsManager effectsManager,
+                           CrateModelManager crateModelManager, CrateNexoModelManager nexoModelManager,
+                           CrateEffectsManager effectsManager,
                            RaritiesConfig raritiesConfig, RewardPresentationService presentationService,
                            Keys keys, KeyService keyService, Crate crate, Runnable onBack) {
         this.onBack = onBack;
         this.keyService = keyService;
         this.crateModelManager = crateModelManager;
+        this.nexoModelManager = nexoModelManager;
         this.effectsManager = effectsManager;
         this.guiConfig = guiConfig;
         this.messages = messages;
@@ -131,6 +136,7 @@ public class CrateEditorGui extends AbstractCrateGui {
         this.slotOpenCommands = section.getInt("slot-open-commands", 30);
         this.slotOpenLimit = section.getInt("slot-open-limit", 31);
         this.slotModel = section.getInt("slot-model", 12);
+        this.slotNexoModel = section.getInt("slot-nexo-model", 34);
         this.slotHologramOffset = section.getInt("slot-hologram-offset", 32);
         this.slotEffects = section.getInt("slot-effects", 33);
         this.slotDelete = section.getInt("slot-delete", 53);
@@ -185,6 +191,7 @@ public class CrateEditorGui extends AbstractCrateGui {
         renderOpenCommandsButton();
         renderOpenLimitButton();
         renderModelButton();
+        renderNexoModelButton();
         renderHologramOffsetButton();
         if (slotEffects >= 0) {
             inventory.setItem(slotEffects, button("slot-effects", Map.of(
@@ -265,6 +272,50 @@ public class CrateEditorGui extends AbstractCrateGui {
                 "status", status,
                 "idle", settings.idleAnimation().isEmpty() ? none : settings.idleAnimation(),
                 "open", settings.openAnimation().isEmpty() ? none : settings.openAnimation())));
+    }
+
+    /** Model Nexo (-1 w slot-nexo-model = przycisk ukryty). */
+    private void renderNexoModelButton() {
+        if (slotNexoModel < 0) return;
+        String model = crate.getNexoModelId() == null ? messages.raw("editor.value-not-set") : crate.getNexoModelId();
+        String status = nexoModelManager.available() ? messages.raw("editor.value-enabled") : messages.raw("editor.value-disabled");
+        inventory.setItem(slotNexoModel, button("slot-nexo-model", Map.of(
+                "value", model,
+                "yaw", String.valueOf(crate.getNexoModelYaw()),
+                "status", status)));
+    }
+
+    /** Klik - lista przedmiotów Nexo, SHIFT + klik - obrót, prawy klik - usunięcie modelu. */
+    private void handleNexoModelClick(ClickType click, Player player) {
+        if (click == ClickType.RIGHT) {
+            crate.setNexoModelId(null);
+            nexoModelChanged("editor.nexo-model-cleared", player);
+            renderNexoModelButton();
+        } else if (click == ClickType.SHIFT_LEFT) {
+            crate.setNexoModelYaw(crate.getNexoModelYaw() + nexoModelManager.settings().yawStep());
+            nexoModelChanged("editor.nexo-model-yaw-updated", player);
+            renderNexoModelButton();
+        } else if (!nexoModelManager.available()) {
+            messages.send(player, "editor.nexo-unavailable");
+        } else {
+            ModelSelectGui picker = new ModelSelectGui(new ModelSelectGui.Setup(guiConfig, messages, inputService,
+                    ModelSelectGui.Source.NEXO, nexoModelManager.modelIds(), crate.getNexoModelId(),
+                    nexoModelManager::item,
+                    model -> {
+                        crate.setNexoModelId(model);
+                        nexoModelChanged("editor.nexo-model-saved", player);
+                        refresh(player);
+                    },
+                    null, () -> refresh(player)));
+            player.openInventory(picker.getInventory());
+        }
+    }
+
+    /** Po zmianie modelu Nexo: zapis i postawienie modelu od nowa na wszystkich blokach skrzynki. */
+    private void nexoModelChanged(String messagePath, Player player) {
+        crateService.save(crate);
+        nexoModelManager.refreshCrate(crate.getId());
+        messages.send(player, messagePath);
     }
 
     /** Lista modeli ModelEngine: klik ustawia model, SHIFT + PPM otwiera listę jego animacji. */
@@ -618,6 +669,8 @@ public class CrateEditorGui extends AbstractCrateGui {
             } else {
                 openModelPicker(player);
             }
+        } else if (slot == slotNexoModel && slotNexoModel >= 0) {
+            handleNexoModelClick(event.getClick(), player);
         } else if (slot == slotEffects && slotEffects >= 0) {
             CrateEffectsGui effectsGui = new CrateEffectsGui(guiConfig, messages, crateService, effectsManager, inputService, crate,
                     () -> refresh(player));

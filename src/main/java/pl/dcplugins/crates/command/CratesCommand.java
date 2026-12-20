@@ -23,6 +23,7 @@ import pl.dcplugins.crates.gui.KeyListGui;
 import pl.dcplugins.crates.gui.MainMenuGui;
 import pl.dcplugins.crates.service.HologramManager;
 import pl.dcplugins.crates.service.CrateModelManager;
+import pl.dcplugins.crates.service.CrateNexoModelManager;
 import pl.dcplugins.crates.service.CrateEffectsManager;
 import pl.dcplugins.crates.model.Crate;
 import pl.dcplugins.crates.model.CrateKey;
@@ -50,6 +51,7 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
     private final RewardPresentationService presentationService;
     private final HologramManager hologramManager;
     private final CrateModelManager crateModelManager;
+    private final CrateNexoModelManager nexoModelManager;
     private final InputRequestService inputService;
     private final Keys keys;
     private final Runnable reloadAll;
@@ -61,12 +63,14 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
                           GuiConfig guiConfig, CrateService crateService, KeyService keyService, KeysConfig keysConfig,
                           RaritiesConfig raritiesConfig, RewardPresentationService presentationService,
                           HologramManager hologramManager, CrateModelManager crateModelManager,
+                          CrateNexoModelManager nexoModelManager,
                           CrateEffectsManager effectsManager,
                           InputRequestService inputService, Keys keys,
                           ResourcePackService packService, Runnable reloadAll) {
         this.packService = packService;
         this.effectsManager = effectsManager;
         this.crateModelManager = crateModelManager;
+        this.nexoModelManager = nexoModelManager;
         this.configManager = configManager;
         this.commandSettings = commandSettings;
         this.messages = messages;
@@ -189,7 +193,7 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
 
     private void openEditor(Player player, Crate crate) {
         CrateEditorGui editor = new CrateEditorGui(guiConfig, messages, inputService, crateService, configManager,
-                hologramManager, crateModelManager, effectsManager, raritiesConfig, presentationService, keys, keyService, crate,
+                hologramManager, crateModelManager, nexoModelManager, effectsManager, raritiesConfig, presentationService, keys, keyService, crate,
                 () -> openListForPlayer(player));
         player.openInventory(editor.getInventory());
     }

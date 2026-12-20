@@ -31,6 +31,7 @@ import pl.dcplugins.crates.integration.NexoTextureReader;
 import pl.dcplugins.crates.integration.PlaceholderApiHook;
 import pl.dcplugins.crates.model.CrateLocation;
 import pl.dcplugins.crates.service.CrateModelManager;
+import pl.dcplugins.crates.service.CrateNexoModelManager;
 import pl.dcplugins.crates.service.CrateEffectsManager;
 import pl.dcplugins.crates.listener.BlockInteractListener;
 import pl.dcplugins.crates.listener.InventoryListener;
@@ -63,6 +64,7 @@ public class Main extends JavaPlugin {
     private CrateService crateService;
     private HologramManager hologramManager;
     private CrateModelManager crateModelManager;
+    private CrateNexoModelManager nexoModelManager;
     private CrateEffectsManager effectsManager;
     private PluginLogger pluginLogger;
     private IconsConfig iconsConfig;
@@ -111,6 +113,7 @@ public class Main extends JavaPlugin {
 
         this.hologramManager = new HologramManager(this, configManager, messagesManager, crateService, placeholderApiHook);
         this.crateModelManager = new CrateModelManager(configManager, crateService, modelEngineHook, pluginLogger);
+        this.nexoModelManager = new CrateNexoModelManager(this, configManager, crateService, nexoHook);
         this.effectsManager = new CrateEffectsManager(this, configManager, crateService, presentationService,
                 crateOpenService);
         InputRequestService inputRequestService = new InputRequestService(this, messagesManager, configManager);
@@ -139,7 +142,7 @@ public class Main extends JavaPlugin {
 
         CratesCommand cratesCommand = new CratesCommand(
                 configManager, commandSettings, messagesManager, guiConfig, crateService, keyService, keysConfig,
-                raritiesConfig, presentationService, hologramManager, crateModelManager, effectsManager,
+                raritiesConfig, presentationService, hologramManager, crateModelManager, nexoModelManager, effectsManager,
                 inputRequestService, keys,
                 resourcePackService,
                 this::reloadAll
@@ -152,6 +155,7 @@ public class Main extends JavaPlugin {
             hologramManager.spawnAll();
             hologramManager.startAutoRefresh();
             crateModelManager.spawnAll();
+            nexoModelManager.start();
             effectsManager.start();
             logDetectedIntegrations(placeholderApiHook, modelEngineHook, nexoHook);
         });
@@ -164,6 +168,9 @@ public class Main extends JavaPlugin {
         }
         if (crateModelManager != null) {
             crateModelManager.removeAll();
+        }
+        if (nexoModelManager != null) {
+            nexoModelManager.stop();
         }
         if (effectsManager != null) {
             effectsManager.stop();
@@ -201,6 +208,7 @@ public class Main extends JavaPlugin {
         hologramManager.spawnAll();
         hologramManager.startAutoRefresh();
         respawnModels();
+        nexoModelManager.start();
         effectsManager.start();
         resourcePackService.rebuild();
     }

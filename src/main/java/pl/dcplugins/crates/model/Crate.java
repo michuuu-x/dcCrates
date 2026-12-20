@@ -33,6 +33,8 @@ public class Crate {
     private int openLimitAmount = 1; // ile otwarć dozwolonych w oknie cooldownu
     private String modelId = null; // model ModelEngine na bloku skrzynki; null = bez modelu
     private int modelYaw = 0; // obrót modelu w stopniach (0, 90, 180, 270)
+    private String nexoModelId; // przedmiot Nexo jako model na bloku (ItemDisplay)
+    private int nexoModelYaw = 0; // obrót modelu Nexo w stopniach
     private String modelIdleAnimation = null; // animacja bezczynności modelu; null = z config.yml
     private String modelOpenAnimation = null; // animacja otwarcia modelu; null = z config.yml
     private Vector hologramOffset = null; // przesunięcie hologramu; null = z config.yml
@@ -59,6 +61,23 @@ public class Crate {
 
     public void setModelId(String modelId) {
         this.modelId = modelId == null || modelId.isBlank() ? null : modelId;
+    }
+
+    /** ID przedmiotu Nexo pokazywanego jako model na bloku skrzynki albo {@code null}. */
+    public String getNexoModelId() {
+        return nexoModelId;
+    }
+
+    public void setNexoModelId(String nexoModelId) {
+        this.nexoModelId = nexoModelId == null || nexoModelId.isBlank() ? null : nexoModelId;
+    }
+
+    public int getNexoModelYaw() {
+        return nexoModelYaw;
+    }
+
+    public void setNexoModelYaw(int nexoModelYaw) {
+        this.nexoModelYaw = Math.floorMod(nexoModelYaw, 360);
     }
 
     public int getModelYaw() {

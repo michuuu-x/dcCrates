@@ -216,9 +216,28 @@ public final class RollCanvas {
         add(line, centerX - textWidth / 2, text.font(DEFAULT_FONT), textWidth);
     }
 
+    /**
+     * Tekst powiększoną czcionką nazwy ({@link NameFont}, {@code scale} > 1) albo zwykłą (1), wyśrodkowany na
+     * {@code centerX}. Powiększone znaki zaczynają się na górze linii i zajmują {@link NameFont#lines} linii w dół.
+     */
+    public void centeredText(int line, int centerX, Component text, String plain, int scale) {
+        if (scale <= 1) {
+            centeredText(line, centerX, text, plain, false);
+            return;
+        }
+        ensure(line + NameFont.lines(scale));
+        int textWidth = textWidth(plain, scale);
+        add(line, centerX - textWidth / 2, text.font(atlases.icons().nameFont()), textWidth);
+    }
+
     /** Szerokość tekstu zwykłą czcionką Minecrafta (przybliżona dla znaków spoza ASCII). */
     public int textWidth(String plain, boolean bold) {
         return atlases.icons().textWidth(plain, 1, bold);
+    }
+
+    /** Szerokość tekstu czcionką powiększoną {@code scale} razy. */
+    public int textWidth(String plain, int scale) {
+        return atlases.icons().textWidth(plain, Math.max(1, scale), false);
     }
 
     // ------------------------------------------------------------------ składanie
