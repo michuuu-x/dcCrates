@@ -3,7 +3,7 @@ version: 8
 
 # Flagi przedmiotu nagrody (ItemFlag). Kliknięcie flagi włącza / wyłącza ją na przedmiocie nagrody.
 title: "<black><bold>FLAGI PRZEDMIOTU" # Tytuł
-size: 27 # Rozmiar (wielokrotność 9)
+size: 36 # Rozmiar (wielokrotność 9)
 border-material: BLACK_STAINED_GLASS_PANE # Wypełnienie pustych slotów
 
 # Sloty flag (nazwa flagi z Paper API: slot). Slot -1 = flaga niewidoczna w menu.
@@ -15,20 +15,33 @@ flag-slots:
   HIDE_PLACED_ON: 14 # Ukrywa "Można postawić na" (tryb przygody)
   HIDE_STORED_ENCHANTS: 15 # Ukrywa zaklęcia zaklętej księgi
   HIDE_DYE: 16 # Ukrywa kolor farbowanej skórzanej zbroi
-  HIDE_ARMOR_TRIM: 17 # Ukrywa wykończenie zbroi
+  HIDE_ARMOR_TRIM: 19 # Ukrywa wykończenie zbroi (rząd niżej, pod HIDE_ENCHANTS)
+
+# Co robi flaga - placeholder <description> w flag-lore (brak wpisu = pusta linia)
+flag-descriptions:
+  HIDE_ENCHANTS: "Ukrywa zaklęcia przedmiotu" # Opis HIDE_ENCHANTS
+  HIDE_ATTRIBUTES: "Ukrywa atrybuty (obrażenia, prędkość ataku...)" # Opis HIDE_ATTRIBUTES
+  HIDE_UNBREAKABLE: "Ukrywa napis „Niezniszczalny”" # Opis HIDE_UNBREAKABLE
+  HIDE_DESTROYS: "Ukrywa „Może niszczyć” (tryb przygody)" # Opis HIDE_DESTROYS
+  HIDE_PLACED_ON: "Ukrywa „Można postawić na” (tryb przygody)" # Opis HIDE_PLACED_ON
+  HIDE_STORED_ENCHANTS: "Ukrywa zaklęcia zapisane w zaklętej księdze" # Opis HIDE_STORED_ENCHANTS
+  HIDE_DYE: "Ukrywa kolor farbowanej skórzanej zbroi" # Opis HIDE_DYE
+  HIDE_ARMOR_TRIM: "Ukrywa wykończenie zbroi" # Opis HIDE_ARMOR_TRIM
 
 flag-material-on: LIME_DYE # Przedmiot włączonej flagi
 flag-material-off: GRAY_DYE # Przedmiot wyłączonej flagi
 flag-name: "<#fcb138><bold><flag>" # Nazwa flagi (<flag> - nazwa flagi)
-flag-lore: # Opis flagi (<status> - status-on / status-off)
+flag-lore: # Opis flagi (<description> - z flag-descriptions, <status> - status-on / status-off)
+  - "<gray><description>"
+  - ""
   - "<dark_gray>•</dark_gray> <white>Status<dark_gray>:</dark_gray> <status>"
   - ""
   - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby przełączyć"
 status-on: "<color:#05fa11>Włączona" # Tekst statusu włączonej flagi
 status-off: "<color:#f01f1f>Wyłączona" # Tekst statusu wyłączonej flagi
 
-back-slot: 22 # Slot przycisku powrotu
+back-slot: 31 # Slot przycisku powrotu
 back-item-material: ARROW # Przedmiot przycisku powrotu
 back-item-name: "<white>⏴ Powrót" # Nazwa przycisku powrotu
 
-main-menu-slot: 18 # Slot przycisku powrotu do menu głównego edytora (-1 = bez przycisku; wygląd w global.yml)
+main-menu-slot: 27 # Slot przycisku powrotu do menu głównego edytora (-1 = bez przycisku; wygląd w global.yml)

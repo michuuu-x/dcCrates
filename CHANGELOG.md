@@ -4,7 +4,27 @@ Wszystkie znaczące zmiany w tym projekcie będą dokumentowane w tym pliku.
 
 ## [Unreleased]
 
-Ukończone zadania od ostatniej wersji: 1/3
+Ukończone zadania od ostatniej wersji: 2/3
+
+### fix (układ menu flag przedmiotu)
+- Ostatnia flaga (`HIDE_ARMOR_TRIM`) stała na prawej ramce menu. Menu ma teraz 4 rzędy (`size: 36`): 7 flag w drugim rzędzie, `HIDE_ARMOR_TRIM` w trzecim pod `HIDE_ENCHANTS` (slot 19), powrót w slocie 31, menu główne w 27. Migracja menu do wersji 13 przestawia niezmieniony przez admina układ.
+
+### fix (efekty na środku bloku)
+- Cząsteczki i krążące nagrody były wyśrodkowane na rogu bloku skrzyni zamiast na jego środku (środek bloku przesuwany o pół bloku dwa razy). Teraz są na środku.
+
+### build
+- **Wersja `0.1.0-b15`** (3 ukończone zadania od `0.1.0-b14`). Jar: `build/libs/dcCrates-0.1.0-b15.jar`.
+
+### feat (opisy flag przedmiotu)
+- Menu „Flagi przedmiotu” pokazuje w opisie każdej flagi, co ona robi (nowe `flag-descriptions` i placeholder `<description>` w `menus/item-flags.yml`; migracja menu do wersji 12 dopisuje go do niezmienionego `flag-lore`).
+
+### feat (wartości tylko w oknach dialogowych)
+- Edytory nie pytają już o wartości na czacie: tekst i liczby wpisuje się w natywnym oknie dialogowym z polem tekstowym i przyciskami „Zapisz” / „Anuluj” (Esc = anuluj, wraca menu). Przy złej liczbie okno otwiera się ponownie z wpisanym tekstem.
+- Zamiast przeklikiwania przycisku (klik = następny, prawy = poprzedni) kliknięcie otwiera okno wyboru z przyciskiem każdej opcji: kształt i cząsteczka efektów, tryb animacji, wagi rzadkości (z opcją „domyślny (z config.yml)”) oraz typ nagrody. Liczbę krążących nagród ustawia się suwakiem.
+- `config.yml`: nowa sekcja `input-dialog` (`width`, `max-length`, `choice-columns`, `choice-button-width`, `lifetime-minutes`).
+- `messages.yml` (wersja 3): nowe teksty okna w `input` (`title`, `label`, `save-button`, `choice-option`, `choice-current`, `range-format`, `prompt-*`), pytania `editor.prompt-*` bez `<prefix>` (migracja usuwa go sama), usunięte `input.prompt-hint`.
+- Menu (wersja 12): opisy przycisków „żeby wybrać” zamiast „następny / poprzedni / żeby przełączyć” (migracja podmienia niezmienione linie).
+- Usunięta komenda `/crates cancelinput` i nieużywana klasa `PaperNativeDialogInput`.
 
 ### feat (płynna animacja WORLD)
 - Animacja WORLD przepisana: zamiast przedmiotów, które stały w miejscu i przeskakiwały na inne, taśma przedmiotów płynnie przesuwa się w bok (wygładzony teleport co klatkę) i łagodnie zwalnia (ease-out), aż na środku zatrzyma się nagroda.

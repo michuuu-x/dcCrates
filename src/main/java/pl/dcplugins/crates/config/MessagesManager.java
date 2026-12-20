@@ -29,7 +29,9 @@ import java.util.Map;
  */
 public class MessagesManager {
 
-    private static final int CURRENT_VERSION = 2;
+    private static final int CURRENT_VERSION = 3;
+    private static final String OLD_CANCEL_BUTTON =
+            "<dark_gray>[</dark_gray><color:#f01f1f><bold>ANULUJ</bold></color><dark_gray>]</dark_gray>";
     private static final String PREFIX_TAG = "<prefix>";
     private static final String ERROR_PREFIX_TAG = "<error-prefix>";
     private static final String OLD_DEFAULT_PREFIX = "<color:#05fa11>[dcCrates]</color> <gray>";
@@ -69,6 +71,10 @@ public class MessagesManager {
                 changed = true;
             }
         }
+        if (config.getInt("version", 0) < 3) {
+            migrateToV3();
+            changed = true;
+        }
         changed |= YamlUpdater.addMissing(plugin, "messages.yml", config);
         if (config.getInt("version", 0) < CURRENT_VERSION) {
             config.set("version", CURRENT_VERSION);
@@ -76,6 +82,28 @@ public class MessagesManager {
         }
         if (changed) {
             save();
+        }
+    }
+
+    /**
+     * v2 -> v3: wartości wpisuje się w oknie dialogowym zamiast na czacie. Pytania edytora tracą
+     * {@code <prefix>} (to opis w oknie), znika podpowiedź czatu, a stary przycisk "[ANULUJ]" dostaje
+     * wygląd przycisku okna.
+     */
+    private void migrateToV3() {
+        ConfigurationSection editor = config.getConfigurationSection("editor");
+        if (editor != null) {
+            for (String key : editor.getKeys(false)) {
+                String text = editor.getString(key);
+                if (!editor.isString(key) || text == null || !text.startsWith(PREFIX_TAG)) continue;
+                if (key.startsWith("prompt-") || (key.startsWith("set-") && key.endsWith("-title"))) {
+                    editor.set(key, text.substring(PREFIX_TAG.length()));
+                }
+            }
+        }
+        config.set("input.prompt-hint", null);
+        if (OLD_CANCEL_BUTTON.equals(config.getString("input.cancel-button"))) {
+            config.set("input.cancel-button", null); // addMissing wstawi nowy domyślny
         }
     }
 

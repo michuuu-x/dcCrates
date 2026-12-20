@@ -167,6 +167,15 @@ key-template:
     - ""
     - "<gradient:#FF6E1B:#FFAC27>Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>na skrzynię, żeby ją otworzyć"
 
+# Okna dialogowe, w których edytory pytają o wartości (nazwa, szansa, kształt, cząsteczka...)
+# Teksty okien: sekcja "input" w messages.yml
+input-dialog:
+  width: 300 # Szerokość pola tekstowego, suwaka i opisu (1-1024 px)
+  max-length: 256 # Najwięcej znaków w polu
+  choice-columns: 2 # Przyciski opcji w jednym rzędzie okna wyboru
+  choice-button-width: 150 # Szerokość przycisku opcji (1-1024 px)
+  lifetime-minutes: 10 # Po ilu minutach przyciski niezamkniętego okna przestają działać
+
 # Formatowanie liczb w GUI i wiadomościach
 number-formatting:
   # modes:

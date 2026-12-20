@@ -1,122 +1,202 @@
 package pl.dcplugins.crates.service;
 
-import io.papermc.paper.event.player.AsyncChatEvent;
+import io.papermc.paper.dialog.Dialog;
+import io.papermc.paper.registry.data.dialog.ActionButton;
+import io.papermc.paper.registry.data.dialog.DialogBase;
+import io.papermc.paper.registry.data.dialog.action.DialogAction;
+import io.papermc.paper.registry.data.dialog.action.DialogActionCallback;
+import io.papermc.paper.registry.data.dialog.body.DialogBody;
+import io.papermc.paper.registry.data.dialog.input.DialogInput;
+import io.papermc.paper.registry.data.dialog.type.DialogType;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.event.ClickCallback;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
-import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
-import org.jetbrains.annotations.Nullable;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.jetbrains.annotations.Nullable;
+import pl.dcplugins.crates.config.ConfigManager;
 import pl.dcplugins.crates.config.MessagesManager;
 import pl.dcplugins.crates.util.TextUtil;
 
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 /**
- * Obsługuje pobieranie wartości od gracza (nazwa, szansa, ilość, tekst hologramu itd.)
- * podczas edycji skrzynek/kluczy w GUI.
- * <p>
- * Domyślnie zaimplementowano to na czacie (niezawodne, działa na każdej wersji Paper).
- * Zobacz {@code gui/PaperNativeDialogInput.java} - tam znajduje się referencyjna
- * implementacja z natywnym Paper Dialog API (Minecraft "dialogs"), którą można podłączyć
- * zamiast tej klasy. Jej dokładne sygnatury metod należy zweryfikować z aktualnym
- * Javadoc Paper dla wersji 1.21.11, ponieważ ten fragment API zmieniał się między snapshotami.
+ * Pobiera wartości od gracza podczas edycji skrzynek/kluczy w GUI - wyłącznie przez natywne
+ * okna dialogowe Paper (nigdy przez czat ani przeklikiwanie przycisku):
+ * <ul>
+ *     <li>{@link #requestText} / {@link #requestNumber} - pole tekstowe z przyciskami "Zapisz" / "Anuluj",</li>
+ *     <li>{@link #requestChoice} - przycisk na każdą opcję, kliknięcie od razu ją wybiera,</li>
+ *     <li>{@link #requestRange} - suwak liczby całkowitej z przyciskami "Zapisz" / "Anuluj".</li>
+ * </ul>
+ * "Anuluj" (albo Esc) wraca do menu, z którego padło pytanie. Wybrana wartość trafia do callbacku
+ * na głównym wątku; callback sam otwiera menu ponownie.
  */
-public class InputRequestService implements Listener {
+public class InputRequestService {
+
+    /** Id opcji "domyślny (z config.yml)" w oknach wyboru. */
+    public static final String DEFAULT_CHOICE = "";
+    private static final String INPUT_KEY = "value";
 
     private final JavaPlugin plugin;
     private final MessagesManager messages;
-    private final String cancelCommand;
-    private final Map<UUID, PendingInput> pending = new ConcurrentHashMap<>();
+    private final ConfigManager config;
 
-    /** @param commandName nazwa głównej komendy z command-settings.yml (przycisk "Anuluj") */
-    public InputRequestService(JavaPlugin plugin, MessagesManager messages, String commandName) {
+    /** Opcja okna wyboru: {@code id} trafia do callbacku, {@code label} (MiniMessage) jest na przycisku. */
+    public record Choice(String id, String label) {
+    }
+
+    public InputRequestService(JavaPlugin plugin, MessagesManager messages, ConfigManager config) {
         this.plugin = plugin;
         this.messages = messages;
-        this.cancelCommand = "/" + commandName + " cancelinput";
-        Bukkit.getPluginManager().registerEvents(this, plugin);
+        this.config = config;
     }
 
     public void requestText(Player player, String promptRaw, Consumer<String> onInput) {
-        pending.put(player.getUniqueId(), new PendingInput(onInput, null, openMenu(player)));
-        player.closeInventory();
-        player.sendMessage(prompt(promptRaw));
+        Inventory menu = takeMenu(player);
+        showText(player, promptRaw, "", menu, onInput);
     }
 
     public void requestNumber(Player player, String promptRaw, Consumer<Double> onInput) {
-        pending.put(player.getUniqueId(), new PendingInput(null, onInput, openMenu(player)));
-        player.closeInventory();
-        player.sendMessage(prompt(promptRaw));
+        Inventory menu = takeMenu(player);
+        showText(player, promptRaw, "", menu, new NumberHandler(player, promptRaw, menu, onInput));
     }
 
-    private Component prompt(String promptRaw) {
-        Component cancel = TextUtil.parse(messages.raw("input.cancel-button"))
-                .clickEvent(ClickEvent.runCommand(cancelCommand));
-        return TextUtil.parse(promptRaw)
-                .append(Component.newline())
-                .append(TextUtil.parse(messages.raw("input.prompt-hint")).append(cancel));
-    }
-
-    public void cancel(Player player) {
-        PendingInput input = pending.remove(player.getUniqueId());
-        if (input != null) reopen(player, input);
-    }
-
-    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
-    public void onChat(AsyncChatEvent event) {
-        UUID uuid = event.getPlayer().getUniqueId();
-        PendingInput input = pending.get(uuid);
-        if (input == null) {
-            return;
+    /** Okno z przyciskiem na każdą opcję; aktualna ({@code currentId}) ma wyróżniony wygląd. */
+    public void requestChoice(Player player, String promptRaw, List<Choice> choices, @Nullable String currentId,
+                              Consumer<String> onPick) {
+        Inventory menu = takeMenu(player);
+        int width = config.getInputDialogChoiceButtonWidth();
+        List<ActionButton> buttons = new ArrayList<>();
+        for (Choice choice : choices) {
+            String format = messages.raw(choice.id().equals(currentId) ? "input.choice-current" : "input.choice-option");
+            Component label = TextUtil.parse(format, Map.of("option", choice.label()));
+            buttons.add(button(label, width, (response, audience) -> onMain(() -> onPick.accept(choice.id()))));
         }
-        event.setCancelled(true);
-        String message = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
-                .serialize(event.message());
+        int columns = Math.clamp(config.getInputDialogChoiceColumns(), 1, Math.max(1, buttons.size()));
+        player.showDialog(Dialog.create(factory -> factory.empty()
+                .base(base(promptRaw, List.of()))
+                .type(DialogType.multiAction(buttons)
+                        .exitAction(cancelButton(player, menu))
+                        .columns(columns)
+                        .build())));
+    }
 
-        Bukkit.getScheduler().runTask(plugin, () -> {
-            pending.remove(uuid);
-            Player player = event.getPlayer();
-
-            if (message.equalsIgnoreCase("anuluj") || message.equalsIgnoreCase("cancel")) {
-                messages.send(player, "input.cancelled");
-                reopen(player, input);
-                return;
-            }
-
-            if (input.textConsumer() != null) {
-                input.textConsumer().accept(message);
-                return;
-            }
-            if (input.numberConsumer() != null) {
-                try {
-                    double value = Double.parseDouble(message.replace(",", "."));
-                    input.numberConsumer().accept(value);
-                } catch (NumberFormatException ex) {
-                    messages.send(player, "input.invalid-number");
-                    reopen(player, input);
-                }
-            }
+    /** Suwak liczby całkowitej od {@code min} do {@code max}. */
+    public void requestRange(Player player, String promptRaw, int min, int max, int initial, Consumer<Integer> onInput) {
+        Inventory menu = takeMenu(player);
+        DialogInput slider = DialogInput.numberRange(INPUT_KEY, messages.get("input.label"), min, Math.max(min, max))
+                .width(config.getInputDialogWidth())
+                .step(1f)
+                .initial((float) Math.clamp(initial, min, Math.max(min, max)))
+                .labelFormat(messages.raw("input.range-format"))
+                .build();
+        ActionButton save = button(messages.get("input.save-button"), 0, (response, audience) -> {
+            Float value = response.getFloat(INPUT_KEY);
+            onMain(() -> onInput.accept(value == null ? initial : Math.round(value)));
         });
+        player.showDialog(Dialog.create(factory -> factory.empty()
+                .base(base(promptRaw, List.of(slider)))
+                .type(DialogType.confirmation(save, cancelButton(player, menu)))));
     }
 
-    /** Menu otwarte w chwili pytania (wraca po anulowaniu albo złej liczbie) albo {@code null}. */
-    private static @Nullable Inventory openMenu(Player player) {
+    private void showText(Player player, String promptRaw, String initial, @Nullable Inventory menu,
+                          Consumer<String> onValue) {
+        DialogInput field = DialogInput.text(INPUT_KEY, messages.get("input.label"))
+                .width(config.getInputDialogWidth())
+                .initial(initial)
+                .maxLength(config.getInputDialogMaxLength())
+                .build();
+        ActionButton save = button(messages.get("input.save-button"), 0, (response, audience) -> {
+            String value = response.getText(INPUT_KEY);
+            onMain(() -> onValue.accept(value == null ? "" : value));
+        });
+        player.showDialog(Dialog.create(factory -> factory.empty()
+                .base(base(promptRaw, List.of(field)))
+                .type(DialogType.confirmation(save, cancelButton(player, menu)))));
+    }
+
+    private DialogBase base(String promptRaw, List<DialogInput> inputs) {
+        return DialogBase.builder(messages.get("input.title"))
+                .canCloseWithEscape(true)
+                .pause(false)
+                .afterAction(DialogBase.DialogAfterAction.CLOSE)
+                .body(List.of(DialogBody.plainMessage(TextUtil.parse(promptRaw), config.getInputDialogWidth())))
+                .inputs(inputs)
+                .build();
+    }
+
+    /** "Anuluj" - też akcja wyjścia, wykonywana po Esc. */
+    private ActionButton cancelButton(Player player, @Nullable Inventory menu) {
+        return button(messages.get("input.cancel-button"), 0, (response, audience) -> onMain(() -> {
+            messages.send(player, "input.cancelled");
+            reopen(player, menu);
+        }));
+    }
+
+    /** @param width szerokość przycisku; 0 = domyślna */
+    private ActionButton button(Component label, int width, DialogActionCallback callback) {
+        ClickCallback.Options options = ClickCallback.Options.builder()
+                .uses(1)
+                .lifetime(Duration.ofMinutes(config.getInputDialogLifetimeMinutes()))
+                .build();
+        ActionButton.Builder builder = ActionButton.builder(label)
+                .action(DialogAction.customClick(callback, options));
+        if (width > 0) builder.width(width);
+        return builder.build();
+    }
+
+    private void onMain(Runnable task) {
+        if (Bukkit.isPrimaryThread()) {
+            task.run();
+        } else {
+            Bukkit.getScheduler().runTask(plugin, task);
+        }
+    }
+
+    /** Zamyka menu otwarte w chwili pytania i zwraca je (wraca po anulowaniu) albo {@code null}. */
+    private static @Nullable Inventory takeMenu(Player player) {
         Inventory top = player.getOpenInventory().getTopInventory();
-        return top.getHolder() != null && top.getType() != InventoryType.CRAFTING ? top : null;
+        Inventory menu = top.getHolder() != null && top.getType() != InventoryType.CRAFTING ? top : null;
+        player.closeInventory();
+        return menu;
     }
 
-    private static void reopen(Player player, PendingInput input) {
-        if (input.menu() != null && player.isOnline()) player.openInventory(input.menu());
+    private static void reopen(Player player, @Nullable Inventory menu) {
+        if (menu != null && player.isOnline()) player.openInventory(menu);
     }
 
-    private record PendingInput(Consumer<String> textConsumer, Consumer<Double> numberConsumer, @Nullable Inventory menu) {
+    /** Parsuje liczbę; przy błędzie pokazuje okno jeszcze raz z wpisanym tekstem. */
+    private final class NumberHandler implements Consumer<String> {
+        private final Player player;
+        private final String promptRaw;
+        private final @Nullable Inventory menu;
+        private final Consumer<Double> onInput;
+
+        private NumberHandler(Player player, String promptRaw, @Nullable Inventory menu, Consumer<Double> onInput) {
+            this.player = player;
+            this.promptRaw = promptRaw;
+            this.menu = menu;
+            this.onInput = onInput;
+        }
+
+        @Override
+        public void accept(String raw) {
+            double value;
+            try {
+                value = Double.parseDouble(raw.trim().replace(",", "."));
+                if (!Double.isFinite(value)) throw new NumberFormatException();
+            } catch (NumberFormatException ex) {
+                messages.send(player, "input.invalid-number");
+                showText(player, promptRaw, raw, menu, this);
+                return;
+            }
+            onInput.accept(value);
+        }
     }
 }

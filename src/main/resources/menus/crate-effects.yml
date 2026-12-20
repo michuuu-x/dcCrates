@@ -32,9 +32,7 @@ slot-shape-lore:
   - "<dark_gray>•</dark_gray> <white>RING, HELIX, SPIRAL, SPHERE,"
   - "<dark_gray>•</dark_gray> <white>PULSAR, BEACON, VORTEX, CUBE"
   - ""
-  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>następny kształt"
-  - "<gradient:#FF6E1B:#FFAC27>Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>poprzedni kształt"
-  - "<gradient:#FF6E1B:#FFAC27>SHIFT + Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>z config.yml"
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby wybrać kształt"
 
 # Cząsteczka (<value>, <source>); lista do wyboru - effects.particles.types w config.yml
 slot-particle: 12
@@ -44,9 +42,7 @@ slot-particle-lore:
   - "<dark_gray>•</dark_gray> <white>Aktualna<dark_gray>:</dark_gray> <#fcb138><value>"
   - "<dark_gray>•</dark_gray> <white>Źródło<dark_gray>:</dark_gray> <source>"
   - ""
-  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>następna cząsteczka"
-  - "<gradient:#FF6E1B:#FFAC27>Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>poprzednia cząsteczka"
-  - "<gradient:#FF6E1B:#FFAC27>SHIFT + Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>z config.yml"
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby wybrać cząsteczkę"
 
 # Włącznik krążących nagród (<status>)
 slot-rewards: 14
@@ -69,8 +65,7 @@ slot-rewards-count-lore:
   - "<dark_gray>•</dark_gray> <white>Aktualnie<dark_gray>:</dark_gray> <#fcb138><value> <dark_gray>/</dark_gray> <white><max>"
   - "<dark_gray>•</dark_gray> <white>Źródło<dark_gray>:</dark_gray> <source>"
   - ""
-  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby dodać"
-  - "<gradient:#FF6E1B:#FFAC27>Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>żeby odjąć"
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby ustawić liczbę"
   - "<gradient:#FF6E1B:#FFAC27>SHIFT + Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>z config.yml"
 
 # Powrót do edytora skrzynki

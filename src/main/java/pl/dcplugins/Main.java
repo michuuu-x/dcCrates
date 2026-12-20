@@ -112,7 +112,7 @@ public class Main extends JavaPlugin {
         this.crateModelManager = new CrateModelManager(configManager, crateService, modelEngineHook, pluginLogger);
         this.effectsManager = new CrateEffectsManager(this, configManager, crateService, presentationService,
                 crateOpenService);
-        InputRequestService inputRequestService = new InputRequestService(this, messagesManager, commandSettings.getName());
+        InputRequestService inputRequestService = new InputRequestService(this, messagesManager, configManager);
 
         // Animacja ROLL: paczka zasobów (budowana od razu, żeby okno miało atlasy) i okna dialogowe
         this.resourcePackService = new ResourcePackService(this, configManager, iconsConfig, rollMenuConfig, pluginLogger);

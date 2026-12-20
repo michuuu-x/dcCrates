@@ -34,7 +34,7 @@ slot-type-lore:
   - "<dark_gray>•</dark_gray> <#fcb138>ITEM <dark_gray>-</dark_gray> <white>daje przedmiot"
   - "<dark_gray>•</dark_gray> <#fcb138>COMMAND <dark_gray>-</dark_gray> <white>wykonuje komendy"
   - ""
-  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby przełączyć"
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby wybrać"
 
 # Szansa (<value>)
 slot-chance: 11

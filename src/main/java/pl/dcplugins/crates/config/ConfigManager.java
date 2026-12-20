@@ -269,6 +269,29 @@ public class ConfigManager {
         return Math.max(0, config.getInt("quick-open.max-amount", 0));
     }
 
+    /** Szerokość pola tekstowego okna wprowadzania wartości (1-1024 px). */
+    public int getInputDialogWidth() {
+        return Math.clamp(config.getInt("input-dialog.width", 300), 1, 1024);
+    }
+
+    public int getInputDialogMaxLength() {
+        return Math.max(1, config.getInt("input-dialog.max-length", 256));
+    }
+
+    /** Przyciski opcji w jednym rzędzie okna wyboru. */
+    public int getInputDialogChoiceColumns() {
+        return Math.max(1, config.getInt("input-dialog.choice-columns", 2));
+    }
+
+    /** Szerokość przycisku opcji w oknie wyboru (1-1024 px). */
+    public int getInputDialogChoiceButtonWidth() {
+        return Math.clamp(config.getInt("input-dialog.choice-button-width", 150), 1, 1024);
+    }
+
+    public int getInputDialogLifetimeMinutes() {
+        return Math.max(1, config.getInt("input-dialog.lifetime-minutes", 10));
+    }
+
     public double getMassOpenSoundTickVolume() {
         return config.getDouble("mass-open.sound-tick-volume", 0.5);
     }

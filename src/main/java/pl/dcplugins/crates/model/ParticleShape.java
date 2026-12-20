@@ -40,16 +40,4 @@ public enum ParticleShape {
             return null;
         }
     }
-
-    /** Następny kształt w kolejności (przełączanie w menu efektów). */
-    public ParticleShape next() {
-        ParticleShape[] all = values();
-        return all[(ordinal() + 1) % all.length];
-    }
-
-    /** Poprzedni kształt w kolejności. */
-    public ParticleShape previous() {
-        ParticleShape[] all = values();
-        return all[(ordinal() - 1 + all.length) % all.length];
-    }
 }

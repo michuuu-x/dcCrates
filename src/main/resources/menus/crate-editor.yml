@@ -90,7 +90,7 @@ slot-animation-type-lore:
   - "<dark_gray>•</dark_gray> <#fcb138>WORLD <dark_gray>-</dark_gray> <white>ruletka nad blokiem"
   - "<dark_gray>•</dark_gray> <#fcb138>ROLL <dark_gray>-</dark_gray> <white>pasek slotów w oknie"
   - ""
-  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby przełączyć"
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby wybrać"
 
 # Wagi rzadkości (<value>)
 slot-rarity-weights: 24
@@ -103,7 +103,7 @@ slot-rarity-weights-lore:
   - "<dark_gray>•</dark_gray> <white>potem nagroda w jej obrębie."
   - "<dark_gray>•</dark_gray> <#fcb138>Wyłączone <dark_gray>-</dark_gray> <white>wprost wg szansy."
   - ""
-  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby przełączyć"
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby wybrać"
 
 # Powiązanie wskazanego bloku
 slot-block-bind: 21

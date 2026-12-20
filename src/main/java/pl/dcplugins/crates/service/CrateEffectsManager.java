@@ -95,10 +95,10 @@ public class CrateEffectsManager {
         for (CrateLocation location : crateService.getAllLocations()) {
             Crate crate = crateService.get(location.getCrateId());
             if (crate == null || (!crate.isParticlesEnabled() && !crate.isRewardsDisplayEnabled())) continue;
-            Location block = crateService.toBukkitLocation(location);
-            if (block == null || block.getWorld() == null
-                    || !block.getWorld().isChunkLoaded(block.getBlockX() >> 4, block.getBlockZ() >> 4)) continue;
-            Location base = block.clone().add(0.5, 0, 0.5);
+            // Już środek bloku w poziomie (x + 0.5, z + 0.5) - bez ponownego dodawania 0.5
+            Location base = crateService.toBukkitLocation(location);
+            if (base == null || base.getWorld() == null
+                    || !base.getWorld().isChunkLoaded(base.getBlockX() >> 4, base.getBlockZ() >> 4)) continue;
             if (!playerNearby(base)) continue;
 
             if (crate.isParticlesEnabled() && tick % settings.particleIntervalTicks() == 0) {
@@ -106,7 +106,7 @@ public class CrateEffectsManager {
             }
             // Na czas animacji WORLD nad tym blokiem krążące nagrody znikają, żeby nie nachodziły na ruletkę
             if (crate.isRewardsDisplayEnabled() && !crate.getRewards().isEmpty()
-                    && !crateOpenService.isWorldAnimationRunning(block)) {
+                    && !crateOpenService.isWorldAnimationRunning(base)) {
                 active.add(location.key());
                 orbits.computeIfAbsent(location.key(), key -> new RewardOrbit(crate.getId())).update(crate, base);
             }

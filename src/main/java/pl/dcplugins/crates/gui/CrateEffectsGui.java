@@ -14,6 +14,7 @@ import pl.dcplugins.crates.model.Crate;
 import pl.dcplugins.crates.model.ParticleShape;
 import pl.dcplugins.crates.service.CrateEffectsManager;
 import pl.dcplugins.crates.service.CrateService;
+import pl.dcplugins.crates.service.InputRequestService;
 import pl.dcplugins.crates.util.ItemBuilder;
 import pl.dcplugins.crates.util.TextUtil;
 
@@ -32,6 +33,7 @@ public class CrateEffectsGui extends AbstractCrateGui {
     private final MessagesManager messages;
     private final CrateService crateService;
     private final CrateEffectsManager effectsManager;
+    private final InputRequestService inputService;
     private final Crate crate;
     private final Runnable onBack;
 
@@ -43,11 +45,13 @@ public class CrateEffectsGui extends AbstractCrateGui {
     private final int slotBack;
 
     public CrateEffectsGui(GuiConfig guiConfig, MessagesManager messages, CrateService crateService,
-                           CrateEffectsManager effectsManager, Crate crate, Runnable onBack) {
+                           CrateEffectsManager effectsManager, InputRequestService inputService,
+                           Crate crate, Runnable onBack) {
         this.guiConfig = guiConfig;
         this.messages = messages;
         this.crateService = crateService;
         this.effectsManager = effectsManager;
+        this.inputService = inputService;
         this.crate = crate;
         this.onBack = onBack;
 
@@ -146,13 +150,27 @@ public class CrateEffectsGui extends AbstractCrateGui {
             crate.setParticlesEnabled(!crate.isParticlesEnabled());
             changed(player, "editor.effects-particles-updated");
         } else if (slot == slotShape) {
-            ParticleShape current = effectsManager.shapeFor(crate);
-            crate.setParticleShape(click == ClickType.SHIFT_RIGHT ? null
-                    : click.isRightClick() ? current.previous() : current.next());
-            changed(player, "editor.effects-shape-updated");
+            List<InputRequestService.Choice> choices = withDefault();
+            for (ParticleShape shape : ParticleShape.values()) {
+                choices.add(new InputRequestService.Choice(shape.name(), shape.name()));
+            }
+            String current = crate.getParticleShape() == null ? InputRequestService.DEFAULT_CHOICE
+                    : effectsManager.shapeFor(crate).name();
+            inputService.requestChoice(player, messages.raw("input.prompt-shape"), choices, current, id -> {
+                crate.setParticleShape(id.equals(InputRequestService.DEFAULT_CHOICE) ? null : ParticleShape.fromString(id));
+                changed(player, "editor.effects-shape-updated");
+            });
         } else if (slot == slotParticle) {
-            crate.setParticle(click == ClickType.SHIFT_RIGHT ? null : cycleParticle(click.isRightClick() ? -1 : 1).name());
-            changed(player, "editor.effects-particle-updated");
+            List<InputRequestService.Choice> choices = withDefault();
+            for (Particle particle : effectsManager.settings().particleTypes()) {
+                choices.add(new InputRequestService.Choice(particle.name(), particle.name()));
+            }
+            String current = EffectsSettings.parseParticle(crate.getParticle()) == null ? InputRequestService.DEFAULT_CHOICE
+                    : effectsManager.particleFor(crate).name();
+            inputService.requestChoice(player, messages.raw("input.prompt-particle"), choices, current, id -> {
+                crate.setParticle(id.equals(InputRequestService.DEFAULT_CHOICE) ? null : id);
+                changed(player, "editor.effects-particle-updated");
+            });
         } else if (slot == slotRewards) {
             if (!crate.isRewardsDisplayEnabled() && crate.getRewards().isEmpty()) {
                 messages.send(player, "editor.effects-rewards-empty");
@@ -161,26 +179,33 @@ public class CrateEffectsGui extends AbstractCrateGui {
             crate.setRewardsDisplayEnabled(!crate.isRewardsDisplayEnabled());
             changed(player, "editor.effects-rewards-updated");
         } else if (slot == slotRewardsCount) {
+            if (click == ClickType.SHIFT_RIGHT) {
+                crate.setRewardsDisplayCount(-1);
+                changed(player, "editor.effects-rewards-count-updated");
+                return;
+            }
             int max = effectsManager.settings().rewardsMaxCount();
-            int current = effectsManager.rewardsCountFor(crate);
-            crate.setRewardsDisplayCount(click == ClickType.SHIFT_RIGHT ? -1
-                    : Math.clamp(current + (click.isRightClick() ? -1 : 1), 1, max));
-            changed(player, "editor.effects-rewards-count-updated");
+            inputService.requestRange(player, messages.raw("input.prompt-rewards-count"), 1, max,
+                    effectsManager.rewardsCountFor(crate), value -> {
+                        crate.setRewardsDisplayCount(Math.clamp(value, 1, Math.max(1, max)));
+                        changed(player, "editor.effects-rewards-count-updated");
+                    });
         }
     }
 
-    /** Następna / poprzednia cząsteczka z listy effects.particles.types. */
-    private Particle cycleParticle(int direction) {
-        List<Particle> types = effectsManager.settings().particleTypes();
-        int index = types.indexOf(effectsManager.particleFor(crate));
-        int next = index < 0 ? 0 : Math.floorMod(index + direction, types.size());
-        return types.get(next);
+    /** Lista opcji okna wyboru zaczynająca się od "domyślny (z config.yml)". */
+    private List<InputRequestService.Choice> withDefault() {
+        List<InputRequestService.Choice> choices = new ArrayList<>();
+        choices.add(new InputRequestService.Choice(InputRequestService.DEFAULT_CHOICE, messages.raw("editor.value-default")));
+        return choices;
     }
 
+    /** Zapisuje zmianę i odświeża menu; otwiera je ponownie, gdy zamknęło je okno dialogowe. */
     private void changed(Player player, String messagePath) {
         crateService.save(crate);
         effectsManager.refreshCrate(crate.getId());
         messages.send(player, messagePath);
         render();
+        if (player.getOpenInventory().getTopInventory() != inventory) player.openInventory(inventory);
     }
 }

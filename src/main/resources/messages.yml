@@ -1,5 +1,5 @@
 # Wersja pliku - nie edytuj, służy do automatycznej migracji
-version: 2
+version: 3
 
 # Każda wiadomość to sekcja z kanałami (pomiń klucz, aby nie używać kanału):
 #   message       - linia na czacie (prefix dodawany automatycznie, chyba że linia ma <prefix> lub <error-prefix>)
@@ -156,12 +156,12 @@ rarity:
     message: "<error-prefix><yellow>Brak zdefiniowanych rzadkości w <white>rarities.yml</white>."
 
 editor:
-  # Tytuły/prompty wprowadzania wartości (zwykłe teksty, wysyłane z przyciskiem "Anuluj")
-  set-name-title: "<prefix><yellow>Podaj nową nazwę<dark_gray>:</dark_gray>" # Prompt - nazwa
-  set-chance-title: "<prefix><yellow>Podaj szansę <dark_gray>(</dark_gray>%<dark_gray>):</dark_gray>" # Prompt - szansa
-  set-amount-title: "<prefix><yellow>Podaj ilość<dark_gray>:</dark_gray>" # Prompt - ilość
-  set-id-title: "<prefix><yellow>Podaj ID nowej skrzynki<dark_gray>:</dark_gray>" # Prompt - ID nowej skrzynki
-  set-key-id-title: "<prefix><yellow>Podaj ID nowego klucza<dark_gray>:</dark_gray>" # Prompt - ID nowego klucza
+  # Pytania o wartości (zwykłe teksty, opis nad polem w oknie dialogowym - sekcja "input")
+  set-name-title: "<yellow>Podaj nową nazwę<dark_gray>:</dark_gray>" # Prompt - nazwa
+  set-chance-title: "<yellow>Podaj szansę <dark_gray>(</dark_gray>%<dark_gray>):</dark_gray>" # Prompt - szansa
+  set-amount-title: "<yellow>Podaj ilość<dark_gray>:</dark_gray>" # Prompt - ilość
+  set-id-title: "<yellow>Podaj ID nowej skrzynki<dark_gray>:</dark_gray>" # Prompt - ID nowej skrzynki
+  set-key-id-title: "<yellow>Podaj ID nowego klucza<dark_gray>:</dark_gray>" # Prompt - ID nowego klucza
   # Etykiety wartości w lore przycisków edytora (zwykłe teksty)
   value-not-set: "brak" # Wartość nieustawiona
   value-default: "domyślny (z config.yml)" # Wartość z config.yml
@@ -188,7 +188,7 @@ editor:
     message: "<yellow>Usunięto linię opisu."
   description-cleared: # Wyczyszczono opis
     message: "<yellow>Wyczyszczono opis skrzyni."
-  prompt-description-line: "<prefix><yellow>Podaj nową linię opisu <dark_gray>(</dark_gray>MiniMessage<dark_gray>):</dark_gray>" # Prompt - linia opisu
+  prompt-description-line: "<yellow>Podaj nową linię opisu <dark_gray>(</dark_gray>MiniMessage<dark_gray>):</dark_gray>" # Prompt - linia opisu
   crate-item-set: # Ustawiono przedmiot skrzyni
     message: "<yellow>Ustawiono przedmiot skrzyni."
   crate-item-stackable-updated: # Zmieniono stackowanie przedmiotu skrzyni
@@ -197,7 +197,7 @@ editor:
     message: "<yellow>Zaktualizowano odrzucenie od bloku."
   permission-required-updated: # Zmieniono wymóg uprawnień
     message: "<yellow>Zaktualizowano wymóg uprawnień."
-  prompt-open-command: "<prefix><yellow>Podaj komendę wykonywaną po otwarciu <dark_gray>(</dark_gray><white>%player%</white> <dark_gray>=</dark_gray> gracz, bez <white>/</white> na początku<dark_gray>):</dark_gray>" # Prompt - komenda po otwarciu
+  prompt-open-command: "<yellow>Podaj komendę wykonywaną po otwarciu <dark_gray>(</dark_gray><white>%player%</white> <dark_gray>=</dark_gray> gracz, bez <white>/</white> na początku<dark_gray>):</dark_gray>" # Prompt - komenda po otwarciu
   open-command-added: # Dodano komendę po otwarciu
     message: "<yellow>Dodano komendę."
   open-command-removed: # Usunięto komendę po otwarciu
@@ -206,8 +206,8 @@ editor:
     message: "<yellow>Zaktualizowano widoczność hologramu."
   open-limit-enabled-updated: # Włączono/wyłączono limity otwierania
     message: "<yellow>Zaktualizowano limity otwierania."
-  prompt-open-limit-cooldown: "<prefix><yellow>Podaj cooldown w sekundach<dark_gray>:</dark_gray>" # Prompt - cooldown
-  prompt-open-limit-amount: "<prefix><yellow>Podaj limit ilości otwarć w oknie cooldownu<dark_gray>:</dark_gray>" # Prompt - limit ilości
+  prompt-open-limit-cooldown: "<yellow>Podaj cooldown w sekundach<dark_gray>:</dark_gray>" # Prompt - cooldown
+  prompt-open-limit-amount: "<yellow>Podaj limit ilości otwarć w oknie cooldownu<dark_gray>:</dark_gray>" # Prompt - limit ilości
   open-limit-cooldown-updated: # Zmieniono cooldown
     message: "<yellow>Zaktualizowano cooldown."
   open-limit-amount-updated: # Zmieniono limit ilości
@@ -222,9 +222,9 @@ editor:
     message: "<yellow>Animacja otwarcia<dark_gray>:</dark_gray> <white><animation></white>."
   model-animation-cleared: # Wyłączono animację modelu dla skrzynki (<animation>, <model>)
     message: "<yellow>Wyłączono animację <white><animation></white> dla tej skrzynki."
-  prompt-hologram-offset-x: "<prefix><yellow>Podaj przesunięcie hologramu w osi <white>X</white> <dark_gray>(</dark_gray>w blokach<dark_gray>):</dark_gray>" # Prompt - offset X
-  prompt-hologram-offset-y: "<prefix><yellow>Podaj wysokość hologramu nad blokiem <white>Y</white> <dark_gray>(</dark_gray>w blokach<dark_gray>):</dark_gray>" # Prompt - offset Y
-  prompt-hologram-offset-z: "<prefix><yellow>Podaj przesunięcie hologramu w osi <white>Z</white> <dark_gray>(</dark_gray>w blokach<dark_gray>):</dark_gray>" # Prompt - offset Z
+  prompt-hologram-offset-x: "<yellow>Podaj przesunięcie hologramu w osi <white>X</white> <dark_gray>(</dark_gray>w blokach<dark_gray>):</dark_gray>" # Prompt - offset X
+  prompt-hologram-offset-y: "<yellow>Podaj wysokość hologramu nad blokiem <white>Y</white> <dark_gray>(</dark_gray>w blokach<dark_gray>):</dark_gray>" # Prompt - offset Y
+  prompt-hologram-offset-z: "<yellow>Podaj przesunięcie hologramu w osi <white>Z</white> <dark_gray>(</dark_gray>w blokach<dark_gray>):</dark_gray>" # Prompt - offset Z
   effects-particles-updated: # Włączono/wyłączono cząsteczki skrzynki
     message: "<yellow>Zaktualizowano cząsteczki skrzynki."
   effects-shape-updated: # Zmieniono kształt cząsteczek
@@ -267,12 +267,12 @@ editor:
     message: "<yellow>Zaktualizowano nazwę nagrody."
   reward-item-updated: # Zmieniono przedmiot nagrody
     message: "<yellow>Zaktualizowano przedmiot nagrody."
-  prompt-reward-name: "<prefix><yellow>Podaj nową nazwę nagrody<dark_gray>:</dark_gray>" # Prompt - nazwa nagrody
+  prompt-reward-name: "<yellow>Podaj nową nazwę nagrody<dark_gray>:</dark_gray>" # Prompt - nazwa nagrody
   reward-command-added: # Dodano komendę nagrody
     message: "<yellow>Dodano komendę."
   reward-command-removed: # Usunięto komendę nagrody
     message: "<yellow>Usunięto komendę."
-  prompt-reward-command: "<prefix><yellow>Podaj komendę <dark_gray>(</dark_gray><white>%player%</white> <dark_gray>=</dark_gray> gracz, bez <white>/</white> na początku<dark_gray>):</dark_gray>" # Prompt - komenda nagrody
+  prompt-reward-command: "<yellow>Podaj komendę <dark_gray>(</dark_gray><white>%player%</white> <dark_gray>=</dark_gray> gracz, bez <white>/</white> na początku<dark_gray>):</dark_gray>" # Prompt - komenda nagrody
   rarity-weights-updated: # Zmieniono wagi rzadkości
     message: "<yellow>Zaktualizowano ustawienie wag rzadkości."
   reward-removed: # Usunięto nagrodę
@@ -308,19 +308,31 @@ editor:
   key-delete-requires-drop: # Usuwanie klucza wymaga [Q]
     message: "<error-prefix><yellow>Naciśnij <dark_gray>[</dark_gray><white>Q</white><dark_gray>]</dark_gray>, aby usunąć ten klucz."
 
-  prompt-crate-name: "<prefix><yellow>Podaj nową nazwę skrzynki<dark_gray>:</dark_gray>" # Prompt - nazwa skrzynki
-  prompt-hologram-line: "<prefix><yellow>Podaj nową linię hologramu <dark_gray>(</dark_gray>MiniMessage<dark_gray>):</dark_gray>" # Prompt - linia hologramu
-  prompt-reward-chance: "<prefix><yellow>Podaj szansę nagrody <dark_gray>(</dark_gray>%<dark_gray>):</dark_gray>" # Prompt - szansa nowej nagrody
-  prompt-reward-chance-edit: "<prefix><yellow>Podaj nową szansę tej nagrody <dark_gray>(</dark_gray>%<dark_gray>):</dark_gray>" # Prompt - zmiana szansy
-  prompt-animation-duration: "<prefix><yellow>Podaj czas trwania animacji w tickach<dark_gray>:</dark_gray>" # Prompt - czas animacji
-  prompt-key-name: "<prefix><yellow>Podaj nową nazwę klucza<dark_gray>:</dark_gray>" # Prompt - nazwa klucza
-  prompt-key-lore: "<prefix><yellow>Podaj nową linię lore<dark_gray>:</dark_gray>" # Prompt - linia lore
+  prompt-crate-name: "<yellow>Podaj nową nazwę skrzynki<dark_gray>:</dark_gray>" # Prompt - nazwa skrzynki
+  prompt-hologram-line: "<yellow>Podaj nową linię hologramu <dark_gray>(</dark_gray>MiniMessage<dark_gray>):</dark_gray>" # Prompt - linia hologramu
+  prompt-reward-chance: "<yellow>Podaj szansę nagrody <dark_gray>(</dark_gray>%<dark_gray>):</dark_gray>" # Prompt - szansa nowej nagrody
+  prompt-reward-chance-edit: "<yellow>Podaj nową szansę tej nagrody <dark_gray>(</dark_gray>%<dark_gray>):</dark_gray>" # Prompt - zmiana szansy
+  prompt-animation-duration: "<yellow>Podaj czas trwania animacji w tickach<dark_gray>:</dark_gray>" # Prompt - czas animacji
+  prompt-key-name: "<yellow>Podaj nową nazwę klucza<dark_gray>:</dark_gray>" # Prompt - nazwa klucza
+  prompt-key-lore: "<yellow>Podaj nową linię lore<dark_gray>:</dark_gray>" # Prompt - linia lore
   key-linked-crate-saved: # Zapisano powiązaną skrzynię
     message: "<yellow>Zaktualizowano powiązaną skrzynię."
 
+# Okno dialogowe, w którym edytory pytają o wartości (opis nad polem to klucze editor.prompt-*)
 input:
-  cancel-button: "<dark_gray>[</dark_gray><color:#f01f1f><bold>ANULUJ</bold></color><dark_gray>]</dark_gray>" # Klikalny przycisk anulowania (tekst)
-  prompt-hint: "<yellow>Wpisz wartość na czacie. " # Podpowiedź pod promptem (tekst)
+  title: "<gradient:#FF6E1B:#FFAC27><bold>EDYTOR</bold></gradient>" # Tytuł okna (tekst)
+  label: "<gray>Wartość" # Etykieta nad polem tekstowym (tekst)
+  save-button: "<color:#05fa11><bold>ZAPISZ</bold>" # Przycisk zapisu (tekst)
+  cancel-button: "<color:#f01f1f><bold>ANULUJ</bold>" # Przycisk anulowania, działa też Esc (tekst)
+  choice-option: "<white><option>" # Przycisk opcji w oknie wyboru (<option> - nazwa opcji)
+  choice-current: "<color:#05fa11>▶ <option>" # Przycisk aktualnie ustawionej opcji
+  range-format: "%s: %s" # Napis na suwaku liczby (pierwsze %s - etykieta, drugie - wartość)
+  prompt-shape: "<yellow>Wybierz kształt cząsteczek<dark_gray>:</dark_gray>" # Pytanie - kształt efektu
+  prompt-particle: "<yellow>Wybierz cząsteczkę<dark_gray>:</dark_gray>" # Pytanie - cząsteczka efektu
+  prompt-rewards-count: "<yellow>Ile nagród ma krążyć nad skrzynią<dark_gray>?</dark_gray>" # Pytanie - liczba krążących nagród
+  prompt-animation-type: "<yellow>Wybierz tryb animacji otwierania<dark_gray>:</dark_gray>" # Pytanie - tryb animacji
+  prompt-rarity-weights: "<yellow>Losowanie z wagami rzadkości<dark_gray>?</dark_gray>" # Pytanie - wagi rzadkości
+  prompt-reward-type: "<yellow>Wybierz typ nagrody<dark_gray>:</dark_gray>" # Pytanie - typ nagrody
   cancelled: # Anulowano wprowadzanie
     message: "<yellow>Anulowano wprowadzanie wartości."
   invalid-number: # Wpisano nie-liczbę

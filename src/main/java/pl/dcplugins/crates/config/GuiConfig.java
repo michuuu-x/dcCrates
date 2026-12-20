@@ -21,12 +21,26 @@ import java.util.Map;
  */
 public class GuiConfig {
 
-    private static final int CURRENT_VERSION = 11;
+    private static final int CURRENT_VERSION = 13;
+    /** Wersja 13: menu flag o rząd wyższe - ostatnia flaga zeszła z ramki pod pierwszą flagę. */
+    private static final Map<String, Integer> OLD_ITEM_FLAGS_LAYOUT = Map.of(
+            "size", 27, "flag-slots.HIDE_ARMOR_TRIM", 17, "back-slot", 22, "main-menu-slot", 18);
+    private static final Map<String, Integer> NEW_ITEM_FLAGS_LAYOUT = Map.of(
+            "size", 36, "flag-slots.HIDE_ARMOR_TRIM", 19, "back-slot", 31, "main-menu-slot", 27);
     /** Wersja 11: opis usuwania ostatniej linii lore klucza, pod linią o szablonie. */
     private static final String KEY_LORE_TEMPLATE_LINE =
             "<gradient:#FF6E1B:#FFAC27>Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>żeby użyć szablonu";
     private static final String KEY_LORE_REMOVE_LINE =
             "<gradient:#FF6E1B:#FFAC27>SHIFT + Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>żeby usunąć ostatnią linię";
+    /** Wersja 12: przełączanie wartości zastąpione wyborem w oknie dialogowym, flagi z opisem. */
+    private static final String TOGGLE_LINE =
+            "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby przełączyć";
+    private static final String CHOOSE_LINE =
+            "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby wybrać";
+    private static final List<String> OLD_FLAG_LORE = List.of(
+            "<dark_gray>•</dark_gray> <white>Status<dark_gray>:</dark_gray> <status>",
+            "",
+            TOGGLE_LINE);
     /** Wersja 10: opisy nazwy i lore klucza sprzed szablonu key-template. */
     private static final List<String> OLD_KEY_NAME_LORE = List.of(
             "<dark_gray>•</dark_gray> <white>Aktualna<dark_gray>:</dark_gray> <value>",
@@ -192,6 +206,32 @@ public class GuiConfig {
             replaceWithDefault(menu, menuConfig, "slot-name-lore", OLD_KEY_NAME_LORE);
             replaceWithDefault(menu, menuConfig, "slot-lore-lore", OLD_KEY_LORE_LORE);
         }
+        // Wersja 12: wartości wybiera się w oknie dialogowym zamiast przeklikiwania; flagi mają opis
+        if (version < 12 && menu.equals("crate-effects")) {
+            replaceLoreLines(menuConfig, "slot-shape-lore", List.of(
+                    line("Kliknij", "następny kształt"), line("Kliknij prawym", "poprzedni kształt"),
+                    line("SHIFT + Kliknij prawym", "z config.yml")), List.of(line("Kliknij", "żeby wybrać kształt")));
+            replaceLoreLines(menuConfig, "slot-particle-lore", List.of(
+                    line("Kliknij", "następna cząsteczka"), line("Kliknij prawym", "poprzednia cząsteczka"),
+                    line("SHIFT + Kliknij prawym", "z config.yml")), List.of(line("Kliknij", "żeby wybrać cząsteczkę")));
+            replaceLoreLines(menuConfig, "slot-rewards-count-lore", List.of(
+                    line("Kliknij", "żeby dodać"), line("Kliknij prawym", "żeby odjąć")),
+                    List.of(line("Kliknij", "żeby ustawić liczbę")));
+        }
+        if (version < 12 && menu.equals("crate-editor")) {
+            replaceLoreLine(menuConfig, "slot-animation-type-lore", TOGGLE_LINE, List.of(CHOOSE_LINE));
+            replaceLoreLine(menuConfig, "slot-rarity-weights-lore", TOGGLE_LINE, List.of(CHOOSE_LINE));
+        }
+        if (version < 12 && menu.equals("reward-edit")) {
+            replaceLoreLine(menuConfig, "slot-type-lore", TOGGLE_LINE, List.of(CHOOSE_LINE));
+        }
+        if (version < 12 && menu.equals("item-flags")) {
+            replaceWithDefault(menu, menuConfig, "flag-lore", OLD_FLAG_LORE);
+        }
+        // Wersja 13: menu flag ma 4 rzędy, HIDE_ARMOR_TRIM nie stoi już na prawej ramce
+        if (version < 13 && menu.equals("item-flags")) {
+            replaceLayout(menuConfig, OLD_ITEM_FLAGS_LAYOUT, NEW_ITEM_FLAGS_LAYOUT);
+        }
         // Wersja 11: SHIFT + PPM usuwa ostatnią linię lore klucza (dopisane pod linią o szablonie)
         if (version < 11 && menu.equals("key-editor")) {
             List<String> lore = menuConfig.getStringList("slot-lore-lore");
@@ -207,6 +247,21 @@ public class GuiConfig {
         if (!menuConfig.getStringList(path).equals(oldValue)) return;
         YamlConfiguration defaults = YamlUpdater.loadResource(plugin, FOLDER + menu + ".yml");
         if (defaults != null) menuConfig.set(path, defaults.getStringList(path));
+    }
+
+    /** Domyślna linia akcji w opisie przycisku: "<akcja> | <opis>". */
+    private static String line(String action, String text) {
+        return "<gradient:#FF6E1B:#FFAC27>" + action + "</gradient> <dark_gray>|</dark_gray> <white>" + text;
+    }
+
+    /** Zamienia kilka kolejnych, niezmienionych przez admina linii opisu na nowe linie. */
+    private void replaceLoreLines(YamlConfiguration menuConfig, String path, List<String> oldLines, List<String> newLines) {
+        List<String> lore = new ArrayList<>(menuConfig.getStringList(path));
+        int index = java.util.Collections.indexOfSubList(lore, oldLines);
+        if (index < 0) return;
+        lore.subList(index, index + oldLines.size()).clear();
+        lore.addAll(index, newLines);
+        menuConfig.set(path, lore);
     }
 
     /** Zamienia jedną niezmienioną przez admina linię opisu na nowe linie. */

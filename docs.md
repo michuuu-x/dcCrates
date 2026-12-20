@@ -98,11 +98,12 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
   (osobne menu, analogiczne do hologramu), nagrody (osobna lista ze statusem walidacji;
   nową nagrodę dodajesz kliknięciem przedmiotu we własnym ekwipunku, na dole okna listy,
   i podaniem szansy + pełny edytor pojedynczej nagrody: przedmiot [upuść na podgląd, aby zmienić], nazwa,
-  typ ITEM/COMMAND, szansa, rzadkość, lista komend, flagi przedmiotu [osobne menu
-  `menus/item-flags.yml`: przełączniki `HIDE_ENCHANTS`, `HIDE_ATTRIBUTES` itd., zapisywane
+  typ ITEM/COMMAND (wybór w oknie dialogowym), szansa, rzadkość, lista komend, flagi przedmiotu [osobne menu
+  `menus/item-flags.yml`: przełączniki `HIDE_ENCHANTS`, `HIDE_ATTRIBUTES` itd. z opisem, co robi
+  każda flaga (`flag-descriptions`), zapisywane
   na przedmiocie nagrody, więc działają też na przedmiocie, który dostaje gracz], usuwanie), czas animacji, tryb
-  animacji (przycisk-przełącznik: domyślny -> GUI ->
-  WORLD -> ROLL), wagi rzadkości (przycisk-przełącznik: domyślne -> WŁ. -> WYŁ.), materiał
+  animacji (wybór w oknie dialogowym: domyślny / GUI / WORLD / ROLL), wagi rzadkości (wybór
+  w oknie dialogowym: domyślne / włączone / wyłączone), materiał
   bloku (kliknij przycisk, potem blok we własnym ekwipunku; przedmioty, które nie są
   blokami, są odrzucane), przedmiot skrzyni (upuść przedmiot na slot, aby ustawić + przełącznik
   stackowania), odrzucenie od bloku (knockback, przycisk-przełącznik), wymaganie
@@ -121,11 +122,11 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
 - **Efekty skrzyni** - przycisk „Efekty skrzyni” w edytorze skrzynki (`slot-effects`, domyślnie
   slot 33) otwiera menu `menus/crate-effects.yml`:
   - **Cząsteczki** wokół bloku: włącznik, kształt (`RING`, `HELIX`, `SPIRAL`, `SPHERE`, `PULSAR`,
-    `BEACON`, `VORTEX`, `CUBE`; klik - następny, prawy klik - poprzedni, SHIFT + prawy klik - z
-    `config.yml`) i cząsteczka (z listy `effects.particles.types`, tak samo klik / prawy / SHIFT + prawy).
+    `BEACON`, `VORTEX`, `CUBE`) i cząsteczka (z listy `effects.particles.types`). Kliknięcie otwiera
+    okno dialogowe z przyciskiem każdej opcji (plus „domyślny (z config.yml)”); aktualna jest wyróżniona.
   - **Krążące nagrody** - losowe nagrody skrzynki (encje `ItemDisplay`) krążą nad blokiem, lekko się
     unoszą i co `swap-seconds` po kolei płynnie maleją i zmieniają się na inne. Włącznik i liczba
-    nagród (klik +1, prawy klik -1, SHIFT + prawy - z `config.yml`, najwyżej `max-count`). Na czas
+    nagród (klik - suwak w oknie dialogowym od 1 do `max-count`, SHIFT + prawy - z `config.yml`). Na czas
     animacji WORLD nad blokiem krążące nagrody znikają i wracają po jej końcu.
   - Ustawienia ogólne w sekcji `effects` w `config.yml`. Efekty działają tylko, gdy gracz jest bliżej
     niż `effects.player-distance`; encje nagród nie zapisują się w świecie i odtwarzają się same po
@@ -137,10 +138,15 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
   także nowo tworzone klucze. Zmiana szablonu + `/crates reload` zmienia wygląd wszystkich
   takich kluczy (nowo wydanych). Migracja `keys.yml` do wersji 2 przełącza na szablon klucze
   z nieedytowaną nazwą (równą ID) i pustym lore.
-- Wprowadzanie wartości tekstowych/liczbowych w edytorach przez czat: po wpisaniu wartości menu
-  edytora otwiera się ponownie z nową wartością, a po anulowaniu („anuluj” / przycisk „Anuluj”)
-  albo złej liczbie wraca menu, z którego padło pytanie (patrz `InputRequestService`;
-  klasa `PaperNativeDialogInput` zawiera szkic pod natywne Dialogi Paper do ew. podmiany).
+- Wszystkie wartości w edytorach podaje się wyłącznie w natywnych oknach dialogowych (nie na czacie
+  i bez przeklikiwania przycisku): tekst i liczby - pole tekstowe z przyciskami „Zapisz” / „Anuluj”
+  (opis pytania: `editor.prompt-*` / `editor.set-*-title`); opcje z listy (kształt i cząsteczka
+  efektu, tryb animacji, wagi rzadkości, typ nagrody) - przycisk każdej opcji, kliknięcie od razu
+  wybiera (`input.choice-option` / `input.choice-current`); liczba krążących nagród - suwak. Po zapisie menu edytora otwiera się ponownie z nową wartością, a „Anuluj”
+  albo Esc wraca do menu, z którego padło pytanie. Przy złej liczbie okno otwiera się ponownie
+  z wpisanym tekstem. Teksty okien: sekcja `input` w `messages.yml`; szerokość pola, limit znaków,
+  układ przycisków wyboru i czas ważności przycisków: sekcja `input-dialog` w `config.yml`
+  (patrz `InputRequestService`). Komenda `/crates cancelinput` została usunięta.
 
 ## Komendy
 
@@ -279,7 +285,8 @@ automatycznie z domyślnego pliku (razem z komentarzami), istniejące wartości 
   lore): `preview`, `mass-open-select`, `mass-open-confirm`, `mass-open-animation`,
   `main-menu`, `key-list`, `crate-list`, `crate-description`, `hologram-lines`,
   `rarity-select`, `reward-edit`, `item-flags` (flagi przedmiotu nagrody: `flag-slots`
-  nazwa flagi → slot, `-1` ukrywa flagę, przedmiot włączonej / wyłączonej flagi, status),
+  nazwa flagi → slot, `-1` ukrywa flagę, `flag-descriptions` - opis flagi w `<description>`,
+  przedmiot włączonej / wyłączonej flagi, status),
   `crate-open-commands`, `command-list`, `reward-list`,
   `crate-editor`, `key-editor`, `model-select` (lista modeli Nexo / ModelEngine do wyboru:
   przedmiot i opis pozycji, wyróżnienie wybranego, strony, powrót), `animation-select` (lista

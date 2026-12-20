@@ -96,11 +96,6 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
             case "edit" -> handleEdit(sender, args);
             case "delete" -> handleDelete(sender, args);
             case "list" -> openList(sender);
-            case "cancelinput" -> {
-                if (sender instanceof Player player) {
-                    inputService.cancel(player);
-                }
-            }
             case "key" -> handleKey(sender, args);
             case "keyall" -> handleKeyAll(sender, args);
             case "rarity" -> handleRarity(sender, args);

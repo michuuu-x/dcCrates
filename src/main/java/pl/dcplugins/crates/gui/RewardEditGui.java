@@ -18,6 +18,8 @@ import pl.dcplugins.crates.util.ItemBuilder;
 import pl.dcplugins.crates.util.Keys;
 import pl.dcplugins.crates.util.TextUtil;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -159,11 +161,17 @@ public class RewardEditGui extends AbstractCrateGui {
                 refresh(player);
             });
         } else if (slot == slotType) {
-            RewardType next = reward.getRewardType() == RewardType.ITEM ? RewardType.COMMAND : RewardType.ITEM;
-            reward.setRewardType(next);
-            crateService.save(crate);
-            messages.send(player, "editor.reward-type-updated");
-            refresh(player);
+            List<InputRequestService.Choice> choices = new ArrayList<>();
+            for (RewardType type : RewardType.values()) {
+                choices.add(new InputRequestService.Choice(type.name(), type.name()));
+            }
+            inputService.requestChoice(player, messages.raw("input.prompt-reward-type"), choices,
+                    reward.getRewardType().name(), id -> {
+                        reward.setRewardType(RewardType.valueOf(id));
+                        crateService.save(crate);
+                        messages.send(player, "editor.reward-type-updated");
+                        refresh(player);
+                    });
         } else if (slot == slotChance) {
             inputService.requestNumber(player, messages.raw("editor.prompt-reward-chance-edit"), chance -> {
                 reward.setChance(chance);

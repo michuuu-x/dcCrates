@@ -43,7 +43,7 @@ public class ItemFlagsGui extends AbstractCrateGui {
         this.onBack = onBack;
 
         ConfigurationSection section = section();
-        create(TextUtil.parse(section.getString("title", "<white>Flagi przedmiotu")), section.getInt("size", 27));
+        create(TextUtil.parse(section.getString("title", "<white>Flagi przedmiotu")), section.getInt("size", 36));
         fillBorder(Material.matchMaterial(section.getString("border-material", "GRAY_STAINED_GLASS_PANE")));
         placeMainMenuButton(guiConfig, section);
 
@@ -58,7 +58,7 @@ public class ItemFlagsGui extends AbstractCrateGui {
             }
         }
 
-        this.backSlot = section.getInt("back-slot", 22);
+        this.backSlot = section.getInt("back-slot", 31);
         Material backMaterial = Material.matchMaterial(section.getString("back-item-material", "ARROW"));
         inventory.setItem(backSlot, new ItemBuilder(backMaterial == null ? Material.ARROW : backMaterial)
                 .name(section.getString("back-item-name", "<gray>« Powrót"))
@@ -86,10 +86,11 @@ public class ItemFlagsGui extends AbstractCrateGui {
             boolean enabled = meta != null && meta.hasItemFlag(entry.getValue());
             Material material = Material.matchMaterial(section.getString(enabled ? "flag-material-on" : "flag-material-off", "PAPER"));
             String status = section.getString(enabled ? "status-on" : "status-off", "");
+            String description = section.getString("flag-descriptions." + entry.getValue().name(), "");
 
             List<String> lore = new ArrayList<>();
             for (String line : section.getStringList("flag-lore")) {
-                lore.add(line.replace("<status>", status));
+                lore.add(line.replace("<status>", status).replace("<description>", description));
             }
             inventory.setItem(entry.getKey(), new ItemBuilder(material == null ? Material.PAPER : material)
                     .name(section.getString("flag-name", "<flag>").replace("<flag>", entry.getValue().name()))

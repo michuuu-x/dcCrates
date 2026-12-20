@@ -38,7 +38,7 @@ import java.util.Map;
  * czas animacji, tryb animacji, bindowanie fizycznego bloku oraz usunięcie skrzynki.
  * Wszystkie teksty/lore przycisków pochodzą z menus/<menu>.yml (plik crate-editor), a komunikaty
  * potwierdzeń z messages.yml. Wartości tekstowe/liczbowe pobierane są przez
- * {@link InputRequestService} (patrz uwaga w tej klasie).
+ * {@link InputRequestService} w oknie dialogowym.
  */
 public class CrateEditorGui extends AbstractCrateGui {
 
@@ -157,7 +157,7 @@ public class CrateEditorGui extends AbstractCrateGui {
         return guiConfig.raw().getConfigurationSection("crate-editor");
     }
 
-    /** Odświeża i ponownie otwiera edytor (np. po wpisaniu wartości na czacie, który zamknął menu). */
+    /** Odświeża i ponownie otwiera edytor (np. po wpisaniu wartości w oknie dialogowym, które zamknęło menu). */
     private void refresh(Player player) {
         render();
         player.openInventory(inventory);
@@ -360,7 +360,7 @@ public class CrateEditorGui extends AbstractCrateGui {
                 "source", source)));
     }
 
-    /** Pyta na czacie o jedną oś offsetu hologramu; pozostałe osie zostają (pierwszy raz - z config.yml). */
+    /** Pyta w oknie dialogowym o jedną oś offsetu hologramu; pozostałe osie zostają (pierwszy raz - z config.yml). */
     private void requestHologramOffsetAxis(Player player, String axis) {
         inputService.requestNumber(player, messages.raw("editor.prompt-hologram-offset-" + axis), value -> {
             Vector offset = hologramManager.offsetFor(crate);
@@ -472,23 +472,31 @@ public class CrateEditorGui extends AbstractCrateGui {
                     });
             player.openInventory(rewardListGui.getInventory());
         } else if (slot == slotAnimationType) {
+            List<InputRequestService.Choice> choices = new ArrayList<>();
+            choices.add(new InputRequestService.Choice(InputRequestService.DEFAULT_CHOICE, messages.raw("editor.value-default")));
+            for (AnimationType type : AnimationType.values()) {
+                choices.add(new InputRequestService.Choice(type.name(), type.name()));
+            }
             AnimationType current = crate.getAnimationType();
-            AnimationType next = switch (current == null ? "NULL" : current.name()) {
-                case "NULL" -> AnimationType.GUI;
-                case "GUI" -> AnimationType.WORLD;
-                case "WORLD" -> AnimationType.ROLL;
-                default -> null;
-            };
-            crate.setAnimationType(next);
-            crateService.save(crate);
-            renderAnimationTypeButton();
+            inputService.requestChoice(player, messages.raw("input.prompt-animation-type"), choices,
+                    current == null ? InputRequestService.DEFAULT_CHOICE : current.name(), id -> {
+                        crate.setAnimationType(id.equals(InputRequestService.DEFAULT_CHOICE) ? null : AnimationType.valueOf(id));
+                        crateService.save(crate);
+                        refresh(player);
+                    });
         } else if (slot == slotRarityWeights) {
+            List<InputRequestService.Choice> choices = List.of(
+                    new InputRequestService.Choice(InputRequestService.DEFAULT_CHOICE, messages.raw("editor.value-default")),
+                    new InputRequestService.Choice("true", messages.raw("editor.value-enabled")),
+                    new InputRequestService.Choice("false", messages.raw("editor.value-disabled")));
             Boolean current = crate.getRarityWeightsEnabled();
-            Boolean next = current == null ? Boolean.TRUE : (current ? Boolean.FALSE : null);
-            crate.setRarityWeightsEnabled(next);
-            crateService.save(crate);
-            messages.send(player, "editor.rarity-weights-updated");
-            renderRarityWeightsButton();
+            inputService.requestChoice(player, messages.raw("input.prompt-rarity-weights"), choices,
+                    current == null ? InputRequestService.DEFAULT_CHOICE : current.toString(), id -> {
+                        crate.setRarityWeightsEnabled(id.equals(InputRequestService.DEFAULT_CHOICE) ? null : Boolean.valueOf(id));
+                        crateService.save(crate);
+                        messages.send(player, "editor.rarity-weights-updated");
+                        refresh(player);
+                    });
         } else if (slot == slotAnimation) {
             inputService.requestNumber(player, messages.raw("editor.prompt-animation-duration"), value -> {
                 crate.setAnimationDurationTicks(value.intValue());
@@ -603,7 +611,7 @@ public class CrateEditorGui extends AbstractCrateGui {
                 openModelPicker(player, 0);
             }
         } else if (slot == slotEffects && slotEffects >= 0) {
-            CrateEffectsGui effectsGui = new CrateEffectsGui(guiConfig, messages, crateService, effectsManager, crate,
+            CrateEffectsGui effectsGui = new CrateEffectsGui(guiConfig, messages, crateService, effectsManager, inputService, crate,
                     () -> refresh(player));
             player.openInventory(effectsGui.getInventory());
         } else if (slot == slotHologramOffset && slotHologramOffset >= 0) {
