@@ -46,6 +46,8 @@ public class ItemDisplayRouletteAnimation {
 
     /** Encje widocznych przedmiotów taśmy: numer przedmiotu -> encja. */
     private final Map<Integer, ItemDisplay> displays = new HashMap<>();
+    /** Ostatnio wysłana skala encji: numer przedmiotu -> skala (transformację wysyłamy tylko przy zmianie). */
+    private final Map<Integer, Float> sentScales = new HashMap<>();
     private Location center;
     private Vector side;
     private double spacing;
@@ -53,6 +55,8 @@ public class ItemDisplayRouletteAnimation {
     private int steps;
     private int durationTicks;
     private int frameTicks;
+    /** Czas wygładzania ruchu i skali po stronie klienta: frame-ticks + zapas, żeby spóźniony pakiet nie zatrzymywał przedmiotu. */
+    private int smoothTicks;
     private double scaleNormal;
     private int elapsed;
     private int lastClick;
@@ -87,6 +91,8 @@ public class ItemDisplayRouletteAnimation {
         this.steps = Math.max(1, configManager.getWorldAnimationSteps());
         this.durationTicks = Math.max(1, configManager.getWorldAnimationDurationTicks());
         this.frameTicks = Math.max(1, configManager.getWorldAnimationFrameTicks());
+        // Klient przyjmuje czas interpolacji teleportu do 59 ticków
+        this.smoothTicks = Math.min(59, frameTicks + Math.max(0, configManager.getWorldAnimationSmoothingTicks()));
         this.scaleNormal = configManager.getWorldAnimationScaleNormal();
 
         // Rząd poziomo przed graczem: "w bok" i "do przodu" względem jego spojrzenia
@@ -137,19 +143,31 @@ public class ItemDisplayRouletteAnimation {
                     d.setBillboard(Display.Billboard.CENTER);
                     d.setItemStack(itemAt(stripIndex));
                     d.setTransformation(scaled(0));
-                    d.setTeleportDuration(frameTicks);
+                    d.setTeleportDuration(smoothTicks);
                     d.setPersistent(false);
                 });
                 displays.put(index, display);
+                sentScales.put(index, 0f);
             } else {
                 display.teleport(loc);
             }
-            display.setInterpolationDelay(0);
-            display.setInterpolationDuration(frameTicks);
-            display.setTransformation(scaled(scale));
+            updateScale(index, display, scale);
         }
         removeOutside(first, last);
         playClick(position);
+    }
+
+    /**
+     * Wysyła nową skalę tylko, gdy się zmieniła (przy krawędziach). Ponowne wysłanie tej samej transformacji
+     * restartowałoby interpolację u klienta i dokładało zbędne pakiety co tick.
+     */
+    private void updateScale(int index, ItemDisplay display, float scale) {
+        Float sent = sentScales.get(index);
+        if (sent != null && sent == scale) return;
+        sentScales.put(index, scale);
+        display.setInterpolationDelay(0);
+        display.setInterpolationDuration(smoothTicks);
+        display.setTransformation(scaled(scale));
     }
 
     /** Pełna skala w zasięgu ruletki, płynne zmniejszanie do zera w ostatnim miejscu za krawędzią. */
@@ -164,6 +182,7 @@ public class ItemDisplayRouletteAnimation {
             Map.Entry<Integer, ItemDisplay> entry = it.next();
             if (entry.getKey() < first || entry.getKey() > last) {
                 if (entry.getValue().isValid()) entry.getValue().remove();
+                sentScales.remove(entry.getKey());
                 it.remove();
             }
         }

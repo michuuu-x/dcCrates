@@ -4,7 +4,11 @@ Wszystkie znaczące zmiany w tym projekcie będą dokumentowane w tym pliku.
 
 ## [Unreleased]
 
-Ukończone zadania od ostatniej wersji: 0/3
+Ukończone zadania od ostatniej wersji: 1/3
+
+### fix (drgania animacji WORLD)
+- Przedmioty ruletki `WORLD` (ItemDisplay) trzęsły się: dostawały teleport co tick z wygładzaniem trwającym dokładnie 1 tick, więc każdy nierówno doręczony pakiet zatrzymywał przedmiot i kazał mu potem przeskoczyć. Wygładzanie ruchu i skali trwa teraz `frame-ticks` + nowe `animation.world.smoothing-ticks` (domyślnie 2), więc klient płynnie goni cel.
+- Transformacja (skala) jest wysyłana tylko wtedy, gdy się zmienia (wjazd i zjazd na krawędziach), a nie co tick dla każdego przedmiotu, co restartowało interpolację i dokładało pakiety.
 
 ### build
 - **Wersja `0.1.0-b17`** (3 ukończone zadania od `0.1.0-b16`). Jar: `build/libs/dcCrates-0.1.0-b17.jar`.

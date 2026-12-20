@@ -229,6 +229,11 @@ public class ConfigManager {
         return config.getInt("animation.world.frame-ticks", 1);
     }
 
+    /** Ile ticków zapasu ma wygładzanie ruchu ponad frame-ticks (chroni przed drganiami przy nierównych pakietach). */
+    public int getWorldAnimationSmoothingTicks() {
+        return config.getInt("animation.world.smoothing-ticks", 2);
+    }
+
     public double getWorldAnimationScaleNormal() {
         return config.getDouble("animation.world.scale-normal", 0.6);
     }

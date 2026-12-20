@@ -43,6 +43,7 @@ animation:
     steps: 24 # O ile przedmiotów przesuwa się taśma, zanim się zatrzyma (więcej = szybciej na starcie)
     duration-ticks: 80 # Czas przesuwania taśmy (20 ticków = 1 sekunda)
     frame-ticks: 1 # Co ile ticków przedmioty zmieniają położenie (1 = najpłynniej)
+    smoothing-ticks: 2 # Zapas wygładzania ruchu w tickach (więcej = brak drgań, ale lekkie opóźnienie; 0 = wyłączony)
     scale-normal: 0.6 # Skala niewylosowanych itemów
     scale-final: 1.1 # Docelowa skala wylosowanej nagrody
     scale-interpolation-ticks: 10 # Czas płynnego powiększenia nagrody (ticki)
