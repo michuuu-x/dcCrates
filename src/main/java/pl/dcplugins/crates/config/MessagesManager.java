@@ -29,7 +29,9 @@ import java.util.Map;
  */
 public class MessagesManager {
 
-    private static final int CURRENT_VERSION = 3;
+    private static final int CURRENT_VERSION = 4;
+    /** Domyślny prefix do wersji 3 - w v4 zamieniany na "SKRZYNKI |" (prefix zmieniony przez admina zostaje). */
+    private static final String V3_DEFAULT_PREFIX = "<gradient:#FF6E1B:#FFAC27><bold>DCCRATES |</bold></gradient> <reset>";
     private static final String OLD_CANCEL_BUTTON =
             "<dark_gray>[</dark_gray><color:#f01f1f><bold>ANULUJ</bold></color><dark_gray>]</dark_gray>";
     private static final String PREFIX_TAG = "<prefix>";
@@ -63,8 +65,11 @@ public class MessagesManager {
 
     private void migrate() {
         boolean changed = false;
-        if (config.getInt("version", 0) < 2 && OLD_DEFAULT_PREFIX.equals(config.getString("prefix"))) {
-            // stary domyślny prefix -> nowy standardowy gradient
+        String currentPrefix = config.getString("prefix");
+        boolean oldDefaultPrefix = (config.getInt("version", 0) < 2 && OLD_DEFAULT_PREFIX.equals(currentPrefix))
+                || (config.getInt("version", 0) < 4 && V3_DEFAULT_PREFIX.equals(currentPrefix));
+        if (oldDefaultPrefix) {
+            // stary domyślny prefix -> aktualny domyślny z messages.yml w jarze
             YamlConfiguration defaults = YamlUpdater.loadResource(plugin, "messages.yml");
             if (defaults != null) {
                 config.set("prefix", defaults.getString("prefix"));

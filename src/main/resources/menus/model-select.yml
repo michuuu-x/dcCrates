@@ -9,7 +9,8 @@ source-nexo: "NEXO" # <source> przy wyborze modelu klucza
 source-modelengine: "MODELENGINE" # <source> przy wyborze modelu skrzynki
 
 # Model na liście (<model> = ID modelu)
-entry-material: PAPER # Przedmiot modelu na liście
+entry-use-model-item: true # Modele Nexo pokazane jako ich prawdziwy przedmiot (z teksturą)
+entry-material: PAPER # Przedmiot modelu na liście (ModelEngine i gdy prawdziwy przedmiot jest wyłączony)
 entry-name: "<#fcb138><bold><model>" # Nazwa modelu na liście
 entry-lore: # Opis modelu na liście
   - "<dark_gray>•</dark_gray> <white>ID<dark_gray>:</dark_gray> <#fcb138><model>"
@@ -29,6 +30,28 @@ empty-material: BARRIER # Przedmiot informacji o pustej liście
 empty-name: "<color:#f01f1f><bold>BRAK MODELI" # Nazwa informacji o pustej liście
 empty-lore: # Opis informacji o pustej liście
   - "<dark_gray>•</dark_gray> <white>Plugin nie ma wczytanych modeli."
+
+# Wyszukiwanie nie znalazło modeli
+no-results-material: BARRIER # Przedmiot informacji o braku wyników
+no-results-name: "<color:#f01f1f><bold>BRAK WYNIKÓW" # Nazwa informacji o braku wyników
+no-results-lore: # Opis informacji o braku wyników
+  - "<dark_gray>•</dark_gray> <white>Żaden model nie pasuje do wyszukiwania."
+  - "<dark_gray>•</dark_gray> <white>Kliknij prawym na wyszukiwarkę, żeby ją wyczyścić."
+
+# Wyszukiwarka modeli (<query> = wpisany fragment ID)
+search-slot: 8 # Slot przycisku wyszukiwania (-1 = bez przycisku)
+search-material: NAME_TAG # Przedmiot przycisku wyszukiwania
+search-name: "<#fcb138><bold>WYSZUKAJ MODEL" # Nazwa przycisku wyszukiwania
+search-lore: # Opis przycisku bez aktywnego wyszukiwania
+  - "<dark_gray>•</dark_gray> <white>Szukaj modelu po fragmencie ID."
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby wyszukać"
+search-active-lore: # Opis przycisku z aktywnym wyszukiwaniem
+  - "<dark_gray>•</dark_gray> <white>Szukasz<dark_gray>:</dark_gray> <#fcb138><query>"
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zmienić"
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>żeby wyczyścić"
+search-active-glow: true # Świecenie przycisku, gdy wyszukiwanie jest aktywne
 
 # Poprzednia strona
 previous-slot: 48 # Slot przycisku poprzedniej strony

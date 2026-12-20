@@ -268,16 +268,17 @@ public class CrateEditorGui extends AbstractCrateGui {
     }
 
     /** Lista modeli ModelEngine: klik ustawia model, SHIFT + PPM otwiera listę jego animacji. */
-    private void openModelPicker(Player player, int page) {
-        ModelSelectGui[] picker = new ModelSelectGui[1];
-        picker[0] = new ModelSelectGui(guiConfig, ModelSelectGui.Source.MODELENGINE, crateModelManager.modelIds(),
-                crate.getModelId(), model -> {
+    private void openModelPicker(Player player) {
+        ModelSelectGui picker = new ModelSelectGui(new ModelSelectGui.Setup(guiConfig, messages, inputService,
+                ModelSelectGui.Source.MODELENGINE, crateModelManager.modelIds(), crate.getModelId(), null,
+                model -> {
                     useModel(model);
                     modelChanged("editor.model-saved", player);
                     refresh(player);
-                }, model -> openAnimationPicker(player, model, picker[0].getPage(), 0),
-                () -> refresh(player), page);
-        player.openInventory(picker[0].getInventory());
+                },
+                (model, backToModels) -> openAnimationPicker(player, model, backToModels, 0),
+                () -> refresh(player)));
+        player.openInventory(picker.getInventory());
     }
 
     /**
@@ -285,23 +286,23 @@ public class CrateEditorGui extends AbstractCrateGui {
      * wybór animacji. Wyróżnione są animacje,
      * których skrzynka używałaby z tym modelem (dla innego modelu niż obecny - te z config.yml).
      */
-    private void openAnimationPicker(Player player, String model, int modelPage, int page) {
+    private void openAnimationPicker(Player player, String model, Runnable backToModels, int page) {
         ModelEngineSettings settings = crateModelManager.settingsFor(model.equals(crate.getModelId()) ? crate : null);
         AnimationSelectGui picker = new AnimationSelectGui(guiConfig, model, crateModelManager.animationIds(model),
                 settings.idleAnimation(), settings.openAnimation(),
                 (animation, animationPage) -> {
                     pickAnimation(player, model, animation, false);
-                    openAnimationPicker(player, model, modelPage, animationPage);
+                    openAnimationPicker(player, model, backToModels, animationPage);
                 },
                 (animation, animationPage) -> {
                     pickAnimation(player, model, animation, true);
-                    openAnimationPicker(player, model, modelPage, animationPage);
+                    openAnimationPicker(player, model, backToModels, animationPage);
                 },
                 (animation, animationPage) -> {
                     clearAnimation(player, model, animation);
-                    openAnimationPicker(player, model, modelPage, animationPage);
+                    openAnimationPicker(player, model, backToModels, animationPage);
                 },
-                () -> openModelPicker(player, modelPage), page);
+                backToModels, page);
         player.openInventory(picker.getInventory());
     }
 
@@ -615,7 +616,7 @@ public class CrateEditorGui extends AbstractCrateGui {
             } else if (!crateModelManager.available()) {
                 messages.send(player, "editor.model-unavailable");
             } else {
-                openModelPicker(player, 0);
+                openModelPicker(player);
             }
         } else if (slot == slotEffects && slotEffects >= 0) {
             CrateEffectsGui effectsGui = new CrateEffectsGui(guiConfig, messages, crateService, effectsManager, inputService, crate,

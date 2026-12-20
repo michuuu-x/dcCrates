@@ -36,7 +36,8 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
 - **Klucze z wyglądem przedmiotów Nexo** (wymaga pluginu Nexo) - w `keys.yml`
   `material: nexo:<id>` (np. `material: nexo:golden_key`) albo w edytorze klucza przycisk
   „Model klucza” (`slot-model` w `menus/key-editor.yml`): klik otwiera listę przedmiotów Nexo
-  (menu `menus/model-select.yml`), kliknięcie wybiera model, prawy klik go usuwa. Upuszczenie
+  (menu `menus/model-select.yml`, każdy pokazany jako prawdziwy przedmiot Nexo z teksturą -
+  `entry-use-model-item`), kliknięcie wybiera model, prawy klik go usuwa. Upuszczenie
   przedmiotu Nexo na „Przedmiot klucza” też ustawia `nexo:<id>`. Klucz dostaje materiał
   i wszystkie komponenty przedmiotu Nexo (model, tekstura...) bez danych Nexo, więc Nexo nie
   traktuje go jak swojego przedmiotu; nazwa, lore i świecenie są z klucza. Bez Nexo (albo przy
@@ -283,7 +284,8 @@ automatycznie z domyślnego pliku (razem z komentarzami), istniejące wartości 
   to sekcja z kanałami: `message` (czat, prefix dodawany automatycznie), `message-list`
   (kilka linii, bez auto-prefixu - użyj `<prefix>`), `actionbar`, `title`, `subtitle`,
   `time-title`, `time-subtitle` (`"0.5;2;0.5"` w sekundach). Stary zapis jako zwykły string
-  nadal działa (traktowany jak `message`). Fragmenty tekstu (lore, linie hologramu, prompty
+  nadal działa (traktowany jak `message`). Domyślny prefix (klucz `prefix`) to pomarańczowy
+  gradient `SKRZYNKI |`. Fragmenty tekstu (lore, linie hologramu, prompty
   edytora) pozostają zwykłymi stringami. Błędy zaczynają się od `<error-prefix>` (czerwony
   `BŁĄD |` z klucza `error-prefix`) i wtedy nie dostają zwykłego prefixu. Domyślny styl:
   żółty tekst, wartości na biało; w menu tytuł czarny pogrubiony, nazwy przycisków
@@ -298,7 +300,9 @@ automatycznie z domyślnego pliku (razem z komentarzami), istniejące wartości 
   przedmiot włączonej / wyłączonej flagi, status),
   `crate-open-commands`, `command-list`, `reward-list`,
   `crate-editor`, `key-editor`, `model-select` (lista modeli Nexo / ModelEngine do wyboru:
-  przedmiot i opis pozycji, wyróżnienie wybranego, strony, powrót), `animation-select` (lista
+  przedmiot i opis pozycji, wyróżnienie wybranego, strony, powrót, wyszukiwarka `search-*`
+  w prawym górnym rogu - klik pyta o fragment ID w oknie dialogowym, prawy klik czyści
+  wyszukiwanie, `no-results-*` gdy nic nie pasuje), `animation-select` (lista
   animacji modelu ModelEngine: etykiety `role-*`, strony, powrót do listy modeli), `key-select`
   i `crate-select` (wybór klucza skrzynki / powiązanej skrzyni: ikoną jest prawdziwy przedmiot
   klucza / blok skrzyni, `entry-name` i opis z `<id>` i `<name>`, wyróżnienie wybranego,

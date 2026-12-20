@@ -4,7 +4,19 @@ Wszystkie znaczące zmiany w tym projekcie będą dokumentowane w tym pliku.
 
 ## [Unreleased]
 
-Ukończone zadania od ostatniej wersji: 1/3
+Ukończone zadania od ostatniej wersji: 0/3
+
+### build
+- **Wersja `0.1.0-b18`** (3 ukończone zadania od `0.1.0-b17`). Jar: `build/libs/dcCrates-0.1.0-b18.jar`.
+
+### feat (lista modeli: tekstury i wyszukiwarka)
+- Lista modeli Nexo pokazuje każdy model jako prawdziwy przedmiot Nexo (z teksturą) zamiast papieru. Nowy klucz `entry-use-model-item` w `menus/model-select.yml` (modele ModelEngine dalej używają `entry-material`).
+- Przycisk wyszukiwania w prawym górnym rogu listy modeli (`search-*`, domyślnie slot 8): klik pyta o fragment ID w oknie dialogowym (`editor.prompt-model-search`), prawy klik czyści wyszukiwanie; bez wyników pokazuje się `no-results-*`.
+- Powrót z listy animacji ModelEngine wraca na tę samą stronę i wyszukiwanie listy modeli (wcześniej po zmianie strony wracał na pierwszą otwartą).
+
+### style (prefiks wiadomości)
+- Domyślny prefiks wiadomości to teraz `SKRZYNKI |` (zamiast `DCCRATES |`), w tym samym pomarańczowym gradiencie.
+- `messages.yml` w wersji 4: stary domyślny prefiks `DCCRATES |` jest automatycznie podmieniany na nowy. Prefiks zmieniony przez admina zostaje bez zmian.
 
 ### fix (drgania animacji WORLD)
 - Przedmioty ruletki `WORLD` (ItemDisplay) trzęsły się: dostawały teleport co tick z wygładzaniem trwającym dokładnie 1 tick, więc każdy nierówno doręczony pakiet zatrzymywał przedmiot i kazał mu potem przeskoczyć. Wygładzanie ruchu i skali trwa teraz `frame-ticks` + nowe `animation.world.smoothing-ticks` (domyślnie 2), więc klient płynnie goni cel.

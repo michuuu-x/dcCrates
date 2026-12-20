@@ -228,8 +228,8 @@ public class KeyEditorGui extends AbstractCrateGui {
             } else if (!nexo.available()) {
                 messages.send(player, "editor.nexo-unavailable");
             } else {
-                ModelSelectGui picker = new ModelSelectGui(guiConfig, ModelSelectGui.Source.NEXO, nexo.itemIds(),
-                        key.getNexoId(), model -> {
+                ModelSelectGui picker = new ModelSelectGui(new ModelSelectGui.Setup(guiConfig, messages, inputService,
+                        ModelSelectGui.Source.NEXO, nexo.itemIds(), key.getNexoId(), nexo::item, model -> {
                             ItemStack nexoItem = nexo.item(model);
                             if (nexoItem != null) {
                                 key.setMaterial(nexoItem.getType());
@@ -237,7 +237,7 @@ public class KeyEditorGui extends AbstractCrateGui {
                             key.setNexoId(model);
                             save(player);
                             messages.send(player, "editor.key-model-saved");
-                        }, null, () -> player.openInventory(inventory));
+                        }, null, () -> player.openInventory(inventory)));
                 player.openInventory(picker.getInventory());
             }
         } else if (slot == slotVirtual) {

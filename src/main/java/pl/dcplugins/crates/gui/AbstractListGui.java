@@ -52,7 +52,7 @@ public abstract class AbstractListGui extends AbstractCrateGui {
             entryBySlot.put(slots.get(i), entry);
         }
         if (entries.isEmpty()) {
-            inventory.setItem(section.getInt("empty-slot", 22), button("empty", Material.BARRIER));
+            inventory.setItem(section.getInt("empty-slot", 22), button(emptyButton(), Material.BARRIER));
         }
 
         previousSlot = page > 0 ? section.getInt("previous-slot", 48) : -1;
@@ -81,6 +81,16 @@ public abstract class AbstractListGui extends AbstractCrateGui {
     /** Przycisk powrotu. */
     protected abstract void onBack(Player player);
 
+    /** Prefiks kluczy informacji o pustej liście ({@code <prefix>-material}, {@code -name}, {@code -lore}). */
+    protected String emptyButton() {
+        return "empty";
+    }
+
+    /** Kliknięcie slotu spoza listy i przycisków stron (np. własny przycisk podklasy); {@code true} = obsłużone. */
+    protected boolean onOtherClick(int slot, ClickType click, Player player) {
+        return false;
+    }
+
     /** Sloty wewnątrz ramki (bez pierwszego i ostatniego rzędu oraz skrajnych kolumn). */
     private static List<Integer> innerSlots(int size) {
         List<Integer> slots = new ArrayList<>();
@@ -108,7 +118,7 @@ public abstract class AbstractListGui extends AbstractCrateGui {
         return material == null ? fallback : material;
     }
 
-    private ItemStack button(String prefix, Material fallback) {
+    protected ItemStack button(String prefix, Material fallback) {
         return new ItemBuilder(material(prefix + "-material", fallback))
                 .name(section.getString(prefix + "-name", ""))
                 .lore(section.getStringList(prefix + "-lore"))
@@ -128,6 +138,8 @@ public abstract class AbstractListGui extends AbstractCrateGui {
             openPage(player, page - 1);
         } else if (slot == nextSlot) {
             openPage(player, page + 1);
+        } else {
+            onOtherClick(slot, event.getClick(), player);
         }
     }
 }

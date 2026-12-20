@@ -1,5 +1,5 @@
 # Wersja pliku - nie edytuj, służy do automatycznej migracji
-version: 3
+version: 4
 
 # Każda wiadomość to sekcja z kanałami (pomiń klucz, aby nie używać kanału):
 #   message       - linia na czacie (prefix dodawany automatycznie, chyba że linia ma <prefix> lub <error-prefix>)
@@ -11,7 +11,7 @@ version: 3
 # Styl: żółty tekst, wartości na biało, błędy z czerwonym <error-prefix>.
 
 # Prefix wiadomości (dostępny też jako <prefix>)
-prefix: "<gradient:#FF6E1B:#FFAC27><bold>DCCRATES |</bold></gradient> <reset>"
+prefix: "<gradient:#FF6E1B:#FFAC27><bold>SKRZYNKI |</bold></gradient> <reset>"
 # Prefix błędów (wstawiany przez <error-prefix> na początku wiadomości)
 error-prefix: "<gradient:#F01F1F:#FC4930><bold>BŁĄD |</bold></gradient> <reset>"
 
@@ -314,6 +314,7 @@ editor:
   prompt-reward-chance-edit: "<yellow>Podaj nową szansę tej nagrody <dark_gray>(</dark_gray>%<dark_gray>):</dark_gray>" # Prompt - zmiana szansy
   prompt-animation-duration: "<yellow>Podaj czas trwania animacji w tickach<dark_gray>:</dark_gray>" # Prompt - czas animacji
   prompt-key-name: "<yellow>Podaj nową nazwę klucza<dark_gray>:</dark_gray>" # Prompt - nazwa klucza
+  prompt-model-search: "<yellow>Podaj fragment ID modelu <dark_gray>(</dark_gray>puste <dark_gray>=</dark_gray> wszystkie modele<dark_gray>):</dark_gray>" # Prompt - wyszukiwanie modelu
   prompt-key-lore: "<yellow>Podaj nową linię lore<dark_gray>:</dark_gray>" # Prompt - linia lore
   key-linked-crate-saved: # Zapisano powiązaną skrzynię
     message: "<yellow>Zaktualizowano powiązaną skrzynię."
