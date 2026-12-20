@@ -19,10 +19,18 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
   kliknięcie modelu go ustawia; SHIFT + klik obraca model o
   `modelengine.yaw-step` stopni, prawy klik usuwa model. Model stoi na każdym powiązanym bloku
   skrzynki (na encji-atrapie, bez prawdziwej encji w świecie), gra w kółko animację
-  `modelengine.idle-animation`, a przy otwarciu przez gracza z kluczem - raz animację
-  `modelengine.open-animation` (z podglądu: animacja, bez animacji, masowo, oraz SHIFT + PPM).
+  bezczynności, a przy otwarciu przez gracza z kluczem - raz animację otwarcia (z podglądu:
+  animacja, bez animacji, masowo, oraz SHIFT + PPM).
   Klik w hitbox modelu działa jak klik w blok (`modelengine.click-opens`). Modele odświeżają się
   same po `/meg reload` i `/crates reload`; w `crates.yml` zapisane jako `model-id` i `model-yaw`.
+- **Animacje modelu per skrzynka** - SHIFT + PPM na modelu w liście modeli otwiera listę jego
+  animacji (menu `menus/animation-select.yml`). Klik ustawia animację bezczynności, prawy klik -
+  animację otwarcia (wybiera też ten model, jeśli był inny); ponowne kliknięcie ustawionej
+  animacji wraca do `modelengine.idle-animation` / `open-animation` z `config.yml`. Animacje
+  używane przez skrzynkę świecą i mają opis „Używana jako”. Zapis w `crates.yml` jako
+  `model-idle-animation` i `model-open-animation` (brak = z `config.yml`). Zmiana albo usunięcie
+  modelu kasuje animacje wybrane dla poprzedniego. Przycisk modelu w edytorze pokazuje obie
+  animacje (`<idle>`, `<open>` w `slot-model-lore`).
 - **Klucze z wyglądem przedmiotów Nexo** (wymaga pluginu Nexo) - w `keys.yml`
   `material: nexo:<id>` (np. `material: nexo:golden_key`) albo w edytorze klucza przycisk
   „Model klucza” (`slot-model` w `menus/key-editor.yml`): klik otwiera listę przedmiotów Nexo
@@ -230,7 +238,9 @@ automatycznie z domyślnego pliku (razem z komentarzami), istniejące wartości 
   `main-menu`, `key-list`, `crate-list`, `crate-description`, `hologram-lines`,
   `rarity-select`, `reward-edit`, `crate-open-commands`, `command-list`, `reward-list`,
   `crate-editor`, `key-editor`, `model-select` (lista modeli Nexo / ModelEngine do wyboru:
-  przedmiot i opis pozycji, wyróżnienie wybranego, strony, powrót) (oraz `roll` - opis niżej). Stary wspólny `gui.yml` jest przy
+  przedmiot i opis pozycji, wyróżnienie wybranego, strony, powrót), `animation-select` (lista
+  animacji modelu ModelEngine: etykiety `role-*`, strony, powrót do listy modeli) (oraz `roll` -
+  opis niżej). Stary wspólny `gui.yml` jest przy
   pierwszym starcie rozdzielany na te pliki z zachowaniem zmian i zmieniany na `gui.yml.old`.
   Każde menu edytora (listy skrzynek i kluczy, edytory, nagrody, hologram, opis, komendy,
   wybór rzadkości) ma przycisk powrotu do menu głównego edytora: slot w `main-menu-slot`

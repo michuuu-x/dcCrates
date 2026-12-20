@@ -54,6 +54,14 @@ class ModelEngineBridge {
         return ModelEngineAPI.getAPI().getModelRegistry().getOrderedId().stream().sorted().toList();
     }
 
+    /** Nazwy animacji modelu (blueprintu), alfabetycznie; pusta lista, gdy modelu nie ma. */
+    List<String> animationIds(String modelId) {
+        if (!modelExists(modelId)) {
+            return List.of();
+        }
+        return ModelEngineAPI.getBlueprint(modelId).getAnimations().keySet().stream().sorted().toList();
+    }
+
     boolean modelExists(String modelId) {
         return modelId != null && ModelEngineAPI.getBlueprint(modelId) != null;
     }

@@ -10,6 +10,7 @@ import org.bukkit.inventory.ItemStack;
 import pl.dcplugins.crates.config.ConfigManager;
 import pl.dcplugins.crates.config.GuiConfig;
 import pl.dcplugins.crates.config.MessagesManager;
+import pl.dcplugins.crates.config.ModelEngineSettings;
 import pl.dcplugins.crates.config.RaritiesConfig;
 import pl.dcplugins.crates.service.InputRequestService;
 import pl.dcplugins.crates.service.HologramManager;
@@ -234,10 +235,76 @@ public class CrateEditorGui extends AbstractCrateGui {
         if (slotModel < 0) return;
         String model = crate.getModelId() == null ? messages.raw("editor.value-not-set") : crate.getModelId();
         String status = crateModelManager.available() ? messages.raw("editor.value-enabled") : messages.raw("editor.value-disabled");
+        ModelEngineSettings settings = crateModelManager.settingsFor(crate);
+        String none = messages.raw("editor.value-not-set");
         inventory.setItem(slotModel, button("slot-model", Map.of(
                 "value", model,
                 "yaw", String.valueOf(crate.getModelYaw()),
-                "status", status)));
+                "status", status,
+                "idle", settings.idleAnimation().isEmpty() ? none : settings.idleAnimation(),
+                "open", settings.openAnimation().isEmpty() ? none : settings.openAnimation())));
+    }
+
+    /** Lista modeli ModelEngine: klik ustawia model, SHIFT + PPM otwiera listę jego animacji. */
+    private void openModelPicker(Player player, int page) {
+        ModelSelectGui[] picker = new ModelSelectGui[1];
+        picker[0] = new ModelSelectGui(guiConfig, ModelSelectGui.Source.MODELENGINE, crateModelManager.modelIds(),
+                crate.getModelId(), model -> {
+                    useModel(model);
+                    modelChanged("editor.model-saved", player);
+                    refresh(player);
+                }, model -> openAnimationPicker(player, model, picker[0].getPage(), 0),
+                () -> refresh(player), page);
+        player.openInventory(picker[0].getInventory());
+    }
+
+    /**
+     * Lista animacji modelu: klik - animacja bezczynności, PPM - animacja otwarcia. Wyróżnione są animacje,
+     * których skrzynka używałaby z tym modelem (dla innego modelu niż obecny - te z config.yml).
+     */
+    private void openAnimationPicker(Player player, String model, int modelPage, int page) {
+        ModelEngineSettings settings = crateModelManager.settingsFor(model.equals(crate.getModelId()) ? crate : null);
+        AnimationSelectGui picker = new AnimationSelectGui(guiConfig, model, crateModelManager.animationIds(model),
+                settings.idleAnimation(), settings.openAnimation(),
+                (animation, animationPage) -> {
+                    pickAnimation(player, model, animation, false);
+                    openAnimationPicker(player, model, modelPage, animationPage);
+                },
+                (animation, animationPage) -> {
+                    pickAnimation(player, model, animation, true);
+                    openAnimationPicker(player, model, modelPage, animationPage);
+                },
+                () -> openModelPicker(player, modelPage), page);
+        player.openInventory(picker.getInventory());
+    }
+
+    /**
+     * Ustawia animację bezczynności albo otwarcia (i model, jeśli to inny model). Kliknięcie animacji,
+     * która już jest ustawiona dla skrzynki, przywraca animację z config.yml.
+     */
+    private void pickAnimation(Player player, String model, String animation, boolean open) {
+        useModel(model);
+        String current = open ? crate.getModelOpenAnimation() : crate.getModelIdleAnimation();
+        String value = animation.equals(current) ? null : animation;
+        if (open) {
+            crate.setModelOpenAnimation(value);
+        } else {
+            crate.setModelIdleAnimation(value);
+        }
+        crateService.save(crate);
+        crateModelManager.respawnCrate(crate.getId());
+        String message = value == null ? "editor.model-animation-reset"
+                : open ? "editor.model-open-animation-saved" : "editor.model-idle-animation-saved";
+        messages.send(player, message, Map.of("animation", animation, "model", model));
+    }
+
+    /** Zmiana modelu kasuje animacje wybrane dla poprzedniego (nowy model może ich nie mieć). */
+    private void useModel(String model) {
+        if (!model.equals(crate.getModelId())) {
+            crate.setModelId(model);
+            crate.setModelIdleAnimation(null);
+            crate.setModelOpenAnimation(null);
+        }
     }
 
     /** Po zmianie modelu: zapis i odświeżenie modeli na wszystkich blokach tej skrzynki. */
@@ -450,6 +517,8 @@ public class CrateEditorGui extends AbstractCrateGui {
             ClickType click = event.getClick();
             if (click == ClickType.RIGHT) {
                 crate.setModelId(null);
+                crate.setModelIdleAnimation(null);
+                crate.setModelOpenAnimation(null);
                 modelChanged("editor.model-cleared", player);
                 renderModelButton();
             } else if (click == ClickType.SHIFT_LEFT) {
@@ -459,13 +528,7 @@ public class CrateEditorGui extends AbstractCrateGui {
             } else if (!crateModelManager.available()) {
                 messages.send(player, "editor.model-unavailable");
             } else {
-                ModelSelectGui picker = new ModelSelectGui(guiConfig, ModelSelectGui.Source.MODELENGINE,
-                        crateModelManager.modelIds(), crate.getModelId(), model -> {
-                            crate.setModelId(model);
-                            modelChanged("editor.model-saved", player);
-                            refresh(player);
-                        }, () -> refresh(player));
-                player.openInventory(picker.getInventory());
+                openModelPicker(player, 0);
             }
         } else if (slot == slotDelete) {
             deleted = true;

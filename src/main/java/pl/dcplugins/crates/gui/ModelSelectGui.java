@@ -1,26 +1,24 @@
 package pl.dcplugins.crates.gui;
 
 import org.bukkit.Material;
-import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 import pl.dcplugins.crates.config.GuiConfig;
 import pl.dcplugins.crates.util.ItemBuilder;
-import pl.dcplugins.crates.util.TextUtil;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
 /**
  * Lista modeli do wyboru (papier z ID modelu), ze stronami: modele Nexo dla wyglądu klucza i modele
- * ModelEngine dla skrzynki. Kliknięcie modelu przekazuje jego ID do {@code onSelect}; wygląd
- * w menus/model-select.yml.
+ * ModelEngine dla skrzynki. Kliknięcie modelu przekazuje jego ID do {@code onSelect}, a SHIFT + PPM
+ * (gdy podano {@code onShowAnimations}) otwiera listę animacji modelu. Wygląd w menus/model-select.yml.
  */
-public class ModelSelectGui extends AbstractCrateGui {
+public class ModelSelectGui extends AbstractListGui {
+
+    private static final String MENU = "model-select";
 
     /** Skąd pochodzą modele - wybiera napis {@code <source>} z pliku menu. */
     public enum Source {
@@ -39,115 +37,66 @@ public class ModelSelectGui extends AbstractCrateGui {
     private final List<String> models;
     private final String selected;
     private final Consumer<String> onSelect;
+    private final Consumer<String> onShowAnimations;
     private final Runnable onBack;
-    private final int page;
-    /** Slot -> ID modelu na tej stronie. */
-    private final Map<Integer, String> modelBySlot = new HashMap<>();
-    private final int previousSlot;
-    private final int nextSlot;
-    private final int backSlot;
-    private final int pages;
 
     /**
-     * @param selected aktualny model (wyróżniony na liście) albo {@code null}
-     * @param onSelect wywoływane z ID klikniętego modelu
-     * @param onBack   powrót do edytora bez zmian
+     * @param selected         aktualny model (wyróżniony na liście) albo {@code null}
+     * @param onSelect         wywoływane z ID klikniętego modelu
+     * @param onShowAnimations SHIFT + PPM na modelu (lista jego animacji) albo {@code null} = bez animacji
+     * @param onBack           powrót do edytora bez zmian
      */
     public ModelSelectGui(GuiConfig guiConfig, Source source, List<String> models, String selected,
-                          Consumer<String> onSelect, Runnable onBack) {
-        this(guiConfig, source, models, selected, onSelect, onBack, 0);
+                          Consumer<String> onSelect, Consumer<String> onShowAnimations, Runnable onBack) {
+        this(guiConfig, source, models, selected, onSelect, onShowAnimations, onBack, 0);
     }
 
-    private ModelSelectGui(GuiConfig guiConfig, Source source, List<String> models, String selected,
-                           Consumer<String> onSelect, Runnable onBack, int page) {
+    /** Jak wyżej, od strony {@code page} (np. powrót z listy animacji na tę samą stronę). */
+    public ModelSelectGui(GuiConfig guiConfig, Source source, List<String> models, String selected,
+                           Consumer<String> onSelect, Consumer<String> onShowAnimations, Runnable onBack, int page) {
         this.guiConfig = guiConfig;
         this.source = source;
         this.models = models;
         this.selected = selected;
         this.onSelect = onSelect;
+        this.onShowAnimations = onShowAnimations;
         this.onBack = onBack;
-
-        ConfigurationSection section = guiConfig.raw().getConfigurationSection("model-select");
-        int size = section.getInt("size", 54);
-        List<Integer> slots = innerSlots(size);
-        this.pages = Math.max(1, (models.size() + slots.size() - 1) / Math.max(1, slots.size()));
-        this.page = Math.clamp(page, 0, pages - 1);
-
-        Map<String, String> titlePlaceholders = Map.of(
-                "source", section.getString(source.labelKey, source.name()),
-                "page", String.valueOf(this.page + 1),
-                "pages", String.valueOf(pages));
-        create(TextUtil.parse(section.getString("title", "<black>Wybór modelu"), titlePlaceholders), size);
-        fillBorder(material(section, "border-material", Material.BLACK_STAINED_GLASS_PANE));
-
-        int from = this.page * slots.size();
-        for (int i = 0; i < slots.size() && from + i < models.size(); i++) {
-            String model = models.get(from + i);
-            inventory.setItem(slots.get(i), entry(section, model));
-            modelBySlot.put(slots.get(i), model);
-        }
-        if (models.isEmpty()) {
-            inventory.setItem(section.getInt("empty-slot", 22), button(section, "empty", Material.BARRIER));
-        }
-
-        this.previousSlot = this.page > 0 ? section.getInt("previous-slot", 48) : -1;
-        this.nextSlot = this.page < pages - 1 ? section.getInt("next-slot", 50) : -1;
-        this.backSlot = section.getInt("back-slot", 45);
-        if (previousSlot >= 0) inventory.setItem(previousSlot, button(section, "previous", Material.ARROW));
-        if (nextSlot >= 0) inventory.setItem(nextSlot, button(section, "next", Material.ARROW));
-        inventory.setItem(backSlot, button(section, "back", Material.ARROW));
-        placeMainMenuButton(guiConfig, section);
+        String sourceLabel = guiConfig.raw().getString(MENU + "." + source.labelKey, source.name());
+        build(guiConfig, MENU, models, page, Map.of("source", sourceLabel));
     }
 
-    /** Sloty wewnątrz ramki (bez pierwszego i ostatniego rzędu oraz skrajnych kolumn). */
-    private static List<Integer> innerSlots(int size) {
-        List<Integer> slots = new ArrayList<>();
-        for (int slot = 9; slot < size - 9; slot++) {
-            int column = slot % 9;
-            if (column != 0 && column != 8) slots.add(slot);
-        }
-        return slots;
-    }
-
-    private ItemStack entry(ConfigurationSection section, String model) {
+    @Override
+    protected ItemStack entry(String model) {
         boolean isSelected = model.equals(selected);
         Map<String, String> placeholders = Map.of("model", model);
-        List<String> lore = new ArrayList<>();
-        for (String line : section.getStringList(isSelected ? "selected-lore" : "entry-lore")) {
-            lore.add(line.replace("<model>", model));
+        List<String> lore = new java.util.ArrayList<>(lore(isSelected ? "selected-lore" : "entry-lore", placeholders));
+        if (onShowAnimations != null) {
+            lore.addAll(lore("animations-hint", placeholders));
         }
-        return new ItemBuilder(material(section, "entry-material", Material.PAPER))
+        return new ItemBuilder(material("entry-material", Material.PAPER))
                 .name(section.getString("entry-name", "<model>"), placeholders)
                 .lore(lore)
                 .glow(isSelected && section.getBoolean("selected-glow", true))
                 .build();
     }
 
-    private static ItemStack button(ConfigurationSection section, String prefix, Material fallback) {
-        return new ItemBuilder(material(section, prefix + "-material", fallback))
-                .name(section.getString(prefix + "-name", ""))
-                .lore(section.getStringList(prefix + "-lore"))
-                .build();
-    }
-
-    private static Material material(ConfigurationSection section, String path, Material fallback) {
-        Material material = Material.matchMaterial(section.getString(path, ""));
-        return material == null ? fallback : material;
+    @Override
+    protected void onEntryClick(String model, ClickType click, Player player) {
+        if (click == ClickType.SHIFT_RIGHT) {
+            if (onShowAnimations != null) onShowAnimations.accept(model);
+            return;
+        }
+        onSelect.accept(model);
     }
 
     @Override
-    public void onClick(InventoryClickEvent event, Player player) {
-        event.setCancelled(true);
-        int slot = event.getRawSlot();
-        String model = modelBySlot.get(slot);
-        if (model != null) {
-            onSelect.accept(model);
-        } else if (slot == backSlot) {
-            onBack.run();
-        } else if (slot == previousSlot || slot == nextSlot) {
-            int target = slot == nextSlot ? page + 1 : page - 1;
-            player.openInventory(new ModelSelectGui(guiConfig, source, models, selected, onSelect, onBack, target)
-                    .getInventory());
-        }
+    protected void openPage(Player player, int target) {
+        player.openInventory(new ModelSelectGui(guiConfig, source, models, selected, onSelect, onShowAnimations,
+                onBack, target).getInventory());
+    }
+
+    @Override
+    protected void onBack(Player player) {
+        onBack.run();
     }
 }

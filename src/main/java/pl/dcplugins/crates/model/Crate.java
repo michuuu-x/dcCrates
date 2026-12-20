@@ -32,6 +32,8 @@ public class Crate {
     private int openLimitAmount = 1; // ile otwarć dozwolonych w oknie cooldownu
     private String modelId = null; // model ModelEngine na bloku skrzynki; null = bez modelu
     private int modelYaw = 0; // obrót modelu w stopniach (0, 90, 180, 270)
+    private String modelIdleAnimation = null; // animacja bezczynności modelu; null = z config.yml
+    private String modelOpenAnimation = null; // animacja otwarcia modelu; null = z config.yml
 
     public Crate(String id, String displayName, Material blockMaterial, String keyId) {
         this.id = id;
@@ -58,6 +60,24 @@ public class Crate {
 
     public void setModelYaw(int modelYaw) {
         this.modelYaw = Math.floorMod(modelYaw, 360);
+    }
+
+    /** Animacja bezczynności tego modelu; null = modelengine.idle-animation z config.yml. */
+    public String getModelIdleAnimation() {
+        return modelIdleAnimation;
+    }
+
+    public void setModelIdleAnimation(String animation) {
+        this.modelIdleAnimation = animation == null || animation.isBlank() ? null : animation;
+    }
+
+    /** Animacja otwarcia tego modelu; null = modelengine.open-animation z config.yml. */
+    public String getModelOpenAnimation() {
+        return modelOpenAnimation;
+    }
+
+    public void setModelOpenAnimation(String animation) {
+        this.modelOpenAnimation = animation == null || animation.isBlank() ? null : animation;
     }
 
     public String getDisplayName() {

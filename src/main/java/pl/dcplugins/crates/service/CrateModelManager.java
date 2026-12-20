@@ -10,6 +10,7 @@ import pl.dcplugins.crates.model.CrateLocation;
 import pl.dcplugins.crates.util.PluginLogger;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -43,7 +44,7 @@ public class CrateModelManager {
     }
 
     /** ID modeli do wyboru w edytorze skrzynki. */
-    public java.util.List<String> modelIds() {
+    public List<String> modelIds() {
         return modelEngine.modelIds();
     }
 
@@ -71,7 +72,7 @@ public class CrateModelManager {
             return;
         }
         Location spot = base.add(settings.offset());
-        if (modelEngine.spawn(crateLocation.key(), spot, crate.getModelId(), crate.getModelYaw(), settings)) {
+        if (modelEngine.spawn(crateLocation.key(), spot, crate.getModelId(), crate.getModelYaw(), settingsFor(crate))) {
             spawned.add(crateLocation.key());
         }
     }
@@ -98,7 +99,19 @@ public class CrateModelManager {
     public void playOpen(Block block) {
         CrateLocation location = crateService.getLocation(block);
         if (location != null && spawned.contains(location.key())) {
-            modelEngine.playOpen(location.key(), configManager.getModelEngineSettings());
+            modelEngine.playOpen(location.key(), settingsFor(crateService.get(location.getCrateId())));
         }
+    }
+
+    /** Nazwy animacji modelu, do wyboru w edytorze skrzynki. */
+    public List<String> animationIds(String modelId) {
+        return modelEngine.animationIds(modelId);
+    }
+
+    /** Ustawienia z config.yml z animacjami wybranymi dla tej skrzynki (jeśli są). */
+    public ModelEngineSettings settingsFor(Crate crate) {
+        ModelEngineSettings settings = configManager.getModelEngineSettings();
+        return crate == null ? settings
+                : settings.withAnimations(crate.getModelIdleAnimation(), crate.getModelOpenAnimation());
     }
 }

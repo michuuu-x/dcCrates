@@ -71,6 +71,18 @@ public class ModelEngineHook {
         }
     }
 
+    /** Nazwy animacji modelu, alfabetycznie (pusta lista bez ModelEngine albo modelu). */
+    public List<String> animationIds(String modelId) {
+        if (!available()) {
+            return List.of();
+        }
+        try {
+            return bridge.animationIds(modelId);
+        } catch (NoClassDefFoundError | RuntimeException error) {
+            return List.of();
+        }
+    }
+
     /** Czy ModelEngine zna model o tym ID (wczytany blueprint). */
     public boolean modelExists(String modelId) {
         if (!available()) {

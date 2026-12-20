@@ -208,7 +208,7 @@ public class KeyEditorGui extends AbstractCrateGui {
                             key.setNexoId(model);
                             save(player);
                             messages.send(player, "editor.key-model-saved");
-                        }, () -> player.openInventory(inventory));
+                        }, null, () -> player.openInventory(inventory));
                 player.openInventory(picker.getInventory());
             }
         } else if (slot == slotVirtual) {

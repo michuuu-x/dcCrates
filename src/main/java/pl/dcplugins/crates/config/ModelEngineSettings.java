@@ -23,6 +23,12 @@ public record ModelEngineSettings(
         int yawStep
 ) {
 
+    /** Te same ustawienia z animacjami nadpisanymi przez skrzynkę ({@code null} = zostaje z config.yml). */
+    public ModelEngineSettings withAnimations(String idle, String open) {
+        return new ModelEngineSettings(enabled, offset, idle != null ? idle : idleAnimation,
+                open != null ? open : openAnimation, animationSpeed, lerpIn, lerpOut, renderRadius, clickOpens, yawStep);
+    }
+
     public static ModelEngineSettings from(ConfigurationSection section) {
         ConfigurationSection s = section != null ? section : new MemoryConfiguration();
         return new ModelEngineSettings(

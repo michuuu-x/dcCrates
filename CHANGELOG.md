@@ -4,7 +4,17 @@ Wszystkie znaczące zmiany w tym projekcie będą dokumentowane w tym pliku.
 
 ## [Unreleased]
 
-Ukończone zadania od ostatniej wersji: 1/3
+Ukończone zadania od ostatniej wersji: 2/3
+
+### feat (animacje modelu z listy)
+- SHIFT + PPM na modelu ModelEngine w liście modeli otwiera nowe menu `menus/animation-select.yml` z animacjami tego modelu (strony, powrót do listy modeli na tę samą stronę).
+- Klik animacji ustawia animację bezczynności skrzynki, prawy klik - animację otwarcia; ponowny klik ustawionej animacji wraca do `config.yml`. Animacje są per skrzynka: `model-idle-animation` i `model-open-animation` w `crates.yml` (brak = `modelengine.idle-animation` / `open-animation`).
+- Zmiana lub usunięcie modelu kasuje animacje wybrane dla poprzedniego modelu.
+- `menus/model-select.yml`: nowy klucz `animations-hint` (podpowiedź SHIFT + PPM przy modelach ModelEngine). `menus/crate-editor.yml`: placeholdery `<idle>` i `<open>` w `slot-model-lore`.
+- `messages.yml`: `editor.model-idle-animation-saved`, `editor.model-open-animation-saved`, `editor.model-animation-reset`.
+
+### refactor
+- Wspólne stronicowanie list (modele, animacje) w nowej klasie `gui/AbstractListGui`.
 
 ### feat (modele z listy i klucze z Nexo)
 - Nowe menu wyboru modelu `menus/model-select.yml`: lista modeli jako papier z ID modelu, ze stronami, wyróżnieniem aktualnego modelu, powrotem do edytora i przyciskiem menu głównego.

@@ -33,16 +33,20 @@ slot-hologram-lore:
   - ""
   - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zarządzać"
 
-# Model ModelEngine na bloku skrzynki (<value> model, <yaw> obrót, <status> czy ModelEngine działa); -1 = ukryty
+# Model ModelEngine na bloku skrzynki (<value> model, <yaw> obrót, <status> czy ModelEngine działa,
+# <idle>/<open> animacje bezczynności/otwarcia); -1 = ukryty
 slot-model: 13
 slot-model-material: ARMOR_STAND
 slot-model-name: "<#fcb138><bold>MODEL MODELENGINE"
 slot-model-lore:
   - "<dark_gray>•</dark_gray> <white>Model<dark_gray>:</dark_gray> <#fcb138><value>"
   - "<dark_gray>•</dark_gray> <white>Obrót<dark_gray>:</dark_gray> <#fcb138><yaw>°"
+  - "<dark_gray>•</dark_gray> <white>Animacja bezczynności<dark_gray>:</dark_gray> <#fcb138><idle>"
+  - "<dark_gray>•</dark_gray> <white>Animacja otwarcia<dark_gray>:</dark_gray> <#fcb138><open>"
   - "<dark_gray>•</dark_gray> <white>ModelEngine<dark_gray>:</dark_gray> <status>"
   - ""
   - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby wybrać model z listy"
+  - "<dark_gray>•</dark_gray> <white>Na liście SHIFT + prawy klik = animacje"
   - "<gradient:#FF6E1B:#FFAC27>SHIFT + Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby obrócić"
   - "<gradient:#FF6E1B:#FFAC27>Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>żeby usunąć model"
 

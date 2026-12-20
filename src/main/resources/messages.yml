@@ -202,6 +202,12 @@ editor:
     message: "<yellow>Ustawiono model skrzynki."
   model-cleared: # Usunięto model ModelEngine ze skrzynki
     message: "<yellow>Usunięto model skrzynki."
+  model-idle-animation-saved: # Ustawiono animację bezczynności modelu (<animation>, <model>)
+    message: "<yellow>Animacja bezczynności<dark_gray>:</dark_gray> <white><animation></white>."
+  model-open-animation-saved: # Ustawiono animację otwarcia modelu (<animation>, <model>)
+    message: "<yellow>Animacja otwarcia<dark_gray>:</dark_gray> <white><animation></white>."
+  model-animation-reset: # Animacja wróciła do ustawienia z config.yml (<animation>, <model>)
+    message: "<yellow>Przywrócono animację z <white>config.yml</white>."
   model-yaw-updated: # Obrócono model ModelEngine
     message: "<yellow>Obrócono model skrzynki."
   model-unavailable: # Na serwerze nie ma ModelEngine

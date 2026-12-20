@@ -1,0 +1,53 @@
+# Wersja pliku - nie edytuj, służy do automatycznej migracji
+version: 5
+
+# Lista animacji modelu ModelEngine (SHIFT + PPM na modelu w liście modeli skrzynki)
+title: "<black><bold>ANIMACJE <model> <dark_gray>(</dark_gray><page>/<pages><dark_gray>)</dark_gray>" # Tytuł (<model>, <page>, <pages>)
+size: 54 # Rozmiar (wielokrotność 9); animacje zajmują sloty wewnątrz ramki
+border-material: BLACK_STAINED_GLASS_PANE # Wypełnienie ramki i pustych slotów
+
+# Animacja na liście (<animation>, <model>, <role> = jedna z etykiet role-*)
+entry-material: PAPER # Przedmiot animacji na liście
+entry-name: "<#fcb138><bold><animation>" # Nazwa animacji na liście
+entry-lore: # Opis animacji na liście
+  - "<dark_gray>•</dark_gray> <white>Model<dark_gray>:</dark_gray> <#fcb138><model>"
+  - "<dark_gray>•</dark_gray> <white>Używana jako<dark_gray>:</dark_gray> <role>"
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>animacja bezczynności"
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>animacja otwarcia"
+  - "<dark_gray>•</dark_gray> <white>Kliknij ustawioną, żeby wrócić do config.yml"
+selected-glow: true # Świecenie animacji używanych przez skrzynkę
+role-none: "<gray>-" # <role> - animacja nieużywana
+role-idle: "<color:#05fa11>BEZCZYNNOŚĆ" # <role> - animacja bezczynności
+role-open: "<color:#05fa11>OTWARCIE" # <role> - animacja otwarcia
+role-both: "<color:#05fa11>BEZCZYNNOŚĆ I OTWARCIE" # <role> - obie naraz
+
+# Pusta lista (model bez animacji)
+empty-slot: 22 # Slot informacji o pustej liście
+empty-material: BARRIER # Przedmiot informacji o pustej liście
+empty-name: "<color:#f01f1f><bold>BRAK ANIMACJI" # Nazwa informacji o pustej liście
+empty-lore: # Opis informacji o pustej liście
+  - "<dark_gray>•</dark_gray> <white>Ten model nie ma animacji."
+
+# Poprzednia strona
+previous-slot: 48 # Slot przycisku poprzedniej strony
+previous-material: ARROW # Przedmiot przycisku poprzedniej strony
+previous-name: "<#fcb138><bold>POPRZEDNIA STRONA" # Nazwa przycisku poprzedniej strony
+previous-lore: # Opis przycisku poprzedniej strony
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby cofnąć stronę"
+
+# Następna strona
+next-slot: 50 # Slot przycisku następnej strony
+next-material: ARROW # Przedmiot przycisku następnej strony
+next-name: "<#fcb138><bold>NASTĘPNA STRONA" # Nazwa przycisku następnej strony
+next-lore: # Opis przycisku następnej strony
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby przejść dalej"
+
+# Powrót do listy modeli
+back-slot: 45 # Slot przycisku powrotu
+back-material: ARROW # Przedmiot przycisku powrotu
+back-name: "<white>⏴ Powrót" # Nazwa przycisku powrotu
+back-lore: # Opis przycisku powrotu
+  - "<dark_gray>•</dark_gray> <white>Wróć do listy modeli."
+
+main-menu-slot: 53 # Slot przycisku powrotu do menu głównego edytora (-1 = bez przycisku; wygląd w global.yml)
