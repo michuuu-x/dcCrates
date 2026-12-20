@@ -14,6 +14,7 @@ import java.io.InputStream;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Locale;
@@ -39,6 +40,8 @@ public final class IconAtlas {
     /** Ikony 3D bloków (z modeli) w folderze ikon: {@code font/icons/model/<przedmiot>.png}. */
     private static final String MODEL_ICON_FOLDER = "model/";
     private static final String BIG_ICON_FOLDER = "big/";
+    /** Ikony spoza Minecrafta (przedmioty Nexo): {@code font/icons/extra/<namespace>/<ścieżka>.png}. */
+    private static final String EXTRA_ICON_FOLDER = "extra/";
     public static final String ASCII_FILE = "font/count/ascii.png";
 
     private static final String ASCII_RESOURCE = "font/ascii.png";
@@ -77,26 +80,35 @@ public final class IconAtlas {
         }
     }
 
+    /**
+     * Ikona spoza tekstur Minecrafta: {@code texture} = klucz tekstury (przedmioty z tą samą teksturą dzielą
+     * jeden znak), {@code image} = obraz (kwadrat dowolnej rozdzielczości).
+     */
+    public record ExtraIcon(String texture, BufferedImage image) {
+    }
+
     private final String namespace;
     private final int scale;
     private final Map<Material, Glyph> byMaterial;
     private final Map<String, Glyph> byPath;
+    private final Map<String, Glyph> byKey;
     private final @Nullable BufferedImage ascii;
     private final int[] asciiWidth;
 
     private IconAtlas(String namespace, int scale, Map<Material, Glyph> byMaterial, Map<String, Glyph> byPath,
-                      @Nullable BufferedImage ascii) {
+                      Map<String, Glyph> byKey, @Nullable BufferedImage ascii) {
         this.namespace = namespace;
         this.scale = scale;
         this.byMaterial = byMaterial;
         this.byPath = byPath;
+        this.byKey = byKey;
         this.ascii = ascii;
         this.asciiWidth = asciiWidths(ascii);
     }
 
     /** Pusty atlas (przed zbudowaniem paczki): brak ikon. */
     public static IconAtlas empty(String namespace, int scale) {
-        return new IconAtlas(namespace, scale, Map.of(), Map.of(), null);
+        return new IconAtlas(namespace, scale, Map.of(), Map.of(), Map.of(), null);
     }
 
     /**
@@ -106,9 +118,10 @@ public final class IconAtlas {
      * @param scale       powiększenie okna: ikony i cyfry w czcionkach są {@code scale} razy większe
      */
     public static IconAtlas build(String namespace, Function<Material, String> texturePath, int blockModelDetail,
-                                  ClassLoader loader, int scale) throws IOException {
+                                  ClassLoader loader, int scale, Map<String, ExtraIcon> extraIcons) throws IOException {
         Map<Material, Glyph> byMaterial = new EnumMap<>(Material.class);
         Map<String, Glyph> byPath = new LinkedHashMap<>();
+        Map<String, Glyph> byKey = new HashMap<>();
         Set<String> missing = new HashSet<>();
         BlockIconRenderer renderer = blockModelDetail > 0 ? new BlockIconRenderer(loader) : null;
         int codepoint = FIRST_CODEPOINT;
@@ -146,8 +159,24 @@ public final class IconAtlas {
             }
             if (glyph != null) byMaterial.put(material, glyph);
         }
+        // Ikony spoza Minecrafta (np. przedmioty Nexo); ta sama tekstura = jeden znak
+        for (Map.Entry<String, ExtraIcon> entry : extraIcons.entrySet()) {
+            String path = EXTRA_ICON_FOLDER + safePath(entry.getValue().texture());
+            Glyph glyph = byPath.get(path);
+            if (glyph == null) {
+                glyph = new Glyph(path, codepoint++, Image.of(entry.getValue().image()), null);
+                byPath.put(path, glyph);
+            }
+            byKey.put(entry.getKey(), glyph);
+        }
         return new IconAtlas(namespace, scale, Collections.unmodifiableMap(byMaterial),
-                Collections.unmodifiableMap(byPath), loadImage(loader, ASCII_RESOURCE));
+                Collections.unmodifiableMap(byPath), Collections.unmodifiableMap(byKey),
+                loadImage(loader, ASCII_RESOURCE));
+    }
+
+    /** Ścieżka pliku w paczce: tylko znaki dozwolone w ścieżkach zasobów Minecrafta. */
+    private static String safePath(String texture) {
+        return texture.toLowerCase(Locale.ROOT).replace(':', '/').replaceAll("[^a-z0-9_./-]", "_");
     }
 
     /**
@@ -189,6 +218,12 @@ public final class IconAtlas {
     /** Znak ikony albo {@code null}, gdy plugin nie ma tekstury tego przedmiotu. */
     public @Nullable Glyph glyph(Material material) {
         return byMaterial.get(material);
+    }
+
+    /** Znak ikony spoza Minecrafta (np. {@code nexo:<id>}) albo, gdy go nie ma, ikona materiału. */
+    public @Nullable Glyph glyph(@Nullable String key, Material material) {
+        Glyph glyph = key != null ? byKey.get(key) : null;
+        return glyph != null ? glyph : byMaterial.get(material);
     }
 
     public Collection<Glyph> glyphs() {

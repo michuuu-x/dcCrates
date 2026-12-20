@@ -35,6 +35,7 @@ public class IconsConfig {
     private static final int MAX_DETAIL = 4;
 
     private boolean blockModels = true;
+    private boolean nexoItems = true;
     private int blockModelDetail = DEFAULT_DETAIL;
 
     public IconsConfig(JavaPlugin plugin) {
@@ -63,6 +64,7 @@ public class IconsConfig {
         shapeTextures = textureMap(config.getConfigurationSection("shape-textures"));
         textures = textureMap(config.getConfigurationSection("textures"));
         blockModels = config.getBoolean("block-models", true);
+        nexoItems = config.getBoolean("nexo-items", true);
         blockModelDetail = Math.clamp(config.getInt("block-model-detail", DEFAULT_DETAIL), MIN_DETAIL, MAX_DETAIL);
     }
 
@@ -72,6 +74,11 @@ public class IconsConfig {
      */
     public int blockModelDetail() {
         return blockModels ? blockModelDetail : 0;
+    }
+
+    /** Czy przedmioty Nexo dostają w oknie ROLL własne tekstury z plików Nexo ({@code nexo-items}). */
+    public boolean nexoItems() {
+        return nexoItems;
     }
 
     /** Ścieżka tekstury przedmiotu, np. {@code item/diamond} albo {@code block/oak_planks}. */

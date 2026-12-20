@@ -4,7 +4,12 @@ Wszystkie znaczące zmiany w tym projekcie będą dokumentowane w tym pliku.
 
 ## [Unreleased]
 
-Ukończone zadania od ostatniej wersji: 0/3
+Ukończone zadania od ostatniej wersji: 1/3
+
+### feat (okno ROLL: nazwy w masowym losowaniu, tekstury Nexo, pełny ekwipunek)
+- Masowe otwieranie w oknie ROLL pokazuje nad każdym rzędem paska nazwę nagrody pod wskaźnikiem (wcześniej nazwa była tylko przy pojedynczym otwieraniu). Nowy klucz `mass-reward-names` w `menus/roll.yml` (domyślnie `true`).
+- Przedmioty Nexo w oknie ROLL mają własną teksturę zamiast ikony materiału (np. papieru). Tekstury są czytane z plików Nexo (`Pack.texture`, `Pack.textures`, `layer0` z `Pack.model`) i dodawane do paczki dcCrates. Nowy klucz `nexo-items` w `icons.yml` (domyślnie `true`).
+- Blokada otwierania przy pełnym ekwipunku: przy mniej niż `crate.min-free-slots` (nowy klucz w `config.yml`, domyślnie 1) wolnych slotach otwieranie (każdy tryb) jest przerywane z komunikatem `crate.inventory-full`, zanim zostanie pobrany klucz.
 
 ### build
 - **Wersja `0.1.0-b18`** (3 ukończone zadania od `0.1.0-b17`). Jar: `build/libs/dcCrates-0.1.0-b18.jar`.

@@ -13,6 +13,9 @@ block-models: true
 # Ostrość ikon 3D (1-4): pikseli obrazu na piksel okna. Więcej = ostrzejsze bloki w ramce wygranej, ale
 # większa paczka (3 = ok. 9 MB ikon, 2 = ok. 4 MB, 1 = ok. 1 MB, ale wyraźnie rozmyte)
 block-model-detail: 3
+# Przedmioty Nexo z własną teksturą (Pack.texture / Pack.textures / layer0 z Pack.model), czytaną z plików
+# plugins/Nexo (items/ i pack/assets/). Modele 3D bez layer0 i false = ikona zwykłego materiału (np. papier)
+nexo-items: true
 
 # Bloki, które w ekwipunku mają płaską ikonę przedmiotu (item/<nazwa>); * pasuje do dowolnego fragmentu nazwy
 item-textured-blocks:

@@ -94,6 +94,8 @@ crate:
     message: "<error-prefix><yellow>Nie posiadasz klucza do tej skrzynki."
   not-enough-keys: # Za mało kluczy (<amount>)
     message: "<error-prefix><yellow>Nie posiadasz wystarczającej liczby kluczy. Posiadasz<dark_gray>:</dark_gray> <white><amount></white>"
+  inventory-full: # Za mało wolnych slotów w ekwipunku (<slots> - ile potrzeba, config.yml: crate.min-free-slots)
+    message: "<error-prefix><yellow>Masz pełny ekwipunek! Zwolnij miejsce, aby otworzyć skrzynkę."
   open-limit-reached: # Limit otwarć (<seconds>)
     message: "<error-prefix><yellow>Osiągnięto limit otwarć tej skrzyni. Spróbuj ponownie za <white><seconds>s</white>."
   opening: # Rozpoczęto otwieranie (<name>)

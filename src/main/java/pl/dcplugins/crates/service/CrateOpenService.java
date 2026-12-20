@@ -5,6 +5,7 @@ import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
 import pl.dcplugins.crates.service.CrateOpenAnimation;
 import pl.dcplugins.crates.service.ItemDisplayRouletteAnimation;
 import pl.dcplugins.crates.config.ConfigManager;
@@ -92,7 +93,7 @@ public class CrateOpenService {
      * @return czy skrzynkę można otworzyć
      */
     public boolean consumeSingleKey(Player player, Crate crate) {
-        if (!checkOpenLimit(player, crate)) {
+        if (!checkFreeSlots(player) || !checkOpenLimit(player, crate)) {
             return false;
         }
         CrateKey key = keyRequired(crate);
@@ -111,6 +112,28 @@ public class CrateOpenService {
         } else {
             finishMassOpen(player, crate, rewards);
         }
+    }
+
+    /**
+     * Czy gracz ma w ekwipunku (bez zbroi i drugiej ręki) co najmniej {@code crate.min-free-slots} wolnych slotów;
+     * jeśli nie - komunikat {@code crate.inventory-full} i otwieranie przerwane, zanim zabierze klucz.
+     */
+    private boolean checkFreeSlots(Player player) {
+        int required = configManager.getMinFreeSlots();
+        if (required <= 0) {
+            return true;
+        }
+        int free = 0;
+        for (ItemStack item : player.getInventory().getStorageContents()) {
+            if (item == null || item.isEmpty()) free++;
+        }
+        if (free >= required) {
+            return true;
+        }
+        Map<String, String> placeholders = new HashMap<>();
+        placeholders.put("slots", numbers.format(required));
+        messages.send(player, "crate.inventory-full", placeholders);
+        return false;
     }
 
     /**
@@ -232,7 +255,7 @@ public class CrateOpenService {
      * @return liczba skrzynek, które faktycznie da się otworzyć (0, jeśli brak kluczy)
      */
     public int tryConsumeKeysForMass(Player player, Crate crate, int requestedAmount) {
-        if (!checkOpenLimit(player, crate)) {
+        if (!checkFreeSlots(player) || !checkOpenLimit(player, crate)) {
             return 0;
         }
         CrateKey key = keyRequired(crate);

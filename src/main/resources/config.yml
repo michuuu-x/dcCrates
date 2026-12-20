@@ -16,6 +16,9 @@ crate:
   # Siła odrzutu gracza od skrzyni, gdy "Odrzucenie od Bloku" jest włączone dla skrzynki
   knockback-horizontal-strength: 0.6 # Składowa pozioma (prędkość)
   knockback-vertical-strength: 0.3 # Składowa pionowa (prędkość)
+  # Najmniej wolnych slotów w ekwipunku potrzebnych do otwarcia skrzynki (każdy tryb: zwykły, masowy, SHIFT + PPM).
+  # Za mało = komunikat crate.inventory-full i klucz zostaje. 0 = bez sprawdzania (nadmiar nagród wypada na ziemię)
+  min-free-slots: 1
 
 animation:
   # Domyślny tryb animacji otwierania (LPM): GUI, WORLD lub ROLL (okno dialogowe, wymaga paczki zasobów).

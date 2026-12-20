@@ -14,6 +14,8 @@ import pl.dcplugins.crates.gui.DialogAtlas;
 import pl.dcplugins.crates.gui.IconAtlas;
 import pl.dcplugins.crates.gui.NameFont;
 import pl.dcplugins.crates.gui.RollCanvas;
+import pl.dcplugins.crates.gui.RollView;
+import pl.dcplugins.crates.integration.NexoTextureReader;
 import pl.dcplugins.crates.util.PluginLogger;
 
 import javax.imageio.ImageIO;
@@ -27,6 +29,7 @@ import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -64,18 +67,20 @@ public class ResourcePackService {
     private final ConfigManager config;
     private final IconsConfig iconsConfig;
     private final RollMenuConfig rollMenu;
+    private final NexoTextureReader nexoTextures;
     private final PluginLogger logger;
     private final Path serverFolder;
     private final Object buildLock = new Object();
     private volatile RollCanvas.Atlases atlases;
 
     private record BuildInput(PackSettings settings, int scale, int opacityTop, int opacityBottom, int blockModelDetail,
-                              Function<Material, String> texture, int nameScale) {
+                              Function<Material, String> texture, int nameScale, boolean nexoItems) {
     }
 
     public ResourcePackService(JavaPlugin plugin, ConfigManager config, IconsConfig iconsConfig, RollMenuConfig rollMenu,
-                               PluginLogger logger) {
+                               NexoTextureReader nexoTextures, PluginLogger logger) {
         this.plugin = plugin;
+        this.nexoTextures = nexoTextures;
         this.config = config;
         this.iconsConfig = iconsConfig;
         this.rollMenu = rollMenu;
@@ -152,15 +157,30 @@ public class ResourcePackService {
     /** Ustawienia odczytane na głównym wątku, zanim budowanie przejdzie w tło. */
     private BuildInput input() {
         return new BuildInput(config.getPackSettings(), rollMenu.scale(), rollMenu.rarityOpacity(true), rollMenu.rarityOpacity(false),
-                iconsConfig.blockModelDetail(), iconsConfig::texture, rollMenu.rewardNameScale());
+                iconsConfig.blockModelDetail(), iconsConfig::texture, rollMenu.rewardNameScale(), iconsConfig.nexoItems());
     }
 
     /** Atlasy w skali z menus/roll.yml (skala jest zapisana w czcionkach paczki). */
     private RollCanvas.Atlases build(BuildInput input) throws IOException {
         String namespace = input.settings().namespace();
         DialogAtlas dialog = DialogAtlas.build(namespace, RollCanvas.textureSpecs(loader(), input.scale(), input.opacityTop(), input.opacityBottom()));
-        IconAtlas icons = IconAtlas.build(namespace, input.texture(), input.blockModelDetail(), loader(), input.scale());
+        IconAtlas icons = IconAtlas.build(namespace, input.texture(), input.blockModelDetail(), loader(), input.scale(),
+                input.nexoItems() ? nexoIcons() : Map.of());
         return new RollCanvas.Atlases(dialog, icons, input.scale());
+    }
+
+    /** Tekstury przedmiotów Nexo z plików Nexo, pod kluczem {@link pl.dcplugins.crates.gui.RollView#nexoIconKey}. */
+    private Map<String, IconAtlas.ExtraIcon> nexoIcons() {
+        try {
+            Map<String, IconAtlas.ExtraIcon> icons = new LinkedHashMap<>();
+            nexoTextures.read().forEach((id, texture) ->
+                    icons.put(RollView.nexoIconKey(id), new IconAtlas.ExtraIcon(texture.key(), texture.image())));
+            logger.debug("Ikony przedmiotów Nexo w paczce: " + icons.size());
+            return icons;
+        } catch (IOException | RuntimeException e) {
+            logger.warn("Nie udało się wczytać tekstur przedmiotów Nexo: " + e.getMessage());
+            return Map.of();
+        }
     }
 
     /** Jedno budowanie naraz (reload w trakcie budowania czeka na jego koniec). */

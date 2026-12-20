@@ -17,6 +17,7 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.jetbrains.annotations.Nullable;
 import pl.dcplugins.crates.config.RaritiesConfig;
 import pl.dcplugins.crates.config.RollMenuConfig;
+import pl.dcplugins.crates.integration.NexoHook;
 import pl.dcplugins.crates.model.Crate;
 import pl.dcplugins.crates.model.CrateReward;
 import pl.dcplugins.crates.model.Rarity;
@@ -50,39 +51,58 @@ public class RollView {
     private final RollMenuConfig menu;
     private final RaritiesConfig rarities;
     private final NumberFormatter numbers;
+    private final NexoHook nexo;
 
-    public RollView(RollMenuConfig menu, RaritiesConfig rarities, NumberFormatter numbers) {
+    public RollView(RollMenuConfig menu, RaritiesConfig rarities, NumberFormatter numbers, NexoHook nexo) {
         this.menu = menu;
         this.rarities = rarities;
         this.numbers = numbers;
+        this.nexo = nexo;
+    }
+
+    /** Klucz ikony przedmiotu Nexo w atlasie ikon paczki. */
+    public static String nexoIconKey(String nexoId) {
+        return NexoHook.PREFIX + nexoId.toLowerCase(Locale.ROOT);
     }
 
     public int visibleSlots() {
         return menu.visibleSlots();
     }
 
-    /** Nagroda jako slot paska: przedmiot, liczba sztuk i kolor rzadkości. */
+    /** Nagroda jako slot paska: przedmiot (z teksturą Nexo, jeśli to przedmiot Nexo), liczba sztuk i kolor rzadkości. */
     public RollCanvas.Cell cell(CrateReward reward) {
         int amount = reward.getDisplayItem().getAmount();
         String count = amount > 1 ? numbers.format(amount) : null;
-        return new RollCanvas.Cell(reward.getDisplayItem().getType(), count, rarityColor(reward));
+        String nexoId = nexo.idOf(reward.getDisplayItem());
+        return new RollCanvas.Cell(reward.getDisplayItem().getType(), nexoId != null ? nexoIconKey(nexoId) : null,
+                count, rarityColor(reward));
     }
 
-    /** Okno kręcenia; {@code currentName} = nazwa nagrody pod wskaźnikiem (tylko przy pojedynczym otwieraniu). */
+    /**
+     * Okno kręcenia; {@code current} = nagroda pod wskaźnikiem w każdym rzędzie. Przy jednym rzędzie nazwa jest
+     * powiększona nad paskiem, przy masowym otwieraniu zwykłym tekstem nad każdym rzędem ({@code mass-reward-names}).
+     */
     public Dialog rolling(RollCanvas.Atlases atlases, Crate crate, int amount, List<Row> rows,
-                          @Nullable CrateReward current) {
+                          List<CrateReward> current) {
         int visible = menu.visibleSlots();
         RollCanvas canvas = new RollCanvas(atlases, RollCanvas.stripWidth(visible, atlases.scale()));
         RollCanvas.Colors colors = colors();
+        boolean single = rows.size() == 1;
+        boolean rowNames = !single && menu.massRewardNames();
+        int nameLines = rowNames ? 1 : 0;
         for (int i = 0; i < rows.size(); i++) {
             Row row = rows.get(i);
-            canvas.strip(i * (canvas.rowLines() + ROW_GAP_LINES), visible, row.cells(), row.first(), row.scroll(), colors);
+            int line = i * (nameLines + canvas.rowLines() + ROW_GAP_LINES);
+            if (rowNames && i < current.size()) {
+                drawName(canvas, line, canvas.width() / 2, current.get(i), canvas.width());
+            }
+            canvas.strip(line + nameLines, visible, row.cells(), row.first(), row.scroll(), colors);
         }
 
         List<DialogBody> body = topPadding(atlases, false);
-        if (current != null) {
+        if (single && !current.isEmpty()) {
             // Pole tekstu szerokie jak pasek: powiększona nazwa nie zawija się przy dłuższych nazwach
-            body.add(DialogBody.plainMessage(bigRewardName(atlases, current), RollCanvas.bodyWidth(canvas.width())));
+            body.add(DialogBody.plainMessage(bigRewardName(atlases, current.getFirst()), RollCanvas.bodyWidth(canvas.width())));
         }
         body.add(DialogBody.plainMessage(canvas.build(), RollCanvas.bodyWidth(canvas.width())));
 
@@ -118,8 +138,8 @@ public class RollView {
             // Kilka ramek obok siebie: nazwy pod ramkami w rysunku, przycięte do szerokości ramki
             for (int i = 0; i < rewards.size(); i++) {
                 RollCanvas.FramePlace place = places.get(i);
-                drawFrameName(canvas, place.line() + canvas.frameLines(), place.left() + canvas.frameWidth() / 2,
-                        rewards.get(i));
+                drawName(canvas, place.line() + canvas.frameLines(), place.left() + canvas.frameWidth() / 2,
+                        rewards.get(i), canvas.frameNameMaxWidth());
             }
             body.add(DialogBody.plainMessage(canvas.build(), RollCanvas.bodyWidth(canvas.width())));
         } else {
@@ -183,13 +203,13 @@ public class RollView {
         return body;
     }
 
-    private void drawFrameName(RollCanvas canvas, int line, int centerX, CrateReward reward) {
+    /** Nazwa nagrody w rysunku, wyśrodkowana na {@code centerX}; dłuższa niż {@code max} px przycięta z wielokropkiem. */
+    private void drawName(RollCanvas canvas, int line, int centerX, CrateReward reward, int max) {
         Component name = rewardName(reward);
         // Szerokość liczona z nazwy przybliżonej: nazwa przedmiotu jest tłumaczona dopiero w kliencie gracza
         String plain = plainName(reward) + (reward.getDisplayItem().getAmount() > 1
                 ? PlainTextComponentSerializer.plainText().serialize(MINI.deserialize(menu.amountSuffix(), amountResolver(reward)))
                 : "");
-        int max = canvas.frameNameMaxWidth();
         if (canvas.textWidth(plain, false) > max) {
             // Za długa: sama nazwa bez formatowania z nagrody, przycięta z wielokropkiem
             String cut = plainName(reward);

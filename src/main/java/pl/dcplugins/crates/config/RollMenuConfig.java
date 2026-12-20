@@ -114,6 +114,11 @@ public class RollMenuConfig {
         return Math.clamp(config.getInt("reward-name-scale", 2), MIN_SCALE, MAX_SCALE);
     }
 
+    /** Czy przy masowym otwieraniu nad każdym rzędem paska jest nazwa nagrody pod wskaźnikiem. */
+    public boolean massRewardNames() {
+        return config.getBoolean("mass-reward-names", true);
+    }
+
     /** Najwięcej ramek w jednym rzędzie okna wygranej przy masowym otwieraniu (1-10). */
     public int framesPerRow() {
         return Math.clamp(config.getInt("frames-per-row", 5), 1, 10);

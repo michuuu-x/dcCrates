@@ -27,6 +27,7 @@ import pl.dcplugins.crates.service.InputRequestService;
 import pl.dcplugins.crates.service.HologramManager;
 import pl.dcplugins.crates.integration.ModelEngineHook;
 import pl.dcplugins.crates.integration.NexoHook;
+import pl.dcplugins.crates.integration.NexoTextureReader;
 import pl.dcplugins.crates.integration.PlaceholderApiHook;
 import pl.dcplugins.crates.model.CrateLocation;
 import pl.dcplugins.crates.service.CrateModelManager;
@@ -115,9 +116,10 @@ public class Main extends JavaPlugin {
         InputRequestService inputRequestService = new InputRequestService(this, messagesManager, configManager);
 
         // Animacja ROLL: paczka zasobów (budowana od razu, żeby okno miało atlasy) i okna dialogowe
-        this.resourcePackService = new ResourcePackService(this, configManager, iconsConfig, rollMenuConfig, pluginLogger);
+        this.resourcePackService = new ResourcePackService(this, configManager, iconsConfig, rollMenuConfig,
+                new NexoTextureReader(getDataFolder().getParentFile()), pluginLogger);
         resourcePackService.buildOnStartup();
-        RollView rollView = new RollView(rollMenuConfig, raritiesConfig, numberFormatter);
+        RollView rollView = new RollView(rollMenuConfig, raritiesConfig, numberFormatter, nexoHook);
         this.rollService = new RollService(this, configManager, crateOpenService, rewardService, resourcePackService,
                 rollView, pluginLogger);
 

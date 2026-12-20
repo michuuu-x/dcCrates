@@ -27,8 +27,11 @@ public final class RollCanvas {
     public record Atlases(DialogAtlas dialog, IconAtlas icons, int scale) {
     }
 
-    /** Nagroda do narysowania: przedmiot, liczba sztuk ({@code null} przy 1 sztuce) i kolor tła slotu. */
-    public record Cell(Material material, @Nullable String count, TextColor background) {
+    /**
+     * Nagroda do narysowania: przedmiot, klucz własnej ikony ({@code null} = ikona materiału, np. przedmiot Nexo),
+     * liczba sztuk ({@code null} przy 1 sztuce) i kolor tła slotu.
+     */
+    public record Cell(Material material, @Nullable String iconKey, @Nullable String count, TextColor background) {
     }
 
     /** Kolory elementów okna z menus/roll.yml. */
@@ -150,7 +153,7 @@ public final class RollCanvas {
             sprite(line, left, RollTextures.CELL, colors.strip());
             sprite(line, left + px(RollLayout.SLOT_INSIDE_X), RollTextures.RARITY, cell.background());
             int iconLeft = left + px(RollLayout.ICON_INSET);
-            icon(line, iconLeft, cell.material(), false);
+            icon(line, iconLeft, cell, false);
             count(line, iconLeft + px(RollLayout.ICON + 1), cell.count(), false, colors.count());
         }
 
@@ -198,7 +201,7 @@ public final class RollCanvas {
             // Wybrany slot paska w powiększeniu, w środku półprzezroczyste tło rzadkości, na nim przedmiot
             sprite(rowLine, left, RollTextures.FRAME, NamedTextColor.WHITE);
             sprite(rowLine, left + px(RollLayout.FRAME_INSIDE), RollTextures.RARITY_BIG, cell.background());
-            icon(rowLine, left + px(RollLayout.BIG_ICON_INSET), cell.material(), true);
+            icon(rowLine, left + px(RollLayout.BIG_ICON_INSET), cell, true);
             count(rowLine, left + px(RollLayout.FRAME - RollLayout.BIG_COUNT_RIGHT_INSET), cell.count(), true, colors.count());
         }
         return places;
@@ -258,9 +261,9 @@ public final class RollCanvas {
         add(line, x, glyph, dialog.sprite(id).advance());
     }
 
-    private void icon(int line, int x, Material material, boolean big) {
+    private void icon(int line, int x, Cell cell, boolean big) {
         IconAtlas icons = atlases.icons();
-        IconAtlas.Glyph glyph = icons.glyph(material);
+        IconAtlas.Glyph glyph = icons.glyph(cell.iconKey(), cell.material());
         if (glyph == null) return;
         Component component = Component.text(Character.toString(glyph.codepoint()))
                 .font(big ? icons.bigIconFont() : icons.iconFont())

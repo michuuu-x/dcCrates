@@ -298,6 +298,11 @@ public class ConfigManager {
     }
 
     /** Najwięcej skrzynek otwieranych naraz przez SHIFT + PPM; 0 = bez limitu (wszystkie klucze). */
+    /** Najmniej wolnych slotów ekwipunku potrzebnych do otwarcia skrzynki (0 = bez sprawdzania). */
+    public int getMinFreeSlots() {
+        return Math.max(0, config.getInt("crate.min-free-slots", 1));
+    }
+
     public int getQuickOpenMaxAmount() {
         return Math.max(0, config.getInt("quick-open.max-amount", 0));
     }

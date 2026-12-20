@@ -13,6 +13,10 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
   wykonują się raz na całą paczkę. Włącznik `quick-open.enabled` w `config.yml`, uprawnienie
   `dccrates.quickopen`. Przedmioty, które nie mieszczą się w ekwipunku, lądują na ziemi pod
   graczem (dotyczy każdego sposobu otwierania).
+- **Blokada pełnego ekwipunku** - gracz z mniej niż `crate.min-free-slots` (domyślnie 1) wolnymi
+  slotami w ekwipunku nie otworzy skrzynki w żaden sposób (zwykle, masowo, SHIFT + PPM,
+  "Otwórz ponownie"): dostaje komunikat `crate.inventory-full`, a klucz zostaje. `0` wyłącza
+  sprawdzanie.
 - **Modele ModelEngine na skrzynkach** (wymaga pluginu ModelEngine) - w edytorze skrzynki
   przycisk „Model ModelEngine” (`slot-model` w `menus/crate-editor.yml`): klik otwiera listę
   wczytanych modeli ModelEngine (menu `menus/model-select.yml`, papier z ID modelu, strony),
@@ -69,7 +73,8 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
       ile kluczy zostało i przyciski **Otwórz ponownie** (odbiera i od razu otwiera kolejną
       skrzynkę; znika, gdy nie ma kluczy) oraz pod nim **Odbierz** (odbiera i zamyka okno, tak samo
       Escape).
-      Masowe otwieranie w trybie ROLL: tytuł `<skrzynka> x<n>`, jeden rząd paska na skrzynkę,
+      Masowe otwieranie w trybie ROLL: tytuł `<skrzynka> x<n>`, jeden rząd paska na skrzynkę
+      z nazwą nagrody pod wskaźnikiem nad każdym rzędem (`mass-reward-names` w `menus/roll.yml`),
       a w wyniku ramki obok siebie z nazwami pod spodem ("Otwórz ponownie" otwiera tyle samo,
       ile się da). Nagrody są wylosowane i klucze pobrane przed startem, a wydawane dopiero przy
       odbiorze - nieodebrane trafiają do gracza same po `animation.roll.claim-timeout-seconds`,
@@ -218,6 +223,8 @@ Każdy plik ma klucz `version` - przy starcie/reloadzie brakujące klucze są do
 automatycznie z domyślnego pliku (razem z komentarzami), istniejące wartości zostają.
 
 - `config.yml` - ustawienia ogólne, logi, animacja, hologramy, masowe otwieranie.
+  - `crate.min-free-slots` - najmniej wolnych slotów ekwipunku potrzebnych do otwarcia skrzynki
+    (domyślnie 1, `0` = bez sprawdzania).
   - `logging.info` / `logging.debug` / `logging.warn` - poziomy logów w konsoli
     (zastąpiły dawne `log-level`, migrowane automatycznie).
   - `hologram` - wygląd hologramów (TextDisplay): `enabled`, `line-spacing`, `background`
@@ -254,7 +261,8 @@ automatycznie z domyślnego pliku (razem z komentarzami), istniejące wartości 
 - `menus/roll.yml` - wygląd okna ROLL: tytuł (`title`, `mass-title`), format nazwy nagrody
   (`reward-name`, `amount-suffix`; bez nazwy nagrody pokazywana jest nazwa przedmiotu w języku
   gracza), `reward-name-scale` (powiększenie nazwy nad paskiem 1-4, domyślnie 2 - czcionka
-  Minecrafta z polskimi literami, zapisana w paczce), `visible-slots`, `scale` (powiększenie paska, ikon i ramki 1-4, domyślnie 2 - zapisane
+  Minecrafta z polskimi literami, zapisana w paczce), `mass-reward-names` (nazwa nagrody nad
+  każdym rzędem paska przy masowym otwieraniu, domyślnie `true`), `visible-slots`, `scale` (powiększenie paska, ikon i ramki 1-4, domyślnie 2 - zapisane
   w paczce, więc po zmianie gracze potrzebują nowej paczki), `top-padding` / `result-top-padding`
   (odstęp od góry okna kręcenia / wygranej w px, spycha treść na środek ekranu),
   `rarity-opacity-top` / `rarity-opacity-bottom` (półprzezroczyste tło rzadkości w slocie:
@@ -276,6 +284,11 @@ automatycznie z domyślnego pliku (razem z komentarzami), istniejące wartości 
   bloki bez takiego modelu (skrzynie, drzwi, kwiaty) i reszta
   przedmiotów dostają płaską teksturę według dalszej części pliku. Tekstury, definicje
   przedmiotów i modele bloków są wbudowane w jar (z `default-pack-26.4` przy budowaniu).
+  `nexo-items: true` (domyślnie): przedmioty Nexo (np. klucze z `material: nexo:<id>`) mają w oknie
+  ROLL własną teksturę zamiast ikony materiału. Tekstura jest czytana z plików Nexo przy budowaniu
+  paczki: `Pack.texture`, pierwsza z `Pack.textures` albo `layer0` modelu z `Pack.model`
+  (`plugins/Nexo/items/**.yml` i `plugins/Nexo/pack/assets/`). Modele 3D bez `layer0` zostają
+  z ikoną materiału. Po dodaniu przedmiotu w Nexo: `/crates reload` i nowa paczka dla graczy.
 - `command-settings.yml` - nazwa, opis i aliasy komendy `/crates` (wcześniej sekcja
   `command` w `config.yml`, przenoszona automatycznie) oraz dodatkowe aliasy każdej
   podkomendy (`subcommands`) i akcji `/crates key ...` (`key-subcommands`).

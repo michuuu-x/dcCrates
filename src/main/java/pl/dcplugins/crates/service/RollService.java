@@ -149,7 +149,11 @@ public class RollService {
             session.lastIndex = index;
             playSound(session.player, config.getSoundTick(), config.getSoundTickVolume(), config.getSoundTickPitch());
         }
-        CrateReward current = session.winners.size() == 1 ? session.rowRewards.getFirst().get(first + index) : null;
+        // Nagroda pod wskaźnikiem w każdym rzędzie (rzędy przesuwają się równo, więc indeks jest wspólny)
+        List<CrateReward> current = new ArrayList<>();
+        for (List<CrateReward> rowRewards : session.rowRewards) {
+            current.add(rowRewards.get(first + index));
+        }
         show(session, () -> view.rolling(packService.canvas(), session.crate, session.winners.size(), rows, current));
     }
 
