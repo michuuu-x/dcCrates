@@ -40,8 +40,11 @@ final class RollLayout {
     static final int PANEL_HEIGHT = 26;
     static final int PANEL_OFFSET = CELL_OFFSET + CELL_HEIGHT / 2 - PANEL_HEIGHT / 2;
     static final int PANEL_OVERLAP = 2;
-    /** Przezroczysty margines tekstury końcówki (widoczna ramka to 24x24 w środku 26x26). */
-    static final int PANEL_MARGIN = 1;
+    /**
+     * Przezroczysty margines tekstury końcówki na wysokości obrysu paska: ramka ma ścięte rogi, więc w rzędach
+     * górnej i dolnej czarnej linii komórki (2 px i 23 px od góry końcówki) jest widoczna dopiero od x=2 do x=23.
+     */
+    static final int PANEL_MARGIN = 2;
     /** Wysokość rzędu paska w liniach tekstu (27 px). */
     static final int ROW_LINES = 3;
 

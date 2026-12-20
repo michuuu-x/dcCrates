@@ -23,13 +23,15 @@ import java.util.Map;
  * oraz czasy {@code time-title} / {@code time-subtitle} ("fade-in;stay;fade-out" w sekundach).
  * Zwykły string zamiast sekcji jest traktowany jak {@code message}.
  * <p>
- * {@code message} automatycznie dostaje prefix (chyba że sam zawiera {@code <prefix>}),
- * {@code message-list} nie - prefix jest tam dostępny jako placeholder {@code <prefix>}.
+ * {@code message} automatycznie dostaje prefix (chyba że sam zawiera {@code <prefix>} albo {@code <error-prefix>}),
+ * {@code message-list} nie - prefixy są tam dostępne jako placeholdery {@code <prefix>} i {@code <error-prefix>}.
+ * {@code <error-prefix>} to czerwony prefix błędów ({@code error-prefix} w messages.yml).
  */
 public class MessagesManager {
 
     private static final int CURRENT_VERSION = 2;
     private static final String PREFIX_TAG = "<prefix>";
+    private static final String ERROR_PREFIX_TAG = "<error-prefix>";
     private static final String OLD_DEFAULT_PREFIX = "<color:#05fa11>[dcCrates]</color> <gray>";
     private static final Title.Times DEFAULT_TIMES =
             Title.Times.times(Duration.ofMillis(500), Duration.ofSeconds(2), Duration.ofMillis(500));
@@ -89,6 +91,11 @@ public class MessagesManager {
         return config.getString("prefix", "");
     }
 
+    /** Podstawia oba prefixy ({@code <prefix>}, {@code <error-prefix>}) w tekście. */
+    private String withPrefixTags(String text) {
+        return text.replace(PREFIX_TAG, prefix()).replace(ERROR_PREFIX_TAG, config.getString("error-prefix", ""));
+    }
+
     /**
      * Surowy tekst (fragmenty: lore, linie hologramu, prompty). Dla sekcji-wiadomości
      * zwraca jej kanał {@code message}.
@@ -97,7 +104,7 @@ public class MessagesManager {
         String text = config.isConfigurationSection(path)
                 ? config.getString(path + ".message", "")
                 : config.getString(path, "");
-        return text.replace(PREFIX_TAG, prefix());
+        return withPrefixTags(text);
     }
 
     public Component get(String path) {
@@ -122,7 +129,7 @@ public class MessagesManager {
 
         sendChatLine(audience, player, withPrefix(section.getString("message", "")), placeholders);
         for (String line : section.getStringList("message-list")) {
-            audience.sendMessage(format(player, line.replace(PREFIX_TAG, prefix()), placeholders));
+            audience.sendMessage(format(player, withPrefixTags(line), placeholders));
         }
 
         String actionbar = section.getString("actionbar", "");
@@ -151,7 +158,8 @@ public class MessagesManager {
         if (message.isEmpty()) {
             return message;
         }
-        return message.contains(PREFIX_TAG) ? message.replace(PREFIX_TAG, prefix()) : prefix() + message;
+        boolean ownPrefix = message.contains(PREFIX_TAG) || message.contains(ERROR_PREFIX_TAG);
+        return withPrefixTags(ownPrefix ? message : prefix() + message);
     }
 
     private Component format(Player player, String text, Map<String, String> placeholders) {

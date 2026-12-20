@@ -2,19 +2,19 @@
 version: 4
 
 # Lista skrzynek w edytorze
-title: "<white>Lista skrzynek" # Tytuł
+title: "<black><bold>LISTA SKRZYNEK" # Tytuł
 size: 54 # Rozmiar (wielokrotność 9)
 border-material: BLACK_STAINED_GLASS_PANE # Wypełnienie pustych slotów
 start-slot: 10 # Slot pierwszej skrzynki na liście
 add-slot: 53 # Slot przycisku dodawania skrzynki
 add-item-material: LIME_DYE # Przedmiot przycisku dodawania
-add-item-name: "<color:#05fa11>Dodaj nową skrzynkę" # Nazwa przycisku dodawania
+add-item-name: "<color:#05fa11><bold>DODAJ SKRZYNKĘ" # Nazwa przycisku dodawania
 new-crate-block-material: CHEST # Blok nowo dodanej skrzynki
 entry-lore: # Opis skrzynki na liście (<id>, <amount> = liczba nagród)
-  - "<gray>ID<dark_gray>:</dark_gray> <white><id>"
-  - "<gray>Nagród<dark_gray>:</dark_gray> <white><amount>"
+  - "<dark_gray>•</dark_gray> <white>ID<dark_gray>:</dark_gray> <#fcb138><id>"
+  - "<dark_gray>•</dark_gray> <white>Nagród<dark_gray>:</dark_gray> <#fcb138><amount>"
   - ""
-  - "<gray>Kliknij, aby edytować"
-entry-name-format: "<yellow><crate_name>" # Nazwa skrzynki na liście (<crate_name>)
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby edytować"
+entry-name-format: "<#fcb138><bold><crate_name>" # Nazwa skrzynki na liście (<crate_name>)
 
 main-menu-slot: 45 # Slot przycisku powrotu do menu głównego edytora (-1 = bez przycisku; wygląd w global.yml)

@@ -13,6 +13,7 @@ import pl.dcplugins.crates.config.MessagesManager;
 import pl.dcplugins.crates.config.RaritiesConfig;
 import pl.dcplugins.crates.service.InputRequestService;
 import pl.dcplugins.crates.service.HologramManager;
+import pl.dcplugins.crates.service.CrateModelManager;
 import pl.dcplugins.crates.model.AnimationType;
 import pl.dcplugins.crates.model.Crate;
 import pl.dcplugins.crates.model.CrateLocation;
@@ -43,6 +44,7 @@ public class CrateEditorGui extends AbstractCrateGui {
     private final GuiConfig guiConfig;
     private final ConfigManager configManager;
     private final HologramManager hologramManager;
+    private final CrateModelManager crateModelManager;
     private final RaritiesConfig raritiesConfig;
     private final RewardPresentationService presentationService;
     private final Keys keys;
@@ -64,9 +66,11 @@ public class CrateEditorGui extends AbstractCrateGui {
     private final int slotPermissionRequired;
     private final int slotOpenCommands;
     private final int slotOpenLimit;
+    private final int slotModel;
     private final int slotDelete;
-    private final int slotSave;
     private final int slotBack;
+    /** Po usunięciu skrzynki zamknięcie menu nie może jej zapisać z powrotem. */
+    private boolean deleted;
     /** Powrót do listy skrzynek. */
     private final Runnable onBack;
     /** Po kliknięciu "Materiał bloku": czeka na klik przedmiotu w ekwipunku gracza. */
@@ -74,9 +78,11 @@ public class CrateEditorGui extends AbstractCrateGui {
 
     public CrateEditorGui(GuiConfig guiConfig, MessagesManager messages, InputRequestService inputService,
                            CrateService crateService, ConfigManager configManager, HologramManager hologramManager,
+                           CrateModelManager crateModelManager,
                            RaritiesConfig raritiesConfig, RewardPresentationService presentationService,
                            Keys keys, Crate crate, Runnable onBack) {
         this.onBack = onBack;
+        this.crateModelManager = crateModelManager;
         this.guiConfig = guiConfig;
         this.messages = messages;
         this.inputService = inputService;
@@ -113,8 +119,8 @@ public class CrateEditorGui extends AbstractCrateGui {
         this.slotPermissionRequired = section.getInt("slot-permission-required", 36);
         this.slotOpenCommands = section.getInt("slot-open-commands", 37);
         this.slotOpenLimit = section.getInt("slot-open-limit", 38);
+        this.slotModel = section.getInt("slot-model", 13);
         this.slotDelete = section.getInt("slot-delete", 44);
-        this.slotSave = section.getInt("slot-save", 40);
         this.slotBack = section.getInt("slot-back", 41);
 
         render();
@@ -165,8 +171,8 @@ public class CrateEditorGui extends AbstractCrateGui {
         renderPermissionRequiredButton();
         renderOpenCommandsButton();
         renderOpenLimitButton();
+        renderModelButton();
         inventory.setItem(slotDelete, button("slot-delete", Map.of()));
-        inventory.setItem(slotSave, button("slot-save", Map.of()));
         inventory.setItem(slotBack, button("slot-back", Map.of()));
     }
 
@@ -221,6 +227,24 @@ public class CrateEditorGui extends AbstractCrateGui {
 
     private void renderOpenCommandsButton() {
         inventory.setItem(slotOpenCommands, button("slot-open-commands", Map.of("amount", String.valueOf(crate.getOpenCommands().size()))));
+    }
+
+    /** Model ModelEngine (-1 w slot-model = przycisk ukryty, np. na serwerze bez ModelEngine). */
+    private void renderModelButton() {
+        if (slotModel < 0) return;
+        String model = crate.getModelId() == null ? messages.raw("editor.value-not-set") : crate.getModelId();
+        String status = crateModelManager.available() ? messages.raw("editor.value-enabled") : messages.raw("editor.value-disabled");
+        inventory.setItem(slotModel, button("slot-model", Map.of(
+                "value", model,
+                "yaw", String.valueOf(crate.getModelYaw()),
+                "status", status)));
+    }
+
+    /** Po zmianie modelu: zapis i odświeżenie modeli na wszystkich blokach tej skrzynki. */
+    private void modelChanged(String messagePath, Player player) {
+        crateService.save(crate);
+        crateModelManager.respawnCrate(crate.getId());
+        messages.send(player, messagePath);
     }
 
     private void renderOpenLimitButton() {
@@ -343,6 +367,7 @@ public class CrateEditorGui extends AbstractCrateGui {
             if (bound) {
                 CrateLocation location = new CrateLocation(target.getWorld().getName(), target.getX(), target.getY(), target.getZ(), crate.getId());
                 hologramManager.spawn(location);
+                crateModelManager.spawn(location);
             }
             Map<String, String> placeholders = new HashMap<>();
             placeholders.put("id", crate.getId());
@@ -354,6 +379,7 @@ public class CrateEditorGui extends AbstractCrateGui {
                 return;
             }
             CrateLocation location = new CrateLocation(target.getWorld().getName(), target.getX(), target.getY(), target.getZ(), crate.getId());
+            crateModelManager.remove(location);
             crateService.unbindBlock(target);
             hologramManager.remove(location);
             messages.send(player, "crate.unbound");
@@ -420,10 +446,36 @@ public class CrateEditorGui extends AbstractCrateGui {
                 messages.send(player, "editor.open-limit-enabled-updated");
                 renderOpenLimitButton();
             }
+        } else if (slot == slotModel && slotModel >= 0) {
+            ClickType click = event.getClick();
+            if (click == ClickType.RIGHT) {
+                crate.setModelId(null);
+                modelChanged("editor.model-cleared", player);
+                renderModelButton();
+            } else if (click == ClickType.SHIFT_LEFT) {
+                crate.setModelYaw(crate.getModelYaw() + configManager.getModelEngineSettings().yawStep());
+                modelChanged("editor.model-yaw-updated", player);
+                renderModelButton();
+            } else if (!crateModelManager.available()) {
+                messages.send(player, "editor.model-unavailable");
+            } else {
+                inputService.requestText(player, messages.raw("editor.prompt-model-id"), value -> {
+                    if (!crateModelManager.modelExists(value)) {
+                        messages.send(player, "editor.model-not-found", Map.of("value", value));
+                        refresh(player);
+                        return;
+                    }
+                    crate.setModelId(value);
+                    modelChanged("editor.model-saved", player);
+                    refresh(player);
+                });
+            }
         } else if (slot == slotDelete) {
+            deleted = true;
             List<CrateLocation> removedLocations = crateService.unbindAllForCrate(crate.getId());
             for (CrateLocation location : removedLocations) {
                 hologramManager.remove(location);
+                crateModelManager.remove(location);
             }
             crateService.delete(crate.getId());
             Map<String, String> placeholders = new HashMap<>();
@@ -432,11 +484,14 @@ public class CrateEditorGui extends AbstractCrateGui {
             player.closeInventory();
         } else if (slot == slotBack) {
             onBack.run();
-        } else if (slot == slotSave) {
-            crateService.save(crate);
-            messages.send(player, "editor.saved");
-            player.closeInventory();
         }
+    }
+
+    /** Każda zmiana zapisuje się od razu; zamknięcie menu zapisuje skrzynkę jeszcze raz na wszelki wypadek. */
+    @Override
+    public void onClose(Player player) {
+        if (deleted) return;
+        crateService.save(crate);
     }
 
     public Crate getCrate() {

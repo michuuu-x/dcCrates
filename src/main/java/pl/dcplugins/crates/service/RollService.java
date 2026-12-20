@@ -19,7 +19,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Animacja ROLL: pasek slotów w oknie dialogowym przewija się pod wskaźnikiem i zwalnia (ease-out), a potem
@@ -42,6 +41,8 @@ public class RollService {
         Stage stage = Stage.ROLLING;
         int elapsed;
         int lastIndex;
+        /** Pokazano już ostatnią klatkę (pasek w spoczynku, nagroda na środku wskaźnika). */
+        boolean settled;
         BukkitTask task;
 
         Session(Player player, Crate crate, List<CrateReward> winners) {
@@ -99,8 +100,6 @@ public class RollService {
         Session session = new Session(player, crate, winners);
         int spin = config.getRollSpinSlots();
         int half = view.visibleSlots() / 2;
-        int maxJitter = RollCanvas.pitch() / 2 - 2;
-        ThreadLocalRandom random = ThreadLocalRandom.current();
         for (int row = 0; row < winners.size(); row++) {
             List<CrateReward> rewards = new ArrayList<>();
             for (int k = -half - 1; k <= spin + half + 1; k++) {
@@ -108,8 +107,8 @@ public class RollService {
             }
             session.rowRewards.add(rewards);
             session.rows.add(rewards.stream().map(view::cell).toList());
-            // Każdy rząd zatrzymuje się w innym miejscu slotu, ale zawsze na wylosowanej nagrodzie
-            session.distance[row] = spin * RollCanvas.pitch() + random.nextInt(-maxJitter, maxJitter + 1);
+            // Rząd zatrzymuje się z wylosowaną nagrodą dokładnie na środku wskaźnika
+            session.distance[row] = spin * RollCanvas.pitch();
         }
         sessions.put(player.getUniqueId(), session);
         logger.debug("ROLL: " + player.getName() + " otwiera " + crate.getId() + " x" + winners.size());
@@ -120,7 +119,13 @@ public class RollService {
         session.task = plugin.getServer().getScheduler().runTaskTimer(plugin, () -> {
             session.elapsed += frame;
             if (session.elapsed >= config.getRollDurationTicks()) {
-                showResult(session);
+                // Najpierw klatka końcowa (t = 1) z paskiem dokładnie na slocie, okno wygranej klatkę później
+                if (session.settled) {
+                    showResult(session);
+                } else {
+                    session.settled = true;
+                    showFrame(session);
+                }
             } else {
                 showFrame(session);
             }

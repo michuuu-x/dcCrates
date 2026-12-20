@@ -25,7 +25,10 @@ import pl.dcplugins.crates.service.ResourcePackService;
 import pl.dcplugins.crates.service.RollService;
 import pl.dcplugins.crates.service.InputRequestService;
 import pl.dcplugins.crates.service.HologramManager;
+import pl.dcplugins.crates.integration.ModelEngineHook;
 import pl.dcplugins.crates.integration.PlaceholderApiHook;
+import pl.dcplugins.crates.model.CrateLocation;
+import pl.dcplugins.crates.service.CrateModelManager;
 import pl.dcplugins.crates.listener.BlockInteractListener;
 import pl.dcplugins.crates.listener.InventoryListener;
 import pl.dcplugins.crates.service.CrateOpenService;
@@ -56,6 +59,7 @@ public class Main extends JavaPlugin {
     private DatabaseManager databaseManager;
     private CrateService crateService;
     private HologramManager hologramManager;
+    private CrateModelManager crateModelManager;
     private PluginLogger pluginLogger;
     private IconsConfig iconsConfig;
     private RollMenuConfig rollMenuConfig;
@@ -68,6 +72,7 @@ public class Main extends JavaPlugin {
 
         this.pluginLogger = new PluginLogger(getLogger(), getComponentLogger());
         PlaceholderApiHook placeholderApiHook = new PlaceholderApiHook();
+        ModelEngineHook modelEngineHook = new ModelEngineHook(this, pluginLogger);
 
         this.configManager = new ConfigManager(this);
         this.commandSettings = new CommandSettings(this, configManager);
@@ -92,31 +97,41 @@ public class Main extends JavaPlugin {
         RewardService rewardService = new RewardService();
         RewardPresentationService presentationService = new RewardPresentationService(raritiesConfig, messagesManager);
         OpenLimitService openLimitService = new OpenLimitService();
+        NumberFormatter numberFormatter = new NumberFormatter(configManager);
         CrateOpenService crateOpenService = new CrateOpenService(this, configManager, messagesManager, keyService,
-                rewardService, presentationService, raritiesConfig, openLimitService, pluginLogger);
+                rewardService, presentationService, raritiesConfig, openLimitService, numberFormatter, pluginLogger);
         this.crateService = new CrateService(cratesConfig, locationRepository);
         crateService.loadLocations();
 
         this.hologramManager = new HologramManager(this, configManager, messagesManager, crateService, placeholderApiHook);
+        this.crateModelManager = new CrateModelManager(configManager, crateService, modelEngineHook, pluginLogger);
         InputRequestService inputRequestService = new InputRequestService(this, messagesManager, commandSettings.getName());
 
         // Animacja ROLL: paczka zasobów (budowana od razu, żeby okno miało atlasy) i okna dialogowe
         this.resourcePackService = new ResourcePackService(this, configManager, iconsConfig, rollMenuConfig, pluginLogger);
         resourcePackService.buildOnStartup();
-        RollView rollView = new RollView(rollMenuConfig, raritiesConfig, new NumberFormatter(configManager));
+        RollView rollView = new RollView(rollMenuConfig, raritiesConfig, numberFormatter);
         this.rollService = new RollService(this, configManager, crateOpenService, rewardService, resourcePackService,
                 rollView, pluginLogger);
 
-        Bukkit.getPluginManager().registerEvents(
-                new BlockInteractListener(this, guiConfig, configManager, messagesManager, crateService, keyService,
-                        crateOpenService, rewardService, presentationService, keys, rollService),
-                this
-        );
+        BlockInteractListener blockInteractListener = new BlockInteractListener(this, guiConfig, configManager,
+                messagesManager, crateService, keyService, crateOpenService, rewardService, presentationService, keys,
+                rollService, crateModelManager);
+        Bukkit.getPluginManager().registerEvents(blockInteractListener, this);
+        // Modele ModelEngine: odświeżane po każdym (prze)ładowaniu modeli, a klik w hitbox działa jak klik w blok
+        modelEngineHook.listen(this::respawnModels, (player, locationKey) -> {
+            CrateLocation location = crateService.getLocation(locationKey);
+            org.bukkit.Location block = location == null ? null : crateService.toBukkitLocation(location);
+            if (block != null && configManager.getModelEngineSettings().clickOpens()) {
+                blockInteractListener.handleCrateClick(player, block.getBlock());
+            }
+        });
         Bukkit.getPluginManager().registerEvents(new RollListener(this, rollService), this);
 
         CratesCommand cratesCommand = new CratesCommand(
                 configManager, commandSettings, messagesManager, guiConfig, crateService, keyService, keysConfig,
-                raritiesConfig, presentationService, hologramManager, inputRequestService, keys, resourcePackService,
+                raritiesConfig, presentationService, hologramManager, crateModelManager, inputRequestService, keys,
+                resourcePackService,
                 this::reloadAll
         );
         registerCommand(cratesCommand);
@@ -126,7 +141,8 @@ public class Main extends JavaPlugin {
         Bukkit.getScheduler().runTask(this, () -> {
             hologramManager.spawnAll();
             hologramManager.startAutoRefresh();
-            logDetectedIntegrations(placeholderApiHook);
+            crateModelManager.spawnAll();
+            logDetectedIntegrations(placeholderApiHook, modelEngineHook);
         });
     }
 
@@ -134,6 +150,9 @@ public class Main extends JavaPlugin {
     public void onDisable() {
         if (rollService != null) {
             rollService.shutdown();
+        }
+        if (crateModelManager != null) {
+            crateModelManager.removeAll();
         }
         if (hologramManager != null) {
             hologramManager.stopAutoRefresh();
@@ -167,7 +186,13 @@ public class Main extends JavaPlugin {
         hologramManager.removeAll();
         hologramManager.spawnAll();
         hologramManager.startAutoRefresh();
+        respawnModels();
         resourcePackService.rebuild();
+    }
+
+    private void respawnModels() {
+        crateModelManager.removeAll();
+        crateModelManager.spawnAll();
     }
 
     private void registerCommand(CratesCommand cratesCommand) {
@@ -183,9 +208,12 @@ public class Main extends JavaPlugin {
      * Loguje (INFO, ukrywane przez logging.info: false) każdą integrację, z której plugin
      * faktycznie korzysta - opcjonalną tylko, gdy jest zainstalowana i jej hook działa.
      */
-    private void logDetectedIntegrations(PlaceholderApiHook placeholderApiHook) {
+    private void logDetectedIntegrations(PlaceholderApiHook placeholderApiHook, ModelEngineHook modelEngineHook) {
         if (placeholderApiHook.available()) {
             logDetected(Bukkit.getPluginManager().getPlugin("PlaceholderAPI"));
+        }
+        if (modelEngineHook.available()) {
+            logDetected(Bukkit.getPluginManager().getPlugin("ModelEngine"));
         }
     }
 

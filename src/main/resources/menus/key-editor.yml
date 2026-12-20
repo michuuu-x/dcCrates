@@ -1,94 +1,95 @@
 # Wersja pliku - nie edytuj, służy do automatycznej migracji
-version: 4
+version: 5
 
 # Edytor klucza. Przyciski: slot-<nazwa> (slot), -material (przedmiot), -name (nazwa), -lore (opis)
-title: "<white>Edycja klucza<dark_gray>:</dark_gray> <key_name>" # Tytuł (<key_name>)
+title: "<black><bold>EDYCJA KLUCZA" # Tytuł (<key_name>)
 size: 27 # Rozmiar (wielokrotność 9)
-border-material: GRAY_STAINED_GLASS_PANE # Wypełnienie pustych slotów
+border-material: BLACK_STAINED_GLASS_PANE # Wypełnienie pustych slotów
 
 # Przedmiot klucza (<stackable>) - ikoną jest sam przedmiot klucza
 slot-material: 10
-slot-material-name: "<yellow>Przedmiot klucza"
+slot-material-name: "<#fcb138><bold>PRZEDMIOT KLUCZA"
 slot-material-lore:
-  - "<gray>Stackowanie<dark_gray>:</dark_gray> <white><stackable>"
+  - "<dark_gray>•</dark_gray> <white>Stackowanie<dark_gray>:</dark_gray> <stackable>"
   - ""
-  - "<gray>Upuść przedmiot na ten slot,"
-  - "<gray>aby zmienić przedmiot klucza"
-  - "<gray>PPM <dark_gray>-</dark_gray> <white>przełącz stackowanie"
+  - "<dark_gray>•</dark_gray> <white>Upuść przedmiot na ten slot,"
+  - "<dark_gray>•</dark_gray> <white>żeby zmienić przedmiot klucza."
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>żeby przełączyć stackowanie"
 
 # Klucz wirtualny (<value>)
 slot-virtual: 9
 slot-virtual-material: ENDER_PEARL
-slot-virtual-name: "<yellow>Wirtualny"
+slot-virtual-name: "<#fcb138><bold>WIRTUALNY"
 slot-virtual-lore:
-  - "<gray>Stan<dark_gray>:</dark_gray> <white><value>"
+  - "<dark_gray>•</dark_gray> <white>Stan<dark_gray>:</dark_gray> <value>"
   - ""
-  - "<gray>Klucz wirtualny nie jest fizycznym"
-  - "<gray>przedmiotem <dark_gray>-</dark_gray> <gray>to licznik w bazie danych,"
-  - "<gray>którego nie da się zgubić ani stradować"
+  - "<dark_gray>•</dark_gray> <white>Klucz wirtualny nie jest przedmiotem,"
+  - "<dark_gray>•</dark_gray> <white>tylko licznikiem w bazie danych,"
+  - "<dark_gray>•</dark_gray> <white>którego nie da się zgubić ani stradować."
   - ""
-  - "<gray>Kliknij, aby przełączyć"
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby przełączyć"
 
 # Powiązana skrzynia (<value>)
 slot-linked-crate: 17
 slot-linked-crate-material: ENDER_EYE
-slot-linked-crate-name: "<yellow>Powiązana skrzynia"
+slot-linked-crate-name: "<#fcb138><bold>POWIĄZANA SKRZYNIA"
 slot-linked-crate-lore:
-  - "<gray>Aktualna<dark_gray>:</dark_gray> <white><value>"
+  - "<dark_gray>•</dark_gray> <white>Aktualna<dark_gray>:</dark_gray> <#fcb138><value>"
   - ""
-  - "<gray>Informacyjne powiązanie <dark_gray>(</dark_gray><gray>np. do lore"
-  - "<gray>klucza i komunikatów<dark_gray>)</dark_gray> <dark_gray>-</dark_gray> <gray>nie ogranicza,"
-  - "<gray>których skrzyń klucz faktycznie otwiera"
+  - "<dark_gray>•</dark_gray> <white>Tylko informacyjnie (lore klucza,"
+  - "<dark_gray>•</dark_gray> <white>komunikaty), nie ogranicza, które"
+  - "<dark_gray>•</dark_gray> <white>skrzynie klucz faktycznie otwiera."
   - ""
-  - "<gray>Kliknij, aby zmienić"
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zmienić"
 
 # Nazwa klucza (<value>)
 slot-name: 12
 slot-name-material: NAME_TAG
-slot-name-name: "<yellow>Nazwa klucza"
+slot-name-name: "<#fcb138><bold>NAZWA KLUCZA"
 slot-name-lore:
-  - "<gray>Aktualna<dark_gray>:</dark_gray> <white><value>"
+  - "<dark_gray>•</dark_gray> <white>Aktualna<dark_gray>:</dark_gray> <value>"
   - ""
-  - "<gray>Kliknij, aby zmienić"
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zmienić"
 
 # Dodanie linii lore (<amount>)
 slot-lore: 14
 slot-lore-material: PAPER
-slot-lore-name: "<yellow>Dodaj linię lore"
+slot-lore-name: "<#fcb138><bold>DODAJ LINIĘ LORE"
 slot-lore-lore:
-  - "<gray>Linii<dark_gray>:</dark_gray> <white><amount>"
+  - "<dark_gray>•</dark_gray> <white>Linii<dark_gray>:</dark_gray> <#fcb138><amount>"
   - ""
-  - "<gray>Kliknij, aby dodać"
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby dodać"
 
 # Efekt świecenia (<value> = label-on / label-off)
 slot-glow: 16
 slot-glow-material-on: LIME_DYE
 slot-glow-material-off: GRAY_DYE
-slot-glow-name: "<yellow>Efekt świecenia<dark_gray>:</dark_gray> <value>"
-slot-glow-label-on: "<color:#05fa11>WŁĄCZONY"
-slot-glow-label-off: "<color:#f01f1f>WYŁĄCZONY"
+slot-glow-name: "<#fcb138><bold>ŚWIECENIE<dark_gray>:</dark_gray> <value>"
+slot-glow-label-on: "<color:#05fa11>WŁĄCZONE"
+slot-glow-label-off: "<color:#f01f1f>WYŁĄCZONE"
 slot-glow-lore:
-  - "<gray>Kliknij, aby przełączyć"
-
-# Zapis zmian
-slot-save: 22
-slot-save-material: LIME_DYE
-slot-save-name: "<color:#05fa11>Zapisz zmiany"
+  - "<dark_gray>•</dark_gray> <white>Efekt zaklęcia na przedmiocie klucza."
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby przełączyć"
 
 # Powrót do listy kluczy
 slot-back: 26
 slot-back-material: ARROW
-slot-back-name: "<gray>« Powrót"
+slot-back-name: "<white>⏴ Powrót"
 slot-back-lore:
-  - "<gray>Wróć do listy kluczy"
+  - "<dark_gray>•</dark_gray> <white>Wróć do listy kluczy."
 
 # Usunięcie klucza
 slot-delete: 24
 slot-delete-material: BARRIER
-slot-delete-name: "<color:#f01f1f>Usuń klucz"
+slot-delete-name: "<color:#f01f1f><bold>USUŃ KLUCZ"
 slot-delete-lore:
-  - "<gray>Trwale usuwa klucz."
+  - "<dark_gray>•</dark_gray> <white>Trwale usuwa ten klucz."
   - ""
-  - "<gray>Naciśnij <yellow><dark_gray>[</dark_gray>Q<dark_gray>]</dark_gray><gray>, aby usunąć"
+  - "<color:#f01f1f><bold>OSTRZEŻENIE!"
+  - "<dark_gray>•</dark_gray> <color:#f01f1f>Nie można tego cofnąć!"
+  - ""
+  - "<color:#f01f1f>Naciśnij <dark_gray>[</dark_gray><white>Q</white><dark_gray>]</dark_gray><color:#f01f1f>, żeby usunąć"
 
 main-menu-slot: 18 # Slot przycisku powrotu do menu głównego edytora (-1 = bez przycisku; wygląd w global.yml)

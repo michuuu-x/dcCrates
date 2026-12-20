@@ -6,6 +6,22 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
 ## Funkcje
 
 - Fizyczne bloki skrzynek (dowolny materiał) bindowane do lokalizacji w świecie (SQLite).
+- **Szybkie otwieranie (SHIFT + PPM na bloku skrzynki)** - bez podglądu i animacji otwiera
+  skrzynkę za wszystkie posiadane klucze (najwyżej `quick-open.max-amount`, `0` = bez limitu),
+  a na czacie wypisuje nagłówek (`crate.quick-open-summary`) i po linii na każdą wylosowaną
+  nagrodę z liczbą trafień, od najczęstszej (`crate.quick-open-reward`). Komendy po otwarciu
+  wykonują się raz na całą paczkę. Włącznik `quick-open.enabled` w `config.yml`, uprawnienie
+  `dccrates.quickopen`. Przedmioty, które nie mieszczą się w ekwipunku, lądują na ziemi pod
+  graczem (dotyczy każdego sposobu otwierania).
+- **Modele ModelEngine na skrzynkach** (wymaga pluginu ModelEngine) - w edytorze skrzynki
+  przycisk „Model ModelEngine” (`slot-model` w `menus/crate-editor.yml`): klik ustawia ID modelu
+  (wpisywane na czacie, sprawdzane w ModelEngine), SHIFT + klik obraca model o
+  `modelengine.yaw-step` stopni, prawy klik usuwa model. Model stoi na każdym powiązanym bloku
+  skrzynki (na encji-atrapie, bez prawdziwej encji w świecie), gra w kółko animację
+  `modelengine.idle-animation`, a przy otwarciu przez gracza z kluczem - raz animację
+  `modelengine.open-animation` (z podglądu: animacja, bez animacji, masowo, oraz SHIFT + PPM).
+  Klik w hitbox modelu działa jak klik w blok (`modelengine.click-opens`). Modele odświeżają się
+  same po `/meg reload` i `/crates reload`; w `crates.yml` zapisane jako `model-id` i `model-yaw`.
 - Podgląd skrzynki w GUI ("Skrzynka <Nazwa>") z pulą nagród i trzema osobnymi przyciskami
   otwarcia (każdy na zwykłe kliknięcie; slot, przedmiot, nazwa i opis każdego w
   `menus/preview.yml`: `open-animation-*`, `open-instant-*`, `open-mass-*`):
@@ -92,7 +108,8 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
 | `/crates rarity list` | Wyświetla dostępne poziomy rzadkości | brak (każdy) |
 | `/crates pack` | Buduje paczkę zasobów animacji ROLL w tle (i kopiuje ją, gdy włączone `clone-on-build`); po `/crates reload` paczka też powstaje w tle. Przy starcie serwera paczka budowana jest od razu, przed Nexo (Nexo ładuje się po dcCrates), żeby gracze nie dostali starej wersji. Po przebudowaniu w trakcie gry przeładuj paczkę w Nexo | `dccrates.pack` |
 
-Otwieranie fizycznej skrzynki (PPM na bloku) wymaga uprawnienia `dccrates.open`.
+Otwieranie fizycznej skrzynki (PPM na bloku) wymaga uprawnienia `dccrates.open`;
+SHIFT + PPM (otwarcie za wszystkie klucze) dodatkowo `dccrates.quickopen`.
 Nazwę `/crates`, jej aliasy (domyślnie `/crate`) i aliasy podkomend ustawisz
 w `command-settings.yml`.
 
@@ -100,6 +117,7 @@ w `command-settings.yml`.
 
 - `dccrates.admin` (domyślnie: op) - pełny dostęp administracyjny.
 - `dccrates.open` (domyślnie: true) - otwieranie skrzynek.
+- `dccrates.quickopen` (domyślnie: true) - SHIFT + PPM na skrzynkę: otwarcie za wszystkie klucze z listą nagród na czacie.
 - `dccrates.reload` (domyślnie: op) - przeładowanie configu.
 - `dccrates.give` (domyślnie: op) - wydawanie kluczy innym graczom.
 - `dccrates.pack` (domyślnie: op) - budowanie paczki zasobów komendą `/crates pack`.
@@ -115,6 +133,10 @@ w `command-settings.yml`.
   z `messages.yml` (dla gracza, który je dostaje) i w liniach hologramów (placeholdery
   serwerowe, odświeżane co `hologram.update-interval-ticks`). Przy starcie w konsoli pojawia
   się linia `Detected: PlaceholderAPI (<wersja>)` (ukrywana przez `logging.info: false`).
+- **ModelEngine** (opcjonalnie, sprawdzone z R4.2.0) - modele na blokach skrzynek (patrz
+  „Funkcje”). Całe API ModelEngine jest tylko w `integration/ModelEngineHook` (+ `ModelEngineBridge`);
+  bez ModelEngine plugin działa normalnie, a przycisk w edytorze pokazuje „Wyłączone”. Przy
+  starcie w konsoli: `Detected: ModelEngine (<wersja>)`.
 
 ## Pliki konfiguracyjne
 
@@ -131,6 +153,10 @@ automatycznie z domyślnego pliku (razem z komentarzami), istniejące wartości 
     `visibility-distance` (w blokach) i `update-interval-ticks` (odświeżanie tekstu).
     Dawne `line-offset-y` i `refresh-interval-ticks` są migrowane do `offset.y`
     i `update-interval-ticks`.
+  - `modelengine` - modele ModelEngine na skrzynkach: `enabled`, `offset.x/y/z` (od środka
+    spodu bloku), `idle-animation` i `open-animation` (`""` = bez animacji), `animation-speed`,
+    `lerp-in`/`lerp-out` (płynne wejście/wyjście w sekundach), `render-radius` (w blokach),
+    `click-opens`, `yaw-step`.
   - `animation.roll` - animacja ROLL: `duration-ticks` (czas przewijania), `frame-interval-ticks`
     (co ile ticków nowa klatka), `spin-slots` (o ile slotów przesuwa się pasek),
     `claim-timeout-seconds` (po ilu sekundach nieodebrana nagroda trafia do gracza). Dźwięki:
@@ -178,7 +204,12 @@ automatycznie z domyślnego pliku (razem z komentarzami), istniejące wartości 
   (kilka linii, bez auto-prefixu - użyj `<prefix>`), `actionbar`, `title`, `subtitle`,
   `time-title`, `time-subtitle` (`"0.5;2;0.5"` w sekundach). Stary zapis jako zwykły string
   nadal działa (traktowany jak `message`). Fragmenty tekstu (lore, linie hologramu, prompty
-  edytora) pozostają zwykłymi stringami.
+  edytora) pozostają zwykłymi stringami. Błędy zaczynają się od `<error-prefix>` (czerwony
+  `BŁĄD |` z klucza `error-prefix`) i wtedy nie dostają zwykłego prefixu. Domyślny styl:
+  żółty tekst, wartości na biało; w menu tytuł czarny pogrubiony, nazwy przycisków
+  `#fcb138` pogrubione, opis w liniach `• ...` i na dole `Kliknij | żeby ...`. Nowy styl
+  dostają tylko nowo wygenerowane pliki - żeby go zobaczyć na istniejącym serwerze, usuń
+  `messages.yml` i folder `menus/` (wygenerują się od nowa).
 - `menus/<menu>.yml` - każde menu we własnym pliku (tytuł, rozmiar, sloty, przedmioty, nazwy,
   lore): `preview`, `mass-open-select`, `mass-open-confirm`, `mass-open-animation`,
   `main-menu`, `key-list`, `crate-list`, `crate-description`, `hologram-lines`,
@@ -190,7 +221,9 @@ automatycznie z domyślnego pliku (razem z komentarzami), istniejące wartości 
   pliku menu (`-1` = bez przycisku), wygląd wspólny w `menus/global.yml`
   (`main-menu-button`: `material`, `name`, `lore`). Edytor skrzynki i edytor klucza mają też
   przycisk „« Powrót” do swojej listy (`slot-back` w `menus/crate-editor.yml` - domyślnie
-  slot 41, i w `menus/key-editor.yml` - domyślnie slot 26).
+  slot 41, i w `menus/key-editor.yml` - domyślnie slot 26). Edytory nie mają przycisku
+  zapisu: każda zmiana zapisuje się od razu, a zamknięcie menu zapisuje skrzynkę / klucz
+  jeszcze raz.
 - `crates.yml` - definicje skrzynek i ich nagród (generowany, edytowalny też z GUI).
 - `keys.yml` - definicje kluczy (generowany, edytowalny też z GUI).
 - `rarities.yml` - poziomy rzadkości nagród (nazwa, świecenie, waga, `color` - tło slotu

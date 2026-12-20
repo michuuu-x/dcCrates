@@ -6,6 +6,45 @@ Wszystkie znaczące zmiany w tym projekcie będą dokumentowane w tym pliku.
 
 Ukończone zadania od ostatniej wersji: 0/3
 
+### build
+- **Wersja `0.1.0-b10`** (3 ukończone zadania od `0.1.0-b9`). Jar: `build/libs/dcCrates-0.1.0-b10.jar`.
+- Zależność `compileOnly` `com.ticxo.modelengine:ModelEngine:R4.2.0` z repozytorium Lumine (`exclusiveContent` - inne repozytoria nie są o nią pytane); repozytorium extendedclip ograniczone do grupy `me.clip`.
+
+### feat (integracja z ModelEngine)
+- Model ModelEngine na bloku skrzynki, ustawiany per skrzynka w edytorze (nowy przycisk „Model ModelEngine”, `slot-model` w `menus/crate-editor.yml`): klik - ID modelu, SHIFT + klik - obrót, prawy klik - usunięcie. Zapis w `crates.yml` (`model-id`, `model-yaw`).
+- Model gra w kółko animację bezczynności, a przy otwarciu skrzynki przez gracza z kluczem - animację otwarcia. Klik w hitbox modelu działa jak klik w blok skrzynki.
+- Modele są stawiane przy starcie, po powiązaniu bloku, po zmianie w edytorze, po `/crates reload` i po przeładowaniu modeli w ModelEngine (`/meg reload`); znikają po odpięciu bloku, usunięciu skrzynki i wyłączeniu pluginu.
+- `config.yml`: nowa sekcja `modelengine` (`enabled`, `offset`, `idle-animation`, `open-animation`, `animation-speed`, `lerp-in`, `lerp-out`, `render-radius`, `click-opens`, `yaw-step`).
+- `messages.yml`: `editor.prompt-model-id`, `editor.model-saved`, `editor.model-cleared`, `editor.model-yaw-updated`, `editor.model-not-found`, `editor.model-unavailable`.
+- `paper-plugin.yml`: ModelEngine jako opcjonalna zależność (ładowany przed dcCrates). W konsoli `Detected: ModelEngine (<wersja>)`.
+- API ModelEngine tylko w `integration/ModelEngineHook` i `ModelEngineBridge` - bez ModelEngine na serwerze plugin działa jak wcześniej.
+
+### style (teksty w stylu SuperiorSkyblock2)
+- `messages.yml`: żółty tekst z białymi wartościami po pomarańczowym prefiksie; błędy mają osobny czerwony prefiks `BŁĄD |` (nowy klucz `error-prefix`, wstawiany przez `<error-prefix>` - taka wiadomość nie dostaje już zwykłego prefiksu). Prompty edytora zaczynają się od prefiksu, lore kluczy i nagród w liniach `• Etykieta: wartość`, podpowiedzi „Kliknij | żeby …”.
+- Wszystkie `menus/*.yml`: czarne pogrubione tytuły wielkimi literami, nazwy przycisków `#fcb138` pogrubione (ważniejsze `#fc7544`, dodawanie zielone, usuwanie czerwone), opis w liniach `• tekst`, wartości `#fcb138`, na dole „Kliknij | żeby …” w pomarańczowym gradiencie, przy usuwaniu „OSTRZEŻENIE!”, powrót „⏴ Powrót”, tło z czarnych szyb.
+- `menus/roll.yml`: tytuł okna `#fcb138` pogrubiony, liczba pozostałych kluczy żółto-biała.
+- Istniejące pliki na serwerze nie są zmieniane - nowy styl pojawi się po usunięciu `messages.yml` i folderu `menus/`.
+
+### feat (SHIFT + PPM - otwarcie za wszystkie klucze)
+- SHIFT + PPM na bloku skrzynki pomija podgląd i animację: skrzynka otwiera się od razu za wszystkie klucze gracza, a na czacie przychodzi nagłówek z liczbą otwarć i lista wylosowanych nagród (zgrupowanych, z liczbą trafień, od najczęstszej).
+- `config.yml`: nowa sekcja `quick-open` (`enabled`, `max-amount` - `0` = bez limitu).
+- `messages.yml`: `crate.quick-open-summary`, `crate.quick-open-reward`, `crate.no-rewards` (skrzynka bez nagród - klucze nie są wtedy pobierane).
+- Nowe uprawnienie `dccrates.quickopen` (domyślnie true) w `paper-plugin.yml`.
+
+### fix (nagrody przy pełnym ekwipunku)
+- Przedmioty z nagród, które nie zmieściły się w ekwipunku, przepadały. Teraz lądują na ziemi pod graczem (każdy sposób otwierania).
+
+### fix (pasek ROLL zatrzymuje się dokładnie na slocie)
+- Każdy rząd paska zatrzymywał się w losowym miejscu slotu (do prawie pół slotu w bok), więc wskaźnik stał na wylosowanej nagrodzie, ale nie na środku jej slotu. Losowe przesunięcie usunięte - nagroda zatrzymuje się dokładnie pod wskaźnikiem.
+- Po zakończeniu przewijania pokazywana jest jeszcze klatka końcowa z paskiem w spoczynku, a okno wygranej pojawia się klatkę później (wcześniej ostatnia klatka mogła być tuż przed zatrzymaniem).
+
+### fix (obrys paska wystający przy rogach końcówek)
+- W oknie kręcenia przy zewnętrznych rogach obu końcówek wystawał czarny obrys paska. Ramka osiągnięcia ma ścięte rogi i w rzędach górnej i dolnej linii paska zaczyna się 2 px od krawędzi tekstury, a komórki były pomijane dopiero przed 1 px. Teraz komórki wchodzące w ten margines nie są rysowane (to miejsce i tak zakrywa końcówka i sąsiednia komórka).
+
+### refactor (edytory bez przycisku „Zapisz zmiany”)
+- Edytor skrzynki i edytor klucza nie mają już przycisku „Zapisz zmiany” - każda zmiana i tak zapisuje się od razu, a zamknięcie menu zapisuje skrzynkę / klucz jeszcze raz (oprócz sytuacji, gdy właśnie je usunięto).
+- Pliki menu w wersji 5: migracja usuwa klucze `slot-save*` z `menus/crate-editor.yml` i `menus/key-editor.yml`; nieużywany komunikat `editor.saved` usunięty z domyślnego `messages.yml`.
+
 ### fix (okno wygranej: dolna linia ramki i podwójne przyciski)
 - Ramka wygranej ma ciemną linię także na dole (kopia górnej linii wskaźnika; tekstura wskaźnika z gry jej nie ma).
 - „Odbierz” w oknie wygranej i „Pomiń” w oknie kręcenia były rysowane dwa razy (raz w liście, raz jako przycisk wyjścia). Teraz są tylko jako przycisk wyjścia na dole (działa też Esc); „Otwórz ponownie” zostaje nad nim.
@@ -101,6 +140,7 @@ Ukończone zadania od ostatniej wersji: 0/3
 - Sekcja `number-formatting` w `config.yml` i `NumberFormatter` (liczby w oknie ROLL).
 
 ### build
+- **Wersja `0.1.0-b9`** (3 ukończone zadania od `0.1.0-b8`). Jar: `build/libs/dcCrates-0.1.0-b9.jar`.
 - **Wersja `0.1.0-b8`** (3 ukończone zadania od `0.1.0-b7`). Jar: `build/libs/dcCrates-0.1.0-b8.jar`.
 - **Wersja `0.1.0-b7`** (3 ukończone zadania od `0.1.0-b6`). Jar: `build/libs/dcCrates-0.1.0-b7.jar`.
 - Do jara dołączane `font/include/default.json` i `space.json` z `default-pack-26.4` (folder `vanilla-fonts/`).

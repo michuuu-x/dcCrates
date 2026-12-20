@@ -19,6 +19,7 @@ import pl.dcplugins.crates.util.PluginLogger;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -32,12 +33,15 @@ public class CrateOpenService {
     private final RewardPresentationService presentationService;
     private final RaritiesConfig raritiesConfig;
     private final OpenLimitService openLimitService;
+    private final NumberFormatter numbers;
     private final PluginLogger logger;
 
     public CrateOpenService(org.bukkit.plugin.java.JavaPlugin plugin, ConfigManager configManager, MessagesManager messages,
                              KeyService keyService, RewardService rewardService, RewardPresentationService presentationService,
-                             RaritiesConfig raritiesConfig, OpenLimitService openLimitService, PluginLogger logger) {
+                             RaritiesConfig raritiesConfig, OpenLimitService openLimitService, NumberFormatter numbers,
+                             PluginLogger logger) {
         this.plugin = plugin;
+        this.numbers = numbers;
         this.configManager = configManager;
         this.messages = messages;
         this.keyService = keyService;
@@ -235,6 +239,60 @@ public class CrateOpenService {
      * a nie osobno dla każdej otwartej skrzyni.
      */
     public void finishMassOpen(Player player, Crate crate, List<CrateReward> rewards) {
+        int given = grantAll(player, crate, rewards);
+        Map<String, String> placeholders = new HashMap<>();
+        placeholders.put("amount", String.valueOf(given));
+        messages.send(player, "crate.mass-open-summary", placeholders);
+    }
+
+    /**
+     * Szybkie otwieranie (SHIFT + PPM na skrzynkę): bez podglądu i animacji otwiera skrzynkę za wszystkie posiadane
+     * klucze (najwyżej {@code quick-open.max-amount}), wydaje nagrody i wypisuje je na czacie.
+     */
+    public void quickOpenAll(Player player, Crate crate) {
+        if (crate.getRewards().isEmpty()) {
+            logger.warn("Skrzynka " + crate.getId() + " nie posiada żadnych nagród w puli.");
+            messages.send(player, "crate.no-rewards");
+            return;
+        }
+        int owned = countKeys(player, crate);
+        if (owned <= 0) {
+            sendNoKey(player, crate, keyRequired(crate));
+            return;
+        }
+        int max = configManager.getQuickOpenMaxAmount();
+        int opened = tryConsumeKeysForMass(player, crate, max > 0 ? Math.min(owned, max) : owned);
+        if (opened <= 0) {
+            return;
+        }
+        List<CrateReward> rewards = rollBatch(crate, opened);
+        grantAll(player, crate, rewards);
+        sendQuickOpenSummary(player, crate, opened, rewards);
+    }
+
+    /** Nagłówek z liczbą otwartych skrzynek i po jednej linii na każdą wylosowaną nagrodę (z liczbą trafień). */
+    private void sendQuickOpenSummary(Player player, Crate crate, int opened, List<CrateReward> rewards) {
+        Map<CrateReward, Integer> counts = new LinkedHashMap<>();
+        for (CrateReward reward : rewards) {
+            if (reward != null) counts.merge(reward, 1, Integer::sum);
+        }
+        Map<String, String> header = new HashMap<>();
+        header.put("amount", numbers.format(opened));
+        header.put("crate", crate.getDisplayName());
+        messages.send(player, "crate.quick-open-summary", header);
+
+        counts.entrySet().stream()
+                .sorted(Map.Entry.<CrateReward, Integer>comparingByValue().reversed())
+                .forEach(entry -> {
+                    Map<String, String> line = new HashMap<>();
+                    line.put("count", numbers.format(entry.getValue()));
+                    line.put("reward", entry.getKey().getDisplayName());
+                    messages.send(player, "crate.quick-open-reward", line);
+                });
+    }
+
+    /** Wydaje nagrody paczki otwarć; komendy skrzyni ("Komendy po otwarciu") raz na całą paczkę. */
+    private int grantAll(Player player, Crate crate, List<CrateReward> rewards) {
         int given = 0;
         for (CrateReward reward : rewards) {
             if (reward == null) continue;
@@ -244,9 +302,7 @@ public class CrateOpenService {
         if (given > 0) {
             runOpenCommands(player, crate);
         }
-        Map<String, String> placeholders = new HashMap<>();
-        placeholders.put("amount", String.valueOf(given));
-        messages.send(player, "crate.mass-open-summary", placeholders);
+        return given;
     }
 
     private void giveReward(Player player, Crate crate, CrateReward reward) {
@@ -286,7 +342,9 @@ public class CrateOpenService {
                 Bukkit.dispatchCommand(Bukkit.getConsoleSender(), parsed);
             }
         } else {
-            player.getInventory().addItem(reward.getDisplayItem().clone());
+            // Co się nie zmieści w ekwipunku, ląduje na ziemi pod graczem (zamiast przepaść)
+            player.getInventory().addItem(reward.getDisplayItem().clone()).values()
+                    .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
         }
     }
 

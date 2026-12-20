@@ -39,11 +39,12 @@ public class KeyEditorGui extends AbstractCrateGui {
     private final int slotName;
     private final int slotLore;
     private final int slotGlow;
-    private final int slotSave;
     private final int slotDelete;
     private final int slotBack;
     /** Powrót do listy kluczy. */
     private final Runnable onBack;
+    /** Po usunięciu klucza zamknięcie menu nie może go zapisać z powrotem. */
+    private boolean deleted;
 
     public KeyEditorGui(GuiConfig guiConfig, MessagesManager messages, InputRequestService inputService,
                          KeyService keyService, CrateKey key, Runnable onBack) {
@@ -68,7 +69,6 @@ public class KeyEditorGui extends AbstractCrateGui {
         this.slotName = section.getInt("slot-name", 12);
         this.slotLore = section.getInt("slot-lore", 14);
         this.slotGlow = section.getInt("slot-glow", 16);
-        this.slotSave = section.getInt("slot-save", 22);
         this.slotDelete = section.getInt("slot-delete", 24);
         this.slotBack = section.getInt("slot-back", 26);
 
@@ -86,7 +86,6 @@ public class KeyEditorGui extends AbstractCrateGui {
         inventory.setItem(slotName, button("slot-name", Map.of("value", key.getDisplayName())));
         inventory.setItem(slotLore, button("slot-lore", Map.of("amount", String.valueOf(key.getLore().size()))));
         renderGlowButton();
-        inventory.setItem(slotSave, button("slot-save", Map.of()));
         inventory.setItem(slotBack, button("slot-back", Map.of()));
         inventory.setItem(slotDelete, button("slot-delete", Map.of()));
     }
@@ -205,14 +204,10 @@ public class KeyEditorGui extends AbstractCrateGui {
             save(player);
         } else if (slot == slotBack) {
             onBack.run();
-        } else if (slot == slotSave) {
-            keyService.getKeysConfig().put(key);
-            keyService.getKeysConfig().save();
-            messages.send(player, "editor.saved");
-            player.closeInventory();
         } else if (slot == slotDelete) {
             ClickType click = event.getClick();
             if (click == ClickType.DROP || click == ClickType.CONTROL_DROP) {
+                deleted = true;
                 keyService.getKeysConfig().remove(key.getId());
                 keyService.getKeysConfig().save();
                 Map<String, String> placeholders = new HashMap<>();
@@ -223,6 +218,14 @@ public class KeyEditorGui extends AbstractCrateGui {
                 messages.send(player, "editor.key-delete-requires-drop");
             }
         }
+    }
+
+    /** Każda zmiana zapisuje się od razu; zamknięcie menu zapisuje klucz jeszcze raz na wszelki wypadek. */
+    @Override
+    public void onClose(Player player) {
+        if (deleted) return;
+        keyService.getKeysConfig().put(key);
+        keyService.getKeysConfig().save();
     }
 
     private void save(Player player) {

@@ -2,76 +2,83 @@
 version: 4
 
 # Edycja nagrody. Przyciski: slot-<nazwa> (slot), -material (przedmiot), -name (nazwa), -lore (opis)
-title: "<white>Edycja nagrody" # Tytuł
+title: "<black><bold>EDYCJA NAGRODY" # Tytuł
 size: 27 # Rozmiar (wielokrotność 9)
-border-material: GRAY_STAINED_GLASS_PANE # Wypełnienie pustych slotów
+border-material: BLACK_STAINED_GLASS_PANE # Wypełnienie pustych slotów
 preview-slot: 13 # Slot podglądu przedmiotu nagrody
 
 # Wskazówka, jak zmienić przedmiot
 slot-hint: 9
 slot-hint-material: PAPER
-slot-hint-name: "<gray>Wskazówka"
+slot-hint-name: "<#fc7544><bold>WSKAZÓWKA"
 slot-hint-lore:
-  - "<gray>Upuść przedmiot na podgląd (środek),"
-  - "<gray>aby zmienić przedmiot tej nagrody"
+  - "<dark_gray>•</dark_gray> <white>Upuść przedmiot na podgląd (środek),"
+  - "<dark_gray>•</dark_gray> <white>żeby zmienić przedmiot tej nagrody."
 
 # Nazwa nagrody (<value>)
 slot-name: 16
 slot-name-material: NAME_TAG
-slot-name-name: "<yellow>Nazwa nagrody"
+slot-name-name: "<#fcb138><bold>NAZWA NAGRODY"
 slot-name-lore:
-  - "<gray>Aktualna<dark_gray>:</dark_gray> <white><value>"
+  - "<dark_gray>•</dark_gray> <white>Aktualna<dark_gray>:</dark_gray> <#fcb138><value>"
   - ""
-  - "<gray>Kliknij, aby zmienić"
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zmienić"
 
 # Typ nagrody (<value>)
 slot-type: 10
 slot-type-material: NAME_TAG
-slot-type-name: "<yellow>Typ nagrody"
+slot-type-name: "<#fcb138><bold>TYP NAGRODY"
 slot-type-lore:
-  - "<gray>Aktualny<dark_gray>:</dark_gray> <white><value>"
+  - "<dark_gray>•</dark_gray> <white>Aktualny<dark_gray>:</dark_gray> <#fcb138><value>"
   - ""
-  - "<gray>ITEM <dark_gray>-</dark_gray> <white>daje przedmiot"
-  - "<gray>COMMAND <dark_gray>-</dark_gray> <white>wykonuje komendy"
+  - "<dark_gray>•</dark_gray> <#fcb138>ITEM <dark_gray>-</dark_gray> <white>daje przedmiot"
+  - "<dark_gray>•</dark_gray> <#fcb138>COMMAND <dark_gray>-</dark_gray> <white>wykonuje komendy"
   - ""
-  - "<gray>Kliknij, aby przełączyć"
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby przełączyć"
 
 # Szansa (<value>)
 slot-chance: 11
 slot-chance-material: GOLD_NUGGET
-slot-chance-name: "<yellow>Szansa"
+slot-chance-name: "<#fcb138><bold>SZANSA"
 slot-chance-lore:
-  - "<gray>Aktualna<dark_gray>:</dark_gray> <white><value>%"
+  - "<dark_gray>•</dark_gray> <white>Aktualna<dark_gray>:</dark_gray> <#fcb138><value>%"
   - ""
-  - "<gray>Kliknij, aby zmienić"
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zmienić"
 
 # Rzadkość (<value>)
 slot-rarity: 12
 slot-rarity-material: NETHER_STAR
-slot-rarity-name: "<yellow>Rzadkość"
+slot-rarity-name: "<#fcb138><bold>RZADKOŚĆ"
 slot-rarity-lore:
-  - "<gray>Aktualna<dark_gray>:</dark_gray> <white><value>"
+  - "<dark_gray>•</dark_gray> <white>Aktualna<dark_gray>:</dark_gray> <value>"
   - ""
-  - "<gray>Kliknij, aby zmienić"
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zmienić"
 
 # Komendy nagrody (<amount>)
 slot-commands: 14
 slot-commands-material: COMMAND_BLOCK
-slot-commands-name: "<yellow>Komendy"
+slot-commands-name: "<#fcb138><bold>KOMENDY"
 slot-commands-lore:
-  - "<gray>Ilość<dark_gray>:</dark_gray> <white><amount>"
-  - "<dark_gray>(</dark_gray><gray>tylko dla typu COMMAND<dark_gray>)</dark_gray>"
+  - "<dark_gray>•</dark_gray> <white>Ilość<dark_gray>:</dark_gray> <#fcb138><amount>"
+  - "<dark_gray>•</dark_gray> <white>Tylko dla typu <#fcb138>COMMAND</#fcb138>."
   - ""
-  - "<gray>Kliknij, aby zarządzać"
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zarządzać"
 
 # Usunięcie nagrody
 slot-delete: 15
 slot-delete-material: BARRIER
-slot-delete-name: "<color:#f01f1f>Usuń nagrodę"
+slot-delete-name: "<color:#f01f1f><bold>USUŃ NAGRODĘ"
+slot-delete-lore:
+  - "<dark_gray>•</dark_gray> <white>Usuwa nagrodę z puli skrzynki."
+  - ""
+  - "<color:#f01f1f><bold>OSTRZEŻENIE!"
+  - "<dark_gray>•</dark_gray> <color:#f01f1f>Nie można tego cofnąć!"
+  - ""
+  - "<color:#f01f1f>Kliknij, żeby usunąć"
 
 # Powrót
 slot-back: 22
 slot-back-material: ARROW
-slot-back-name: "<gray>« Powrót"
+slot-back-name: "<white>⏴ Powrót"
 
 main-menu-slot: 18 # Slot przycisku powrotu do menu głównego edytora (-1 = bez przycisku; wygląd w global.yml)

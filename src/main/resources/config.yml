@@ -75,6 +75,12 @@ mass-open:
   sound-tick-volume: 0.5 # Głośność dźwięku przełączenia w animacji masowej
   sound-tick-pitch: 1.0 # Wysokość dźwięku przełączenia w animacji masowej
 
+# Szybkie otwieranie: SHIFT + PPM na skrzynkę otwiera ją od razu za wszystkie klucze (bez podglądu i animacji),
+# a wylosowane nagrody są wypisywane na czacie. Wymaga uprawnienia dccrates.quickopen
+quick-open:
+  enabled: true # Czy SHIFT + PPM otwiera skrzynkę za wszystkie klucze
+  max-amount: 0 # Najwięcej skrzynek naraz (0 = bez limitu, za wszystkie posiadane klucze)
+
 # Hologram (TextDisplay) nad blokiem skrzynki
 hologram:
   enabled: true # Czy w ogóle pokazywać hologramy
@@ -94,6 +100,23 @@ hologram:
   # The distance, in blocks, from which players can see this hologram
   visibility-distance: 10
   update-interval-ticks: 20 # How often (in ticks) the text and its placeholders refresh
+
+# Modele ModelEngine na blokach skrzynek (wymaga pluginu ModelEngine; bez niego sekcja jest pomijana).
+# Model wybiera się per skrzynka w edytorze skrzynki (przycisk "Model ModelEngine")
+modelengine:
+  enabled: true # Czy pokazywać modele ModelEngine na skrzynkach
+  offset: # Przesunięcie modelu od środka spodu bloku skrzynki, w blokach
+    x: 0.0
+    y: 0.0
+    z: 0.0
+  idle-animation: idle # Animacja grana w kółko, gdy nikt nie otwiera ("" = brak)
+  open-animation: open # Animacja grana raz przy otwarciu skrzynki ("" = brak)
+  animation-speed: 1.0 # Mnożnik prędkości animacji
+  lerp-in: 0.2 # Płynne wejście animacji, w sekundach
+  lerp-out: 0.2 # Płynne wyjście animacji, w sekundach
+  render-radius: 48 # Z ilu bloków gracze widzą model
+  click-opens: true # Czy klik w hitbox modelu działa jak klik w blok skrzynki
+  yaw-step: 90 # O ile stopni SHIFT + klik w edytorze obraca model
 
 # Formatowanie liczb w GUI i wiadomościach
 number-formatting:

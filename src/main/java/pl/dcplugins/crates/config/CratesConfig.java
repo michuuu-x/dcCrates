@@ -71,6 +71,8 @@ public class CratesConfig {
             crate.setOpenLimitEnabled(s.getBoolean("open-limit-enabled", false));
             crate.setOpenLimitCooldownSeconds(s.getInt("open-limit-cooldown-seconds", 0));
             crate.setOpenLimitAmount(s.getInt("open-limit-amount", 1));
+            crate.setModelId(s.getString("model-id"));
+            crate.setModelYaw(s.getInt("model-yaw", 0));
 
             ConfigurationSection rewardsSection = s.getConfigurationSection("rewards");
             if (rewardsSection != null) {
@@ -125,6 +127,8 @@ public class CratesConfig {
             config.set(path + ".open-limit-enabled", crate.isOpenLimitEnabled());
             config.set(path + ".open-limit-cooldown-seconds", crate.getOpenLimitCooldownSeconds());
             config.set(path + ".open-limit-amount", crate.getOpenLimitAmount());
+            config.set(path + ".model-id", crate.getModelId());
+            config.set(path + ".model-yaw", crate.getModelYaw());
 
             config.set(path + ".rewards", null);
             for (CrateReward reward : crate.getRewards()) {

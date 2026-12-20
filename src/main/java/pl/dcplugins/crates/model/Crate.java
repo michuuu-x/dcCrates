@@ -30,6 +30,8 @@ public class Crate {
     private boolean openLimitEnabled = false;
     private int openLimitCooldownSeconds = 0;
     private int openLimitAmount = 1; // ile otwarć dozwolonych w oknie cooldownu
+    private String modelId = null; // model ModelEngine na bloku skrzynki; null = bez modelu
+    private int modelYaw = 0; // obrót modelu w stopniach (0, 90, 180, 270)
 
     public Crate(String id, String displayName, Material blockMaterial, String keyId) {
         this.id = id;
@@ -40,6 +42,22 @@ public class Crate {
 
     public String getId() {
         return id;
+    }
+
+    public String getModelId() {
+        return modelId;
+    }
+
+    public void setModelId(String modelId) {
+        this.modelId = modelId == null || modelId.isBlank() ? null : modelId;
+    }
+
+    public int getModelYaw() {
+        return modelYaw;
+    }
+
+    public void setModelYaw(int modelYaw) {
+        this.modelYaw = Math.floorMod(modelYaw, 360);
     }
 
     public String getDisplayName() {

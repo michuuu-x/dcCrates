@@ -14,12 +14,21 @@ java {
 repositories {
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/")
-    maven("https://repo.extendedclip.com/releases/")
+    maven("https://repo.extendedclip.com/releases/") {
+        content { includeGroup("me.clip") }
+    }
+    // ModelEngine tylko z repozytorium Lumine (inne repo nie są o niego pytane)
+    exclusiveContent {
+        forRepository { maven("https://mvn.lumine.io/repository/maven-public/") }
+        filter { includeGroup("com.ticxo.modelengine") }
+    }
 }
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:26.3.build.+")
     compileOnly("me.clip:placeholderapi:2.12.3")
+    // Opcjonalne modele na skrzynkach; ModelEngine dostarcza serwer
+    compileOnly("com.ticxo.modelengine:ModelEngine:R4.2.0")
     // Sterownik SQLite dostarcza serwer Paper w runtime, więc nie pakujemy go do jara
     compileOnly("org.xerial:sqlite-jdbc:3.49.1.0")
 }

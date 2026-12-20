@@ -1,6 +1,6 @@
 package pl.dcplugins.crates.listener;
 
-import org.bukkit.Material;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -20,6 +20,7 @@ import pl.dcplugins.crates.model.Crate;
 import pl.dcplugins.crates.model.CrateKey;
 import pl.dcplugins.crates.model.CrateReward;
 import pl.dcplugins.crates.model.OpenMode;
+import pl.dcplugins.crates.service.CrateModelManager;
 import pl.dcplugins.crates.service.CrateOpenService;
 import pl.dcplugins.crates.service.CrateService;
 import pl.dcplugins.crates.service.KeyService;
@@ -46,12 +47,14 @@ public class BlockInteractListener implements Listener {
     private final RewardPresentationService presentationService;
     private final Keys keys;
     private final RollService rollService;
+    private final CrateModelManager crateModelManager;
 
     public BlockInteractListener(JavaPlugin plugin, GuiConfig guiConfig, ConfigManager configManager, MessagesManager messages,
                                   CrateService crateService, KeyService keyService, CrateOpenService crateOpenService,
                                   RewardService rewardService, RewardPresentationService presentationService, Keys keys,
-                                  RollService rollService) {
+                                  RollService rollService, CrateModelManager crateModelManager) {
         this.rollService = rollService;
+        this.crateModelManager = crateModelManager;
         this.plugin = plugin;
         this.guiConfig = guiConfig;
         this.configManager = configManager;
@@ -69,17 +72,23 @@ public class BlockInteractListener implements Listener {
         if (event.getHand() != EquipmentSlot.HAND) return;
         if (event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
         if (event.getClickedBlock() == null) return;
-
-        Crate crate = crateService.getCrateAt(event.getClickedBlock());
-        if (crate == null) return;
+        if (crateService.getCrateAt(event.getClickedBlock()) == null) return;
 
         event.setCancelled(true);
-        Player player = event.getPlayer();
+        handleCrateClick(event.getPlayer(), event.getClickedBlock());
+    }
+
+    /**
+     * Prawy klik gracza w skrzynkę na danym bloku: sam blok albo model ModelEngine, który na nim stoi.
+     */
+    public void handleCrateClick(Player player, Block block) {
+        Crate crate = crateService.getCrateAt(block);
+        if (crate == null) return;
 
         if (!player.hasPermission("dccrates.open")) {
             messages.send(player, "general.no-permission");
             if (crate.isKnockbackEnabled()) {
-                applyKnockback(player, event.getClickedBlock());
+                applyKnockback(player, block);
             }
             return;
         }
@@ -89,7 +98,7 @@ public class BlockInteractListener implements Listener {
         if (crate.isPermissionRequired() && !player.hasPermission(crate.getPermissionNode())) {
             messages.send(player, "general.no-permission");
             if (crate.isKnockbackEnabled()) {
-                applyKnockback(player, event.getClickedBlock());
+                applyKnockback(player, block);
             }
             return;
         }
@@ -99,13 +108,27 @@ public class BlockInteractListener implements Listener {
         // wyłączone, więc standardowo podgląd nagród jest dostępny nawet bez klucza.
         if (crate.isKnockbackEnabled() && !crateOpenService.hasKey(player, crate)) {
             messages.send(player, "crate.no-key");
-            applyKnockback(player, event.getClickedBlock());
+            applyKnockback(player, block);
+            return;
+        }
+
+        // SHIFT + PPM: od razu za wszystkie klucze, bez podglądu i animacji (nagrody wypisane na czacie)
+        if (player.isSneaking() && configManager.isQuickOpenEnabled() && player.hasPermission("dccrates.quickopen")) {
+            playModelOpen(player, crate, block);
+            crateOpenService.quickOpenAll(player, crate);
             return;
         }
 
         CratePreviewGui gui = new CratePreviewGui(guiConfig, presentationService, crate,
-                (p, mode) -> handleOpenRequest(p, mode, event.getClickedBlock().getLocation()));
+                (p, mode) -> handleOpenRequest(p, mode, block));
         player.openInventory(gui.getInventory());
+    }
+
+    /** Animacja otwarcia modelu ModelEngine na bloku - tylko gdy gracz faktycznie ma klucz. */
+    private void playModelOpen(Player player, Crate crate, Block block) {
+        if (crateOpenService.hasKey(player, crate)) {
+            crateModelManager.playOpen(block);
+        }
     }
 
     /**
@@ -137,7 +160,7 @@ public class BlockInteractListener implements Listener {
         messages.send(event.getPlayer(), "crate.block-protected");
     }
 
-    private void handleOpenRequest(Player player, OpenMode mode, org.bukkit.Location blockLocation) {
+    private void handleOpenRequest(Player player, OpenMode mode, Block block) {
         // Odczytujemy skrzynkę ponownie na podstawie aktualnie otwartego GUI gracza.
         if (!(player.getOpenInventory().getTopInventory().getHolder() instanceof CratePreviewGui gui)) {
             return;
@@ -148,13 +171,15 @@ public class BlockInteractListener implements Listener {
         boolean roll = crateOpenService.effectiveAnimationType(crate) == AnimationType.ROLL;
         switch (mode) {
             case ANIMATION -> {
+                playModelOpen(player, crate, block);
                 if (roll) {
                     rollService.openSingle(player, crate);
                 } else {
-                    crateOpenService.openWithAnimation(player, crate, gui.getInventory(), blockLocation);
+                    crateOpenService.openWithAnimation(player, crate, gui.getInventory(), block.getLocation());
                 }
             }
             case INSTANT -> {
+                playModelOpen(player, crate, block);
                 crateOpenService.openInstant(player, crate);
                 player.closeInventory();
             }
@@ -173,12 +198,12 @@ public class BlockInteractListener implements Listener {
                         (p, amount) -> {
                             if (configManager.isMassOpenConfirmEnabled()) {
                                 MassOpenConfirmGui confirmGui = new MassOpenConfirmGui(guiConfig, crate, amount,
-                                        (p2, confirmedAmount) -> startMassOpen(p2, crate, confirmedAmount),
+                                        (p2, confirmedAmount) -> startMassOpen(p2, crate, confirmedAmount, block),
                                         cancelled -> { /* gracz zrezygnował - nic nie robimy, klucze nie zostały jeszcze pobrane */ }
                                 );
                                 p.openInventory(confirmGui.getInventory());
                             } else {
-                                startMassOpen(p, crate, amount);
+                                startMassOpen(p, crate, amount, block);
                             }
                         });
                 player.openInventory(selectGui.getInventory());
@@ -186,7 +211,8 @@ public class BlockInteractListener implements Listener {
         }
     }
 
-    private void startMassOpen(Player player, Crate crate, int amount) {
+    private void startMassOpen(Player player, Crate crate, int amount, Block block) {
+        playModelOpen(player, crate, block);
         if (crateOpenService.effectiveAnimationType(crate) == AnimationType.ROLL) {
             rollService.openMass(player, crate, amount);
             return;

@@ -4,11 +4,15 @@ version: 4
 # ============================================================
 #   Ustawienia wspólne dla wszystkich menu
 # ============================================================
+# Styl menu: tytuł <black><bold>, nazwy przycisków <#fcb138><bold> (ważniejsze <#fc7544>),
+# opis "<dark_gray>•</dark_gray> <white>...", na dole "Kliknij | żeby ..." w pomarańczowym gradiencie.
 
 # Przycisk powrotu do menu głównego edytora (/crates). Jest w każdym menu edytora, w slocie
 # "main-menu-slot" z pliku danego menu (-1 = bez przycisku w tym menu)
 main-menu-button:
   material: COMPASS # Przedmiot przycisku
-  name: "<#FFAC27>« Menu główne" # Nazwa przycisku
+  name: "<#fc7544><bold>MENU GŁÓWNE" # Nazwa przycisku
   lore: # Opis przycisku
-    - "<gray>Wróć do menu głównego edytora"
+    - "<dark_gray>•</dark_gray> <white>Wróć do menu głównego edytora."
+    - ""
+    - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby wrócić"

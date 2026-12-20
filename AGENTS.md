@@ -137,6 +137,7 @@ When writing messages, configs, or menus, prefer using these exact HEX colors in
 Every module/section `prefix` (in `messages.yml`, `functions/*.yml` or code defaults) MUST use exactly this orange gradient format, with the module name in UPPERCASE followed by ` |`:
 `<gradient:#FF6E1B:#FFAC27><bold>PRZYKLADOWY PREFIKS |</bold></gradient> <reset>`
 Never use other gradients/colors (blue, gold, ...), bracket styles (`[NAME]`) or `<b>` shortcuts for prefixes. Because the prefix already ends with `|`, do not add an extra `<dark_gray>-</dark_gray>` separator after `<prefix>`. Centered banners (e.g. ChatGames rounds) use the same gradient but without the `|`.
+**Exception - error prefix**: error messages may use a separate `error-prefix` (exposed as `<error-prefix>`) in exactly this red gradient format: `<gradient:#F01F1F:#FC4930><bold>BŁĄD |</bold></gradient> <reset>`. A message that starts with `<error-prefix>` does not get the normal prefix as well. No other prefix colors are allowed.
 
 ## Messages Format Structure
 Whenever generating configuration for messages, always adhere to the following standard structure. Every message object can use up to 5 delivery channels + 2 time modifiers:

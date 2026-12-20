@@ -19,7 +19,7 @@ import java.util.List;
  */
 public class GuiConfig {
 
-    private static final int CURRENT_VERSION = 4;
+    private static final int CURRENT_VERSION = 5;
     private static final List<String> OLD_BLOCK_MATERIAL_LORE = List.of(
             "<gray>Aktualny<dark_gray>:</dark_gray> <white><value>", "", "<gray>Trzymaj przedmiot i kliknij, aby zmienić");
     private static final List<String> NEW_BLOCK_MATERIAL_LORE = List.of(
@@ -93,6 +93,12 @@ public class GuiConfig {
         // -instant/-mass, dopisywane z pliku w jarze) - stare klucze usunięte
         if (version < 4 && menu.equals("preview")) {
             for (String key : List.of("open-slot", "open-item-material", "open-item-name", "open-item-lore")) {
+                menuConfig.set(key, null);
+            }
+        }
+        // Wersja 5: edytory skrzynki i klucza zapisują zmiany od razu i przy zamknięciu - przycisk zapisu usunięty
+        if (version < 5 && (menu.equals("crate-editor") || menu.equals("key-editor"))) {
+            for (String key : List.of("slot-save", "slot-save-material", "slot-save-name", "slot-save-lore")) {
                 menuConfig.set(key, null);
             }
         }

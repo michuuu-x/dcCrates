@@ -2,16 +2,21 @@
 version: 4
 
 # Menu główne edytora (/crates editor)
-title: "<white>dcCrates <dark_gray>-</dark_gray> <gray>Menu główne" # Tytuł
+title: "<black><bold>DCCRATES" # Tytuł
 size: 27 # Rozmiar (wielokrotność 9)
-border-material: GRAY_STAINED_GLASS_PANE # Wypełnienie pustych slotów
+border-material: BLACK_STAINED_GLASS_PANE # Wypełnienie pustych slotów
 slot-crates: 10 # Slot przycisku listy skrzynek
 slot-crates-material: SPAWNER # Przedmiot przycisku listy skrzynek
-slot-crates-name: "<yellow>Zarządzaj skrzynkami" # Nazwa przycisku listy skrzynek
+slot-crates-name: "<#fcb138><bold>SKRZYNKI" # Nazwa przycisku listy skrzynek
 slot-crates-lore: # Opis przycisku listy skrzynek
-  - "<gray>Kliknij, aby otworzyć listę skrzynek"
+  - "<dark_gray>•</dark_gray> <white>Twórz i edytuj skrzynki,"
+  - "<dark_gray>•</dark_gray> <white>ich nagrody i wygląd."
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zarządzać"
 slot-keys: 16 # Slot przycisku listy kluczy
 slot-keys-material: TRIPWIRE_HOOK # Przedmiot przycisku listy kluczy
-slot-keys-name: "<yellow>Zarządzaj kluczami" # Nazwa przycisku listy kluczy
+slot-keys-name: "<#fcb138><bold>KLUCZE" # Nazwa przycisku listy kluczy
 slot-keys-lore: # Opis przycisku listy kluczy
-  - "<gray>Kliknij, aby otworzyć listę kluczy"
+  - "<dark_gray>•</dark_gray> <white>Twórz i edytuj klucze do skrzynek."
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zarządzać"

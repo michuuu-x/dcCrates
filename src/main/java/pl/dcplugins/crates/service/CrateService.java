@@ -78,6 +78,11 @@ public class CrateService {
         return locationsByKey.get(keyOf(block.getWorld().getName(), block.getX(), block.getY(), block.getZ()));
     }
 
+    /** Lokalizacja po kluczu {@link CrateLocation#key()}; null, gdy nic tam nie jest powiązane. */
+    public CrateLocation getLocation(String key) {
+        return locationsByKey.get(key);
+    }
+
     public Crate getCrateAt(Block block) {
         CrateLocation location = getLocation(block);
         if (location == null) return null;

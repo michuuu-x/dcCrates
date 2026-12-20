@@ -11,6 +11,11 @@ dependencies:
       load: BEFORE
       required: false
       join-classpath: true
+    # Modele ModelEngine na blokach skrzynek (opcjonalnie)
+    ModelEngine:
+      load: BEFORE
+      required: false
+      join-classpath: true
     # Nexo startuje po dcCrates: paczka ROLL skopiowana do Nexo (clone-on-build) jest już gotowa,
     # gdy Nexo składa swoją paczkę dla graczy
     Nexo:
@@ -24,6 +29,9 @@ permissions:
     default: op
   dccrates.open:
     description: "Pozwala graczowi otwierać skrzynki (z animacją, bez animacji oraz masowo)."
+    default: true
+  dccrates.quickopen:
+    description: "Pozwala otworzyć skrzynkę za wszystkie posiadane klucze przez SHIFT + PPM na bloku skrzynki (nagrody wypisane na czacie)."
     default: true
   dccrates.reload:
     description: "Pozwala przeładować konfigurację pluginu komendą /crates reload."

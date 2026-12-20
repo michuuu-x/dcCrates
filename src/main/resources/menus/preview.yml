@@ -2,25 +2,31 @@
 version: 4
 
 # Podgląd skrzynki - otwiera się po kliknięciu bloku skrzynki
-title: "<white>Skrzynka <crate_name>" # Tytuł (<crate_name>)
+title: "<black><bold>SKRZYNKA <crate_name>" # Tytuł (<crate_name>)
 size: 45 # Rozmiar (wielokrotność 9)
-border-material: GRAY_STAINED_GLASS_PANE # Wypełnienie pustych slotów
+border-material: BLACK_STAINED_GLASS_PANE # Wypełnienie pustych slotów
 # Przyciski otwierania - każdy otwiera skrzynkę zwykłym kliknięciem (slot -1 = bez przycisku)
 open-animation-slot: 38 # Slot: otwarcie z animacją
 open-animation-material: CHEST # Przedmiot przycisku
-open-animation-name: "<color:#05fa11>Otwórz z animacją" # Nazwa przycisku
+open-animation-name: "<#fcb138><bold>OTWÓRZ Z ANIMACJĄ" # Nazwa przycisku
 open-animation-lore: # Opis przycisku
-  - "<gray>Kliknij, aby otworzyć skrzynkę"
-  - "<gray>z animacją losowania"
+  - "<dark_gray>•</dark_gray> <white>Otwiera skrzynkę z animacją losowania."
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby otworzyć"
 open-instant-slot: 40 # Slot: otwarcie bez animacji
 open-instant-material: HOPPER # Przedmiot przycisku
-open-instant-name: "<color:#05fa11>Otwórz bez animacji" # Nazwa przycisku
+open-instant-name: "<#fcb138><bold>OTWÓRZ BEZ ANIMACJI" # Nazwa przycisku
 open-instant-lore: # Opis przycisku
-  - "<gray>Kliknij, aby od razu dostać nagrodę"
+  - "<dark_gray>•</dark_gray> <white>Nagroda trafia do Ciebie od razu."
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby otworzyć"
 open-mass-slot: 42 # Slot: otwarcie masowe
 open-mass-material: ENDER_CHEST # Przedmiot przycisku
-open-mass-name: "<color:#05fa11>Otwórz masowo" # Nazwa przycisku
+open-mass-name: "<#fc7544><bold>OTWÓRZ MASOWO" # Nazwa przycisku
 open-mass-lore: # Opis przycisku
-  - "<gray>Kliknij, aby otworzyć kilka"
-  - "<gray>skrzynek naraz"
+  - "<dark_gray>•</dark_gray> <white>Otwiera kilka skrzynek naraz."
+  - "<dark_gray>•</dark_gray> <white>SHIFT + PPM na skrzynkę otwiera"
+  - "<dark_gray>•</dark_gray> <white>ją za wszystkie Twoje klucze."
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby wybrać ilość"
 reward-slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25] # Sloty z nagrodami

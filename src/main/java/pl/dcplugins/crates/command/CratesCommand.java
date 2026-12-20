@@ -20,6 +20,7 @@ import pl.dcplugins.crates.gui.KeyEditorGui;
 import pl.dcplugins.crates.gui.KeyListGui;
 import pl.dcplugins.crates.gui.MainMenuGui;
 import pl.dcplugins.crates.service.HologramManager;
+import pl.dcplugins.crates.service.CrateModelManager;
 import pl.dcplugins.crates.model.Crate;
 import pl.dcplugins.crates.model.CrateKey;
 import pl.dcplugins.crates.service.CrateService;
@@ -45,6 +46,7 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
     private final RaritiesConfig raritiesConfig;
     private final RewardPresentationService presentationService;
     private final HologramManager hologramManager;
+    private final CrateModelManager crateModelManager;
     private final InputRequestService inputService;
     private final Keys keys;
     private final Runnable reloadAll;
@@ -54,9 +56,11 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
     public CratesCommand(ConfigManager configManager, CommandSettings commandSettings, MessagesManager messages,
                           GuiConfig guiConfig, CrateService crateService, KeyService keyService, KeysConfig keysConfig,
                           RaritiesConfig raritiesConfig, RewardPresentationService presentationService,
-                          HologramManager hologramManager, InputRequestService inputService, Keys keys,
+                          HologramManager hologramManager, CrateModelManager crateModelManager,
+                          InputRequestService inputService, Keys keys,
                           ResourcePackService packService, Runnable reloadAll) {
         this.packService = packService;
+        this.crateModelManager = crateModelManager;
         this.configManager = configManager;
         this.commandSettings = commandSettings;
         this.messages = messages;
@@ -183,7 +187,8 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
 
     private void openEditor(Player player, Crate crate) {
         CrateEditorGui editor = new CrateEditorGui(guiConfig, messages, inputService, crateService, configManager,
-                hologramManager, raritiesConfig, presentationService, keys, crate, () -> openListForPlayer(player));
+                hologramManager, crateModelManager, raritiesConfig, presentationService, keys, crate,
+                () -> openListForPlayer(player));
         player.openInventory(editor.getInventory());
     }
 

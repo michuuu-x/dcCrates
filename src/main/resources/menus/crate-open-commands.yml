@@ -2,22 +2,25 @@
 version: 4
 
 # Komendy wykonywane po każdym otwarciu skrzynki
-title: "<white>Komendy po otwarciu<dark_gray>:</dark_gray> <crate_name>" # Tytuł (<crate_name>)
+title: "<black><bold>KOMENDY PO OTWARCIU" # Tytuł (<crate_name>)
 size: 27 # Rozmiar (wielokrotność 9)
-border-material: GRAY_STAINED_GLASS_PANE # Wypełnienie pustych slotów
+border-material: BLACK_STAINED_GLASS_PANE # Wypełnienie pustych slotów
 command-slots: [10, 11, 12, 13, 14, 15, 16] # Sloty komend
 command-item-material: COMMAND_BLOCK # Przedmiot komendy
 command-item-lore: # Opis komendy
-  - "<gray>PPM <dark_gray>-</dark_gray> <white>usuń tę komendę"
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>żeby usunąć"
 add-slot: 21 # Slot przycisku dodawania komendy
 add-item-material: LIME_DYE # Przedmiot przycisku dodawania
-add-item-name: "<color:#05fa11>Dodaj komendę" # Nazwa przycisku dodawania
+add-item-name: "<color:#05fa11><bold>DODAJ KOMENDĘ" # Nazwa przycisku dodawania
 add-item-lore: # Opis przycisku dodawania
-  - "<gray>Wykonywana zawsze po otwarciu tej skrzyni,"
-  - "<gray>niezależnie od wylosowanej nagrody"
-  - "<gray>Użyj %player% jako placeholdera gracza"
+  - "<dark_gray>•</dark_gray> <white>Wykonywana po każdym otwarciu,"
+  - "<dark_gray>•</dark_gray> <white>niezależnie od wylosowanej nagrody."
+  - "<dark_gray>•</dark_gray> <white>Użyj <#fcb138>%player%</#fcb138> jako nazwy gracza."
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby dodać"
 back-slot: 26 # Slot przycisku powrotu
 back-item-material: ARROW # Przedmiot przycisku powrotu
-back-item-name: "<gray>« Powrót" # Nazwa przycisku powrotu
+back-item-name: "<white>⏴ Powrót" # Nazwa przycisku powrotu
 
 main-menu-slot: 18 # Slot przycisku powrotu do menu głównego edytora (-1 = bez przycisku; wygląd w global.yml)

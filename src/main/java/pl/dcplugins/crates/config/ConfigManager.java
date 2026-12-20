@@ -252,6 +252,15 @@ public class ConfigManager {
         return config.getBoolean("mass-open.confirm-enabled", true);
     }
 
+    public boolean isQuickOpenEnabled() {
+        return config.getBoolean("quick-open.enabled", true);
+    }
+
+    /** Najwięcej skrzynek otwieranych naraz przez SHIFT + PPM; 0 = bez limitu (wszystkie klucze). */
+    public int getQuickOpenMaxAmount() {
+        return Math.max(0, config.getInt("quick-open.max-amount", 0));
+    }
+
     public double getMassOpenSoundTickVolume() {
         return config.getDouble("mass-open.sound-tick-volume", 0.5);
     }
@@ -263,6 +272,11 @@ public class ConfigManager {
     /** Wszystkie opcje wyglądu hologramu (TextDisplay) z sekcji "hologram". */
     public HologramSettings getHologramSettings() {
         return HologramSettings.from(config.getConfigurationSection("hologram"));
+    }
+
+    /** Modele ModelEngine na skrzynkach (sekcja "modelengine"). */
+    public ModelEngineSettings getModelEngineSettings() {
+        return ModelEngineSettings.from(config.getConfigurationSection("modelengine"));
     }
 
     // ------------------------------------------------------------------ animacja ROLL
