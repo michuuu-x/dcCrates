@@ -247,8 +247,10 @@ automatycznie z domyślnego pliku (razem z komentarzami), istniejące wartości 
   wybór rzadkości) ma przycisk powrotu do menu głównego edytora: slot w `main-menu-slot`
   pliku menu (`-1` = bez przycisku), wygląd wspólny w `menus/global.yml`
   (`main-menu-button`: `material`, `name`, `lore`). Edytor skrzynki i edytor klucza mają też
-  przycisk „« Powrót” do swojej listy (`slot-back` w `menus/crate-editor.yml` - domyślnie
-  slot 41, i w `menus/key-editor.yml` - domyślnie slot 26). Edytory nie mają przycisku
+  przycisk „« Powrót” do swojej listy. Domyślny układ edytorów: przyciski rzędami od slotu 10
+  (skrzynka: 10–16, 19–25, 28–31 w menu 54-slotowym; klucz: 10–16 w menu 27-slotowym),
+  powrót w lewym dolnym rogu (45 / 18), menu główne pośrodku dolnego rzędu (49 / 22),
+  usuwanie w prawym dolnym rogu (53 / 26). Edytory nie mają przycisku
   zapisu: każda zmiana zapisuje się od razu, a zamknięcie menu zapisuje skrzynkę / klucz
   jeszcze raz.
 - `crates.yml` - definicje skrzynek i ich nagród (generowany, edytowalny też z GUI).

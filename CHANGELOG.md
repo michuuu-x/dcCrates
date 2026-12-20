@@ -4,7 +4,12 @@ Wszystkie znaczące zmiany w tym projekcie będą dokumentowane w tym pliku.
 
 ## [Unreleased]
 
-Ukończone zadania od ostatniej wersji: 0/3
+Ukończone zadania od ostatniej wersji: 1/3
+
+### style (układ edytorów)
+- `menus/crate-editor.yml`: menu powiększone do 54 slotów, przyciski rzędami od slotu 10 (nazwa, klucz, model, hologram, nagrody, opis, przedmiot skrzyni / czas i tryb animacji, powiąż / odepnij blok, materiał bloku, wagi rzadkości, podgląd / odrzucenie, uprawnienie, komendy, limity). Powrót w slocie 45, menu główne 49, usuwanie 53.
+- `menus/key-editor.yml`: przyciski w jednym rzędzie 10–16 (przedmiot, model, nazwa, lore, świecenie, wirtualny, powiązana skrzynia). Powrót 18, menu główne 22, usuwanie 26.
+- Migracja menu do wersji 7 przestawia sloty na serwerach tylko wtedy, gdy admin nie zmieniał żadnego slotu ani rozmiaru edytora.
 
 ### feat (czyszczenie animacji modelu)
 - Lista animacji modelu (`menus/animation-select.yml`): SHIFT + LPM na wybranej animacji czyści jej wybór dla skrzynki (bezczynność i/lub otwarcie) - wraca animacja z `config.yml`. Zwykły klik już tylko ustawia animację (bez przełączania).

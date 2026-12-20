@@ -1,5 +1,5 @@
 # Wersja pliku - nie edytuj, służy do automatycznej migracji
-version: 5
+version: 7
 
 # Edytor klucza. Przyciski: slot-<nazwa> (slot), -material (przedmiot), -name (nazwa), -lore (opis)
 title: "<black><bold>EDYCJA KLUCZA" # Tytuł (<key_name>)
@@ -29,7 +29,7 @@ slot-model-lore:
   - "<gradient:#FF6E1B:#FFAC27>Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>żeby usunąć model"
 
 # Klucz wirtualny (<value>)
-slot-virtual: 9
+slot-virtual: 15
 slot-virtual-material: ENDER_PEARL
 slot-virtual-name: "<#fcb138><bold>WIRTUALNY"
 slot-virtual-lore:
@@ -42,7 +42,7 @@ slot-virtual-lore:
   - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby przełączyć"
 
 # Powiązana skrzynia (<value>)
-slot-linked-crate: 17
+slot-linked-crate: 16
 slot-linked-crate-material: ENDER_EYE
 slot-linked-crate-name: "<#fcb138><bold>POWIĄZANA SKRZYNIA"
 slot-linked-crate-lore:
@@ -64,7 +64,7 @@ slot-name-lore:
   - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zmienić"
 
 # Dodanie linii lore (<amount>)
-slot-lore: 14
+slot-lore: 13
 slot-lore-material: PAPER
 slot-lore-name: "<#fcb138><bold>DODAJ LINIĘ LORE"
 slot-lore-lore:
@@ -73,7 +73,7 @@ slot-lore-lore:
   - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby dodać"
 
 # Efekt świecenia (<value> = label-on / label-off)
-slot-glow: 16
+slot-glow: 14
 slot-glow-material-on: LIME_DYE
 slot-glow-material-off: GRAY_DYE
 slot-glow-name: "<#fcb138><bold>ŚWIECENIE<dark_gray>:</dark_gray> <value>"
@@ -85,14 +85,14 @@ slot-glow-lore:
   - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby przełączyć"
 
 # Powrót do listy kluczy
-slot-back: 26
+slot-back: 18
 slot-back-material: ARROW
 slot-back-name: "<white>⏴ Powrót"
 slot-back-lore:
   - "<dark_gray>•</dark_gray> <white>Wróć do listy kluczy."
 
 # Usunięcie klucza
-slot-delete: 24
+slot-delete: 26
 slot-delete-material: BARRIER
 slot-delete-name: "<color:#f01f1f><bold>USUŃ KLUCZ"
 slot-delete-lore:
@@ -103,4 +103,4 @@ slot-delete-lore:
   - ""
   - "<color:#f01f1f>Naciśnij <dark_gray>[</dark_gray><white>Q</white><dark_gray>]</dark_gray><color:#f01f1f>, żeby usunąć"
 
-main-menu-slot: 18 # Slot przycisku powrotu do menu głównego edytora (-1 = bez przycisku; wygląd w global.yml)
+main-menu-slot: 22 # Slot przycisku powrotu do menu głównego edytora (-1 = bez przycisku; wygląd w global.yml)

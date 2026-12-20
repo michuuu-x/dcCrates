@@ -67,13 +67,13 @@ public class KeyEditorGui extends AbstractCrateGui {
 
         this.slotMaterial = section.getInt("slot-material", 10);
         this.slotModel = section.getInt("slot-model", 11);
-        this.slotVirtual = section.getInt("slot-virtual", 9);
-        this.slotLinkedCrate = section.getInt("slot-linked-crate", 17);
+        this.slotVirtual = section.getInt("slot-virtual", 15);
+        this.slotLinkedCrate = section.getInt("slot-linked-crate", 16);
         this.slotName = section.getInt("slot-name", 12);
-        this.slotLore = section.getInt("slot-lore", 14);
-        this.slotGlow = section.getInt("slot-glow", 16);
-        this.slotDelete = section.getInt("slot-delete", 24);
-        this.slotBack = section.getInt("slot-back", 26);
+        this.slotLore = section.getInt("slot-lore", 13);
+        this.slotGlow = section.getInt("slot-glow", 14);
+        this.slotDelete = section.getInt("slot-delete", 26);
+        this.slotBack = section.getInt("slot-back", 18);
 
         render();
     }

@@ -1,9 +1,9 @@
 # Wersja pliku - nie edytuj, służy do automatycznej migracji
-version: 5
+version: 7
 
 # Edytor skrzynki. Przyciski: slot-<nazwa> (slot), -material (przedmiot), -name (nazwa), -lore (opis)
 title: "<black><bold>EDYCJA SKRZYNKI" # Tytuł (<crate_name>)
-size: 45 # Rozmiar (wielokrotność 9)
+size: 54 # Rozmiar (wielokrotność 9)
 border-material: BLACK_STAINED_GLASS_PANE # Wypełnienie pustych slotów
 
 # Nazwa skrzynki (<crate_name>)
@@ -16,7 +16,7 @@ slot-name-lore:
   - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zmienić"
 
 # Powiązany klucz (<value>)
-slot-key: 12
+slot-key: 11
 slot-key-material: TRIPWIRE_HOOK
 slot-key-name: "<#fcb138><bold>POWIĄZANY KLUCZ"
 slot-key-lore:
@@ -25,7 +25,7 @@ slot-key-lore:
   - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zmienić <dark_gray>(</dark_gray>ID klucza<dark_gray>)</dark_gray>"
 
 # Linie hologramu (<amount>)
-slot-hologram: 14
+slot-hologram: 13
 slot-hologram-material: PAPER
 slot-hologram-name: "<#fcb138><bold>HOLOGRAM"
 slot-hologram-lore:
@@ -35,7 +35,7 @@ slot-hologram-lore:
 
 # Model ModelEngine na bloku skrzynki (<value> model, <yaw> obrót, <status> czy ModelEngine działa,
 # <idle>/<open> animacje bezczynności/otwarcia); -1 = ukryty
-slot-model: 13
+slot-model: 12
 slot-model-material: ARMOR_STAND
 slot-model-name: "<#fcb138><bold>MODEL MODELENGINE"
 slot-model-lore:
@@ -51,7 +51,7 @@ slot-model-lore:
   - "<gradient:#FF6E1B:#FFAC27>Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>żeby usunąć model"
 
 # Opis skrzyni (<amount>)
-slot-description: 17
+slot-description: 15
 slot-description-material: WRITABLE_BOOK
 slot-description-name: "<#fcb138><bold>OPIS SKRZYNI"
 slot-description-lore:
@@ -60,7 +60,7 @@ slot-description-lore:
   - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zarządzać"
 
 # Nagrody (<status>, <amount>)
-slot-rewards: 16
+slot-rewards: 14
 slot-rewards-material: CHEST
 slot-rewards-name: "<#fc7544><bold>NAGRODY"
 slot-rewards-lore:
@@ -70,7 +70,7 @@ slot-rewards-lore:
   - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zarządzać"
 
 # Czas animacji w tickach (<value>)
-slot-animation: 28
+slot-animation: 19
 slot-animation-material: CLOCK
 slot-animation-name: "<#fcb138><bold>CZAS ANIMACJI"
 slot-animation-lore:
@@ -80,7 +80,7 @@ slot-animation-lore:
   - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zmienić"
 
 # Tryb animacji otwierania (<value>)
-slot-animation-type: 29
+slot-animation-type: 20
 slot-animation-type-material: COMPASS
 slot-animation-type-name: "<#fcb138><bold>TRYB ANIMACJI"
 slot-animation-type-lore:
@@ -93,7 +93,7 @@ slot-animation-type-lore:
   - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby przełączyć"
 
 # Wagi rzadkości (<value>)
-slot-rarity-weights: 33
+slot-rarity-weights: 24
 slot-rarity-weights-material: NETHER_STAR
 slot-rarity-weights-name: "<#fcb138><bold>WAGI RZADKOŚCI"
 slot-rarity-weights-lore:
@@ -106,7 +106,7 @@ slot-rarity-weights-lore:
   - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby przełączyć"
 
 # Powiązanie wskazanego bloku
-slot-block-bind: 30
+slot-block-bind: 21
 slot-block-bind-material: ENDER_EYE
 slot-block-bind-name: "<#fcb138><bold>POWIĄŻ BLOK"
 slot-block-bind-lore:
@@ -115,7 +115,7 @@ slot-block-bind-lore:
   - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby powiązać"
 
 # Odpięcie bloku
-slot-block-unbind: 31
+slot-block-unbind: 22
 slot-block-unbind-material: ENDER_PEARL
 slot-block-unbind-name: "<#fcb138><bold>ODEPNIJ BLOK"
 slot-block-unbind-lore:
@@ -125,7 +125,7 @@ slot-block-unbind-lore:
   - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby odpiąć"
 
 # Materiał bloku / ikona (<value>)
-slot-block-material: 32
+slot-block-material: 23
 slot-block-material-material: ENDER_CHEST
 slot-block-material-name: "<#fcb138><bold>MATERIAŁ BLOKU"
 slot-block-material-lore:
@@ -137,7 +137,7 @@ slot-block-material-lore:
   - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zmienić"
 
 # Podgląd skrzynki
-slot-preview: 34
+slot-preview: 25
 slot-preview-material: SPYGLASS
 slot-preview-name: "<#fcb138><bold>PODGLĄD SKRZYNKI"
 slot-preview-lore:
@@ -146,7 +146,7 @@ slot-preview-lore:
   - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby otworzyć"
 
 # Przedmiot skrzyni (<value>, <stackable>)
-slot-crate-item: 27
+slot-crate-item: 16
 slot-crate-item-material: PLAYER_HEAD
 slot-crate-item-name: "<#fcb138><bold>PRZEDMIOT SKRZYNI"
 slot-crate-item-lore:
@@ -159,7 +159,7 @@ slot-crate-item-lore:
   - "<gradient:#FF6E1B:#FFAC27>Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>żeby przełączyć stackowanie"
 
 # Odrzucenie od bloku (<value>)
-slot-knockback: 35
+slot-knockback: 28
 slot-knockback-material: SLIME_BLOCK
 slot-knockback-name: "<#fcb138><bold>ODRZUCENIE OD BLOKU"
 slot-knockback-lore:
@@ -171,7 +171,7 @@ slot-knockback-lore:
   - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby przełączyć"
 
 # Wymaganie uprawnień (<value>, <permission>)
-slot-permission-required: 36
+slot-permission-required: 29
 slot-permission-required-material: GUNPOWDER
 slot-permission-required-name: "<#fcb138><bold>WYMAGANE UPRAWNIENIE"
 slot-permission-required-lore:
@@ -181,7 +181,7 @@ slot-permission-required-lore:
   - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby przełączyć"
 
 # Komendy po otwarciu (<amount>)
-slot-open-commands: 37
+slot-open-commands: 30
 slot-open-commands-material: COMMAND_BLOCK
 slot-open-commands-name: "<#fcb138><bold>KOMENDY PO OTWARCIU"
 slot-open-commands-lore:
@@ -193,7 +193,7 @@ slot-open-commands-lore:
   - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zarządzać"
 
 # Limity otwierania (<status>, <cooldown>, <amount>)
-slot-open-limit: 38
+slot-open-limit: 31
 slot-open-limit-material: CLOCK
 slot-open-limit-name: "<#fcb138><bold>LIMITY OTWIERANIA"
 slot-open-limit-lore:
@@ -208,7 +208,7 @@ slot-open-limit-lore:
   - "<gradient:#FF6E1B:#FFAC27>Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>żeby ustawić limit ilości"
 
 # Usunięcie skrzynki
-slot-delete: 44
+slot-delete: 53
 slot-delete-material: BARRIER
 slot-delete-name: "<color:#f01f1f><bold>USUŃ SKRZYNKĘ"
 slot-delete-lore:
@@ -220,10 +220,10 @@ slot-delete-lore:
   - "<color:#f01f1f>Kliknij, żeby usunąć"
 
 # Powrót do listy skrzynek
-slot-back: 41
+slot-back: 45
 slot-back-material: ARROW
 slot-back-name: "<white>⏴ Powrót"
 slot-back-lore:
   - "<dark_gray>•</dark_gray> <white>Wróć do listy skrzynek."
 
-main-menu-slot: 39 # Slot przycisku powrotu do menu głównego edytora (-1 = bez przycisku; wygląd w global.yml)
+main-menu-slot: 49 # Slot przycisku powrotu do menu głównego edytora (-1 = bez przycisku; wygląd w global.yml)

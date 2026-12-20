@@ -9,6 +9,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Menu GUI: każde menu ma własny plik {@code menus/<menu>.yml}. Wszystkie są składane w pamięci w jedną
@@ -20,7 +21,33 @@ import java.util.List;
  */
 public class GuiConfig {
 
-    private static final int CURRENT_VERSION = 6;
+    private static final int CURRENT_VERSION = 7;
+    /** Wersja 7: nowy układ edytora skrzynki - stare i nowe domyślne sloty (oraz rozmiar). */
+    private static final Map<String, Integer> OLD_CRATE_EDITOR_LAYOUT = Map.ofEntries(
+            Map.entry("size", 45), Map.entry("slot-name", 10), Map.entry("slot-key", 12), Map.entry("slot-model", 13),
+            Map.entry("slot-hologram", 14), Map.entry("slot-rewards", 16), Map.entry("slot-description", 17),
+            Map.entry("slot-crate-item", 27), Map.entry("slot-animation", 28), Map.entry("slot-animation-type", 29),
+            Map.entry("slot-block-bind", 30), Map.entry("slot-block-unbind", 31), Map.entry("slot-block-material", 32),
+            Map.entry("slot-rarity-weights", 33), Map.entry("slot-preview", 34), Map.entry("slot-knockback", 35),
+            Map.entry("slot-permission-required", 36), Map.entry("slot-open-commands", 37),
+            Map.entry("slot-open-limit", 38), Map.entry("slot-back", 41), Map.entry("main-menu-slot", 39),
+            Map.entry("slot-delete", 44));
+    private static final Map<String, Integer> NEW_CRATE_EDITOR_LAYOUT = Map.ofEntries(
+            Map.entry("size", 54), Map.entry("slot-name", 10), Map.entry("slot-key", 11), Map.entry("slot-model", 12),
+            Map.entry("slot-hologram", 13), Map.entry("slot-rewards", 14), Map.entry("slot-description", 15),
+            Map.entry("slot-crate-item", 16), Map.entry("slot-animation", 19), Map.entry("slot-animation-type", 20),
+            Map.entry("slot-block-bind", 21), Map.entry("slot-block-unbind", 22), Map.entry("slot-block-material", 23),
+            Map.entry("slot-rarity-weights", 24), Map.entry("slot-preview", 25), Map.entry("slot-knockback", 28),
+            Map.entry("slot-permission-required", 29), Map.entry("slot-open-commands", 30),
+            Map.entry("slot-open-limit", 31), Map.entry("slot-back", 45), Map.entry("main-menu-slot", 49),
+            Map.entry("slot-delete", 53));
+    /** Wersja 7: nowy układ edytora klucza - stare i nowe domyślne sloty. */
+    private static final Map<String, Integer> OLD_KEY_EDITOR_LAYOUT = Map.of(
+            "slot-material", 10, "slot-model", 11, "slot-name", 12, "slot-lore", 14, "slot-glow", 16,
+            "slot-virtual", 9, "slot-linked-crate", 17, "slot-back", 26, "main-menu-slot", 18, "slot-delete", 24);
+    private static final Map<String, Integer> NEW_KEY_EDITOR_LAYOUT = Map.of(
+            "slot-material", 10, "slot-model", 11, "slot-name", 12, "slot-lore", 13, "slot-glow", 14,
+            "slot-virtual", 15, "slot-linked-crate", 16, "slot-back", 18, "main-menu-slot", 22, "slot-delete", 26);
     private static final List<String> OLD_BLOCK_MATERIAL_LORE = List.of(
             "<gray>Aktualny<dark_gray>:</dark_gray> <white><value>", "", "<gray>Trzymaj przedmiot i kliknij, aby zmienić");
     private static final List<String> NEW_BLOCK_MATERIAL_LORE = List.of(
@@ -116,6 +143,21 @@ public class GuiConfig {
                 menuConfig.set("entry-lore", lore);
             }
         }
+        // Wersja 7: przyciski edytorów rzędami od slotu 10, powrót w lewym dolnym rogu, usuwanie w prawym
+        if (version < 7 && menu.equals("crate-editor")) {
+            replaceLayout(menuConfig, OLD_CRATE_EDITOR_LAYOUT, NEW_CRATE_EDITOR_LAYOUT);
+        }
+        if (version < 7 && menu.equals("key-editor")) {
+            replaceLayout(menuConfig, OLD_KEY_EDITOR_LAYOUT, NEW_KEY_EDITOR_LAYOUT);
+        }
+    }
+
+    /** Podmienia układ slotów tylko, gdy admin nie zmienił żadnego z nich (inaczej przyciski mogłyby na siebie nachodzić). */
+    private void replaceLayout(YamlConfiguration menuConfig, Map<String, Integer> oldLayout, Map<String, Integer> newLayout) {
+        for (Map.Entry<String, Integer> entry : oldLayout.entrySet()) {
+            if (menuConfig.getInt(entry.getKey(), Integer.MIN_VALUE) != entry.getValue()) return;
+        }
+        newLayout.forEach(menuConfig::set);
     }
 
     /** Plik menu z dopisanymi brakującymi kluczami; przy przenosinach z gui.yml - z wartościami admina. */

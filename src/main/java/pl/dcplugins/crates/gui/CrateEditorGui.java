@@ -99,30 +99,30 @@ public class CrateEditorGui extends AbstractCrateGui {
         Map<String, String> placeholders = new HashMap<>();
         placeholders.put("crate_name", crate.getDisplayName());
 
-        create(TextUtil.parse(section.getString("title", "<white>Edycja: <crate_name>"), placeholders), section.getInt("size", 45));
+        create(TextUtil.parse(section.getString("title", "<white>Edycja: <crate_name>"), placeholders), section.getInt("size", 54));
         fillBorder(Material.matchMaterial(section.getString("border-material", "GRAY_STAINED_GLASS_PANE")));
         placeMainMenuButton(guiConfig, section);
 
         this.slotName = section.getInt("slot-name", 10);
-        this.slotKey = section.getInt("slot-key", 12);
-        this.slotHologram = section.getInt("slot-hologram", 14);
-        this.slotDescription = section.getInt("slot-description", 17);
-        this.slotRewards = section.getInt("slot-rewards", 16);
-        this.slotAnimation = section.getInt("slot-animation", 28);
-        this.slotAnimationType = section.getInt("slot-animation-type", 29);
-        this.slotRarityWeights = section.getInt("slot-rarity-weights", 33);
-        this.slotBlockBind = section.getInt("slot-block-bind", 30);
-        this.slotBlockUnbind = section.getInt("slot-block-unbind", 31);
-        this.slotBlockMaterial = section.getInt("slot-block-material", 32);
-        this.slotPreview = section.getInt("slot-preview", 34);
-        this.slotCrateItem = section.getInt("slot-crate-item", 27);
-        this.slotKnockback = section.getInt("slot-knockback", 35);
-        this.slotPermissionRequired = section.getInt("slot-permission-required", 36);
-        this.slotOpenCommands = section.getInt("slot-open-commands", 37);
-        this.slotOpenLimit = section.getInt("slot-open-limit", 38);
-        this.slotModel = section.getInt("slot-model", 13);
-        this.slotDelete = section.getInt("slot-delete", 44);
-        this.slotBack = section.getInt("slot-back", 41);
+        this.slotKey = section.getInt("slot-key", 11);
+        this.slotHologram = section.getInt("slot-hologram", 13);
+        this.slotDescription = section.getInt("slot-description", 15);
+        this.slotRewards = section.getInt("slot-rewards", 14);
+        this.slotAnimation = section.getInt("slot-animation", 19);
+        this.slotAnimationType = section.getInt("slot-animation-type", 20);
+        this.slotRarityWeights = section.getInt("slot-rarity-weights", 24);
+        this.slotBlockBind = section.getInt("slot-block-bind", 21);
+        this.slotBlockUnbind = section.getInt("slot-block-unbind", 22);
+        this.slotBlockMaterial = section.getInt("slot-block-material", 23);
+        this.slotPreview = section.getInt("slot-preview", 25);
+        this.slotCrateItem = section.getInt("slot-crate-item", 16);
+        this.slotKnockback = section.getInt("slot-knockback", 28);
+        this.slotPermissionRequired = section.getInt("slot-permission-required", 29);
+        this.slotOpenCommands = section.getInt("slot-open-commands", 30);
+        this.slotOpenLimit = section.getInt("slot-open-limit", 31);
+        this.slotModel = section.getInt("slot-model", 12);
+        this.slotDelete = section.getInt("slot-delete", 53);
+        this.slotBack = section.getInt("slot-back", 45);
 
         render();
     }
