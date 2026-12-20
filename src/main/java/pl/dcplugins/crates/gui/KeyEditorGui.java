@@ -10,7 +10,9 @@ import pl.dcplugins.crates.config.GuiConfig;
 import pl.dcplugins.crates.config.MessagesManager;
 import pl.dcplugins.crates.integration.NexoHook;
 import pl.dcplugins.crates.service.InputRequestService;
+import pl.dcplugins.crates.model.Crate;
 import pl.dcplugins.crates.model.CrateKey;
+import pl.dcplugins.crates.service.CrateService;
 import pl.dcplugins.crates.service.KeyService;
 import pl.dcplugins.crates.util.ItemBuilder;
 import pl.dcplugins.crates.util.TextUtil;
@@ -30,6 +32,7 @@ public class KeyEditorGui extends AbstractCrateGui {
 
     private final CrateKey key;
     private final KeyService keyService;
+    private final CrateService crateService;
     private final MessagesManager messages;
     private final InputRequestService inputService;
     private final GuiConfig guiConfig;
@@ -49,8 +52,9 @@ public class KeyEditorGui extends AbstractCrateGui {
     private boolean deleted;
 
     public KeyEditorGui(GuiConfig guiConfig, MessagesManager messages, InputRequestService inputService,
-                         KeyService keyService, CrateKey key, Runnable onBack) {
+                         KeyService keyService, CrateService crateService, CrateKey key, Runnable onBack) {
         this.onBack = onBack;
+        this.crateService = crateService;
         this.guiConfig = guiConfig;
         this.messages = messages;
         this.inputService = inputService;
@@ -216,11 +220,22 @@ public class KeyEditorGui extends AbstractCrateGui {
             save(player);
             messages.send(player, "editor.key-virtual-updated");
         } else if (slot == slotLinkedCrate) {
-            inputService.requestText(player, messages.raw("editor.prompt-key-linked-crate"), value -> {
-                key.setLinkedCrateId(value.equals("-") ? null : value);
+            if (event.getClick() == ClickType.RIGHT) {
+                key.setLinkedCrateId(null);
                 save(player);
                 messages.send(player, "editor.key-linked-crate-saved");
-            });
+                return;
+            }
+            Map<String, Crate> crates = crateService.getAll();
+            IdSelectGui picker = new IdSelectGui(guiConfig, IdSelectGui.Type.CRATE, new ArrayList<>(crates.keySet()),
+                    id -> new ItemStack(crates.get(id).getBlockMaterial()),
+                    id -> crates.get(id).getDisplayName(),
+                    key.getLinkedCrateId(), id -> {
+                        key.setLinkedCrateId(id);
+                        save(player);
+                        messages.send(player, "editor.key-linked-crate-saved");
+                    }, () -> player.openInventory(inventory), 0);
+            player.openInventory(picker.getInventory());
         } else if (slot == slotName) {
             inputService.requestText(player, messages.raw("editor.prompt-key-name"), value -> {
                 key.setDisplayName(value);

@@ -1,5 +1,5 @@
 # Wersja pliku - nie edytuj, służy do automatycznej migracji
-version: 7
+version: 8
 
 # Edytor klucza. Przyciski: slot-<nazwa> (slot), -material (przedmiot), -name (nazwa), -lore (opis)
 title: "<black><bold>EDYCJA KLUCZA" # Tytuł (<key_name>)
@@ -52,7 +52,8 @@ slot-linked-crate-lore:
   - "<dark_gray>•</dark_gray> <white>komunikaty), nie ogranicza, które"
   - "<dark_gray>•</dark_gray> <white>skrzynie klucz faktycznie otwiera."
   - ""
-  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zmienić"
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby wybrać skrzynię z listy"
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>żeby wyczyścić"
 
 # Nazwa klucza (<value>)
 slot-name: 12

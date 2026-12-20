@@ -17,6 +17,8 @@ import pl.dcplugins.crates.service.HologramManager;
 import pl.dcplugins.crates.service.CrateModelManager;
 import pl.dcplugins.crates.model.AnimationType;
 import pl.dcplugins.crates.model.Crate;
+import pl.dcplugins.crates.model.CrateKey;
+import pl.dcplugins.crates.service.KeyService;
 import pl.dcplugins.crates.model.CrateLocation;
 import pl.dcplugins.crates.service.CrateService;
 import pl.dcplugins.crates.service.RewardPresentationService;
@@ -49,6 +51,7 @@ public class CrateEditorGui extends AbstractCrateGui {
     private final RaritiesConfig raritiesConfig;
     private final RewardPresentationService presentationService;
     private final Keys keys;
+    private final KeyService keyService;
 
     private final int slotName;
     private final int slotKey;
@@ -81,8 +84,9 @@ public class CrateEditorGui extends AbstractCrateGui {
                            CrateService crateService, ConfigManager configManager, HologramManager hologramManager,
                            CrateModelManager crateModelManager,
                            RaritiesConfig raritiesConfig, RewardPresentationService presentationService,
-                           Keys keys, Crate crate, Runnable onBack) {
+                           Keys keys, KeyService keyService, Crate crate, Runnable onBack) {
         this.onBack = onBack;
+        this.keyService = keyService;
         this.crateModelManager = crateModelManager;
         this.guiConfig = guiConfig;
         this.messages = messages;
@@ -386,12 +390,17 @@ public class CrateEditorGui extends AbstractCrateGui {
                 refresh(player);
             });
         } else if (slot == slotKey) {
-            inputService.requestText(player, messages.raw("editor.prompt-crate-key"), value -> {
-                crate.setKeyId(value);
-                crateService.save(crate);
-                messages.send(player, "editor.key-saved");
-                refresh(player);
-            });
+            Map<String, CrateKey> allKeys = keyService.getKeysConfig().getKeys();
+            IdSelectGui picker = new IdSelectGui(guiConfig, IdSelectGui.Type.KEY, new ArrayList<>(allKeys.keySet()),
+                    id -> keyService.buildKeyItem(allKeys.get(id), 1),
+                    id -> allKeys.get(id).getDisplayName(),
+                    crate.getKeyId(), id -> {
+                        crate.setKeyId(id);
+                        crateService.save(crate);
+                        messages.send(player, "editor.key-saved");
+                        refresh(player);
+                    }, () -> refresh(player), 0);
+            player.openInventory(picker.getInventory());
         } else if (slot == slotHologram) {
             HologramLinesGui hologramLinesGui = new HologramLinesGui(guiConfig, messages, inputService, crateService, hologramManager, keys, crate,
                     () -> {

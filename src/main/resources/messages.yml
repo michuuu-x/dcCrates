@@ -268,14 +268,12 @@ editor:
     message: "<error-prefix><yellow>Naciśnij <dark_gray>[</dark_gray><white>Q</white><dark_gray>]</dark_gray>, aby usunąć ten klucz."
 
   prompt-crate-name: "<prefix><yellow>Podaj nową nazwę skrzynki<dark_gray>:</dark_gray>" # Prompt - nazwa skrzynki
-  prompt-crate-key: "<prefix><yellow>Podaj ID klucza powiązanego z tą skrzynką<dark_gray>:</dark_gray>" # Prompt - klucz skrzynki
   prompt-hologram-line: "<prefix><yellow>Podaj nową linię hologramu <dark_gray>(</dark_gray>MiniMessage<dark_gray>):</dark_gray>" # Prompt - linia hologramu
   prompt-reward-chance: "<prefix><yellow>Podaj szansę nagrody <dark_gray>(</dark_gray>%<dark_gray>):</dark_gray>" # Prompt - szansa nowej nagrody
   prompt-reward-chance-edit: "<prefix><yellow>Podaj nową szansę tej nagrody <dark_gray>(</dark_gray>%<dark_gray>):</dark_gray>" # Prompt - zmiana szansy
   prompt-animation-duration: "<prefix><yellow>Podaj czas trwania animacji w tickach<dark_gray>:</dark_gray>" # Prompt - czas animacji
   prompt-key-name: "<prefix><yellow>Podaj nową nazwę klucza<dark_gray>:</dark_gray>" # Prompt - nazwa klucza
   prompt-key-lore: "<prefix><yellow>Podaj nową linię lore<dark_gray>:</dark_gray>" # Prompt - linia lore
-  prompt-key-linked-crate: "<prefix><yellow>Podaj ID powiązanej skrzyni <dark_gray>(</dark_gray>wpisz <white>-</white>, aby wyczyścić<dark_gray>):</dark_gray>" # Prompt - powiązana skrzynia
   key-linked-crate-saved: # Zapisano powiązaną skrzynię
     message: "<yellow>Zaktualizowano powiązaną skrzynię."
 

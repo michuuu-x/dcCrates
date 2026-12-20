@@ -4,7 +4,14 @@ Wszystkie znaczące zmiany w tym projekcie będą dokumentowane w tym pliku.
 
 ## [Unreleased]
 
-Ukończone zadania od ostatniej wersji: 1/3
+Ukończone zadania od ostatniej wersji: 2/3
+
+### feat (wybór klucza i skrzyni z listy)
+- Edytor skrzynki: „Powiązany klucz” otwiera listę kluczy (nowe menu `menus/key-select.yml`) zamiast pytania o ID na czacie. Klucze mają wygląd swojego przedmiotu, wybrany świeci.
+- Edytor klucza: „Powiązana skrzynia” otwiera listę skrzyń (nowe menu `menus/crate-select.yml`, ikoną jest blok skrzyni); prawy klik czyści powiązaną skrzynię (wcześniej `-` na czacie).
+- Nowa klasa `gui/IdSelectGui` - wspólna lista do wyboru klucza / skrzyni (strony, powrót, menu główne).
+- `messages.yml`: usunięte nieużywane `editor.prompt-crate-key` i `editor.prompt-key-linked-crate`.
+- Migracja menu do wersji 8 podmienia opisy tych przycisków (`slot-key-lore`, `slot-linked-crate-lore`), jeśli admin ich nie zmienił.
 
 ### style (układ edytorów)
 - `menus/crate-editor.yml`: menu powiększone do 54 slotów, przyciski rzędami od slotu 10 (nazwa, klucz, model, hologram, nagrody, opis, przedmiot skrzyni / czas i tryb animacji, powiąż / odepnij blok, materiał bloku, wagi rzadkości, podgląd / odrzucenie, uprawnienie, komendy, limity). Powrót w slocie 45, menu główne 49, usuwanie 53.

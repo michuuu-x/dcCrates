@@ -21,7 +21,17 @@ import java.util.Map;
  */
 public class GuiConfig {
 
-    private static final int CURRENT_VERSION = 7;
+    private static final int CURRENT_VERSION = 8;
+    /** Wersja 8: klucz skrzynki i powiązaną skrzynię wybiera się z listy, nie przez ID na czacie. */
+    private static final String OLD_CRATE_KEY_LINE =
+            "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zmienić <dark_gray>(</dark_gray>ID klucza<dark_gray>)</dark_gray>";
+    private static final String NEW_CRATE_KEY_LINE =
+            "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby wybrać klucz z listy";
+    private static final String OLD_LINKED_CRATE_LINE =
+            "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zmienić";
+    private static final List<String> NEW_LINKED_CRATE_LINES = List.of(
+            "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby wybrać skrzynię z listy",
+            "<gradient:#FF6E1B:#FFAC27>Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>żeby wyczyścić");
     /** Wersja 7: nowy układ edytora skrzynki - stare i nowe domyślne sloty (oraz rozmiar). */
     private static final Map<String, Integer> OLD_CRATE_EDITOR_LAYOUT = Map.ofEntries(
             Map.entry("size", 45), Map.entry("slot-name", 10), Map.entry("slot-key", 12), Map.entry("slot-model", 13),
@@ -69,7 +79,7 @@ public class GuiConfig {
     private static final List<String> MENUS = List.of(
             "preview", "mass-open-select", "mass-open-confirm", "mass-open-animation", "main-menu",
             "key-list", "crate-list", "crate-description", "hologram-lines", "rarity-select", "reward-edit",
-            "crate-open-commands", "command-list", "reward-list", "crate-editor", "key-editor", "model-select", "animation-select", "global");
+            "crate-open-commands", "command-list", "reward-list", "crate-editor", "key-editor", "model-select", "animation-select", "key-select", "crate-select", "global");
 
     private final JavaPlugin plugin;
     private FileConfiguration config = new YamlConfiguration();
@@ -150,6 +160,23 @@ public class GuiConfig {
         if (version < 7 && menu.equals("key-editor")) {
             replaceLayout(menuConfig, OLD_KEY_EDITOR_LAYOUT, NEW_KEY_EDITOR_LAYOUT);
         }
+        // Wersja 8: klucz skrzynki i powiązana skrzynia wybierane z listy (PPM czyści powiązaną skrzynię)
+        if (version < 8 && menu.equals("crate-editor")) {
+            replaceLoreLine(menuConfig, "slot-key-lore", OLD_CRATE_KEY_LINE, List.of(NEW_CRATE_KEY_LINE));
+        }
+        if (version < 8 && menu.equals("key-editor")) {
+            replaceLoreLine(menuConfig, "slot-linked-crate-lore", OLD_LINKED_CRATE_LINE, NEW_LINKED_CRATE_LINES);
+        }
+    }
+
+    /** Zamienia jedną niezmienioną przez admina linię opisu na nowe linie. */
+    private void replaceLoreLine(YamlConfiguration menuConfig, String path, String oldLine, List<String> newLines) {
+        List<String> lore = new ArrayList<>(menuConfig.getStringList(path));
+        int index = lore.indexOf(oldLine);
+        if (index < 0) return;
+        lore.remove(index);
+        lore.addAll(index, newLines);
+        menuConfig.set(path, lore);
     }
 
     /** Podmienia układ slotów tylko, gdy admin nie zmienił żadnego z nich (inaczej przyciski mogłyby na siebie nachodzić). */

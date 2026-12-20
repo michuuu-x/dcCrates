@@ -1,5 +1,5 @@
 # Wersja pliku - nie edytuj, służy do automatycznej migracji
-version: 7
+version: 8
 
 # Edytor skrzynki. Przyciski: slot-<nazwa> (slot), -material (przedmiot), -name (nazwa), -lore (opis)
 title: "<black><bold>EDYCJA SKRZYNKI" # Tytuł (<crate_name>)
@@ -22,7 +22,7 @@ slot-key-name: "<#fcb138><bold>POWIĄZANY KLUCZ"
 slot-key-lore:
   - "<dark_gray>•</dark_gray> <white>Aktualny<dark_gray>:</dark_gray> <#fcb138><value>"
   - ""
-  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zmienić <dark_gray>(</dark_gray>ID klucza<dark_gray>)</dark_gray>"
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby wybrać klucz z listy"
 
 # Linie hologramu (<amount>)
 slot-hologram: 13

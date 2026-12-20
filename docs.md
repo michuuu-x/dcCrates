@@ -85,7 +85,7 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
   lub `COMMAND` (wykonuje z konsoli dowolną listę komend, z placeholderem `%player%`,
   np. `eco give %player% 1000`). Ikona nagrody (displayItem) służy zawsze do prezentacji
   w GUI/animacjach, niezależnie od typu.
-- Edytor GUI dla adminów: nazwa, klucz, hologram (osobne menu: dodawanie, usuwanie
+- Edytor GUI dla adminów: nazwa, klucz (wybierany z listy kluczy, `menus/key-select.yml`), hologram (osobne menu: dodawanie, usuwanie
   pojedynczych linii, czyszczenie wszystkich, przełącznik widoczności), opis skrzyni
   (osobne menu, analogiczne do hologramu), nagrody (osobna lista ze statusem walidacji;
   nową nagrodę dodajesz kliknięciem przedmiotu we własnym ekwipunku, na dole okna listy,
@@ -103,7 +103,7 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
   (lista do wyboru, PPM usuwa),
   przełącznik "wirtualny" (klucz jako licznik w bazie danych zamiast fizycznego
   przedmiotu - nie da się go zgubić ani stradować), powiązana skrzynia (informacyjne,
-  do lore/komunikatów), nazwa, lore, efekt świecenia, usuwanie (wymaga [Q]).
+  do lore/komunikatów; wybierana z listy skrzyń `menus/crate-select.yml`, PPM czyści), nazwa, lore, efekt świecenia, usuwanie (wymaga [Q]).
 - Wprowadzanie wartości tekstowych/liczbowych w edytorach przez czat: po wpisaniu wartości menu
   edytora otwiera się ponownie z nową wartością, a po anulowaniu („anuluj” / przycisk „Anuluj”)
   albo złej liczbie wraca menu, z którego padło pytanie (patrz `InputRequestService`;
@@ -240,7 +240,10 @@ automatycznie z domyślnego pliku (razem z komentarzami), istniejące wartości 
   `rarity-select`, `reward-edit`, `crate-open-commands`, `command-list`, `reward-list`,
   `crate-editor`, `key-editor`, `model-select` (lista modeli Nexo / ModelEngine do wyboru:
   przedmiot i opis pozycji, wyróżnienie wybranego, strony, powrót), `animation-select` (lista
-  animacji modelu ModelEngine: etykiety `role-*`, strony, powrót do listy modeli) (oraz `roll` -
+  animacji modelu ModelEngine: etykiety `role-*`, strony, powrót do listy modeli), `key-select`
+  i `crate-select` (wybór klucza skrzynki / powiązanej skrzyni: ikoną jest prawdziwy przedmiot
+  klucza / blok skrzyni, `entry-name` i opis z `<id>` i `<name>`, wyróżnienie wybranego,
+  strony, powrót) (oraz `roll` -
   opis niżej). Stary wspólny `gui.yml` jest przy
   pierwszym starcie rozdzielany na te pliki z zachowaniem zmian i zmieniany na `gui.yml.old`.
   Każde menu edytora (listy skrzynek i kluczy, edytory, nagrody, hologram, opis, komendy,

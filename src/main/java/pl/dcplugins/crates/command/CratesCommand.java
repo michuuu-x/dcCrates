@@ -189,7 +189,7 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
 
     private void openEditor(Player player, Crate crate) {
         CrateEditorGui editor = new CrateEditorGui(guiConfig, messages, inputService, crateService, configManager,
-                hologramManager, crateModelManager, raritiesConfig, presentationService, keys, crate,
+                hologramManager, crateModelManager, raritiesConfig, presentationService, keys, keyService, crate,
                 () -> openListForPlayer(player));
         player.openInventory(editor.getInventory());
     }
@@ -301,7 +301,7 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
     }
 
     private void openKeyEditor(Player player, CrateKey key) {
-        KeyEditorGui editor = new KeyEditorGui(guiConfig, messages, inputService, keyService, key,
+        KeyEditorGui editor = new KeyEditorGui(guiConfig, messages, inputService, keyService, crateService, key,
                 () -> openKeyListForPlayer(player));
         player.openInventory(editor.getInventory());
     }
@@ -447,7 +447,7 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
             messages.send(sender, "general.unknown-key", placeholders);
             return;
         }
-        KeyEditorGui editor = new KeyEditorGui(guiConfig, messages, inputService, keyService, key,
+        KeyEditorGui editor = new KeyEditorGui(guiConfig, messages, inputService, keyService, crateService, key,
                 () -> openKeyListForPlayer(player));
         player.openInventory(editor.getInventory());
     }
