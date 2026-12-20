@@ -35,6 +35,9 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
   stawiana w załadowanych chunkach co `nexo-model.check-interval-ticks`, także gdy Nexo wczyta
   przedmioty po starcie). Żeby ukryć sam blok, ustaw skrzynce materiał bloku `BARRIER` - klik w blok
   dalej otwiera skrzynkę. W `crates/<id>.yml` zapisane jako `nexo-model-id` i `nexo-model-yaw`.
+  Skrót: kliknięcie przedmiotu Nexo, który nie jest blokiem (np. mebla), przy wyborze „Materiał
+  bloku” ustawia go jako model Nexo skrzynki, a materiał bloku zmienia na `nexo-model.hidden-block`
+  (domyślnie `BARRIER`).
 - **Animacje modelu per skrzynka** - SHIFT + PPM na modelu w liście modeli otwiera listę jego
   animacji (menu `menus/animation-select.yml`). Klik ustawia animację bezczynności, prawy klik -
   animację otwarcia (wybiera też ten model, jeśli był inny); SHIFT + LPM na animacji używanej
@@ -252,7 +255,8 @@ automatycznie z domyślnego pliku (razem z komentarzami), istniejące wartości 
   - `nexo-model` - modele Nexo na skrzynkach: `enabled`, `offset.x/y/z` (od środka spodu bloku,
     domyślnie `y: 0.5`), `scale`, `display-transform` (domyślnie `NONE` jak meble Nexo;
     `FIXED`, `HEAD`, `GROUND`, `GUI`...; przy `FIXED` modele mebli zwykle leżą),
-    `view-range`, `check-interval-ticks`, `yaw-step`.
+    `view-range`, `check-interval-ticks`, `yaw-step`, `hidden-block` (materiał bloku ustawiany, gdy
+    w „Materiał bloku” kliknięto przedmiot Nexo).
   - `modelengine` - modele ModelEngine na skrzynkach: `enabled`, `offset.x/y/z` (od środka
     spodu bloku), `idle-animation` i `open-animation` (`""` = bez animacji), `animation-speed`,
     `lerp-in`/`lerp-out` (płynne wejście/wyjście w sekundach), `render-radius` (w blokach),
@@ -300,8 +304,9 @@ automatycznie z domyślnego pliku (razem z komentarzami), istniejące wartości 
   `nexo-items: true` (domyślnie): przedmioty Nexo (np. klucze z `material: nexo:<id>`) mają w oknie
   ROLL własną teksturę zamiast ikony materiału. Tekstura jest czytana z plików Nexo przy budowaniu
   paczki: `Pack.texture`, pierwsza z `Pack.textures` albo `layer0` modelu z `Pack.model`
-  (`plugins/Nexo/items/**.yml` i `plugins/Nexo/pack/assets/`). Modele 3D bez `layer0` zostają
-  z ikoną materiału. Po dodaniu przedmiotu w Nexo: `/crates reload` i nowa paczka dla graczy.
+  (`plugins/Nexo/items/**.yml` i `plugins/Nexo/pack/assets/`). Modele 3D bez `layer0` (np. z
+  Blockbench) są renderowane do ikony 3D z modelu w paczce Nexo, w ujęciu z `display.gui` (jak w
+  ekwipunku), także z obróconymi elementami. Po dodaniu przedmiotu w Nexo: `/crates reload` i nowa paczka dla graczy.
 - `command-settings.yml` - nazwa, opis i aliasy komendy `/crates` (wcześniej sekcja
   `command` w `config.yml`, przenoszona automatycznie) oraz dodatkowe aliasy każdej
   podkomendy (`subcommands`) i akcji `/crates key ...` (`key-subcommands`).

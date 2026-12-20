@@ -64,6 +64,11 @@ public class CrateNexoModelManager {
         return nexo.item(id);
     }
 
+    /** ID przedmiotu Nexo albo {@code null} (zwykły przedmiot lub brak Nexo). */
+    public String idOf(ItemStack item) {
+        return nexo.idOf(item);
+    }
+
     public NexoModelSettings settings() {
         return settings != null ? settings : configManager.getNexoModelSettings();
     }

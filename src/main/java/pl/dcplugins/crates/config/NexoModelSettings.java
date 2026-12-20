@@ -1,5 +1,6 @@
 package pl.dcplugins.crates.config;
 
+import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.MemoryConfiguration;
 import org.bukkit.entity.ItemDisplay;
@@ -17,6 +18,7 @@ import java.util.Locale;
  * @param viewRange          mnożnik zasięgu widzenia encji (1.0 = ok. 64 bloki)
  * @param checkIntervalTicks co ile ticków modele są stawiane w załadowanych chunkach
  * @param yawStep            o ile stopni SHIFT + klik w edytorze obraca model
+ * @param hiddenBlock        blok skrzynki ustawiany, gdy jako "Materiał bloku" wybrano przedmiot Nexo
  */
 public record NexoModelSettings(
         boolean enabled,
@@ -25,7 +27,8 @@ public record NexoModelSettings(
         ItemDisplay.ItemDisplayTransform transform,
         float viewRange,
         int checkIntervalTicks,
-        int yawStep
+        int yawStep,
+        Material hiddenBlock
 ) {
 
     public static NexoModelSettings from(ConfigurationSection section) {
@@ -37,8 +40,14 @@ public record NexoModelSettings(
                 transform(s.getString("display-transform", "NONE")),
                 (float) Math.max(0.01, s.getDouble("view-range", 1.0)),
                 Math.max(1, s.getInt("check-interval-ticks", 20)),
-                Math.max(1, s.getInt("yaw-step", 90))
+                Math.max(1, s.getInt("yaw-step", 90)),
+                hiddenBlock(s.getString("hidden-block", "BARRIER"))
         );
+    }
+
+    private static Material hiddenBlock(String raw) {
+        Material material = Material.matchMaterial(raw.trim());
+        return material != null && material.isBlock() ? material : Material.BARRIER;
     }
 
     private static ItemDisplay.ItemDisplayTransform transform(String raw) {

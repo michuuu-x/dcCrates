@@ -137,6 +137,8 @@ nexo-model:
   view-range: 1.0 # Zasięg widzenia modelu (1.0 = ok. 64 bloki)
   check-interval-ticks: 20 # Co ile ticków modele są stawiane w załadowanych chunkach
   yaw-step: 90 # O ile stopni SHIFT + klik w edytorze obraca model
+  # Blok skrzynki ustawiany, gdy w "Materiał bloku" klikniesz przedmiot Nexo (mebel) - model zastępuje blok
+  hidden-block: BARRIER
 
 # Efekty wokół bloków skrzynek. Włącza się je per skrzynka w edytorze (przycisk "Efekty skrzyni")
 effects:

@@ -42,7 +42,7 @@ public class NexoHook {
         }
     }
 
-    /** Id przedmiotu Nexo (bez prefiksu) albo {@code null} (zwykły przedmiot lub brak Nexo). */
+    /** ID przedmiotu Nexo (bez prefiksu) albo {@code null} (zwykły przedmiot lub brak Nexo). */
     public @Nullable String idOf(@Nullable ItemStack item) {
         if (item == null || item.isEmpty() || !available()) return null;
         try {

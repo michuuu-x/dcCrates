@@ -4,7 +4,16 @@ Wszystkie znaczące zmiany w tym projekcie będą dokumentowane w tym pliku.
 
 ## [Unreleased]
 
-Ukończone zadania od ostatniej wersji: 2/3
+Ukończone zadania od ostatniej wersji: 1/3
+
+### fix (ikony modeli 3D Nexo w oknie ROLL)
+- Przedmioty Nexo z modelem 3D (np. z Blockbench, tekstury pod kluczami `"0"`, `"1"` zamiast `layer0`) były w oknie ROLL pomijane i pokazywały ikonę materiału (np. papieru). Teraz ikona jest renderowana z modelu w paczce Nexo (`plugins/Nexo/pack/assets`), z obróconymi elementami i ujęciem z `display.gui` - tak jak w ekwipunku, w małej i dużej wersji. Ten sam model = jeden znak w paczce.
+
+### build
+- **Wersja `0.1.0-b20`** (3 ukończone zadania od `0.1.0-b19`). Jar: `build/libs/dcCrates-0.1.0-b20.jar`.
+
+### feat (przedmiot Nexo jako materiał bloku)
+- Przedmiot Nexo, który nie jest blokiem (np. mebel na papierze), kliknięty przy wyborze „Materiał bloku” w edytorze skrzynki nie jest już odrzucany komunikatem „Ten przedmiot nie jest blokiem”. Zostaje modelem Nexo skrzynki, a materiał bloku zmienia się na nowy klucz `nexo-model.hidden-block` w `config.yml` (domyślnie `BARRIER`). Nowy komunikat `editor.block-material-nexo-model`.
 
 ### fix (model Nexo leżał na skrzynce)
 - Model Nexo na skrzynce był rysowany w trybie `FIXED` (jak w ramce), przez co modele mebli Nexo (z obrotem `display.fixed` pod ramkę na podłodze) leżały na plecach. Domyślny `nexo-model.display-transform` to teraz `NONE` - tak samo jak meble Nexo. Migracja `config.yml` do wersji 6 zamienia `FIXED` na `NONE`.

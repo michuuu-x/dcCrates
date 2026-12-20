@@ -165,16 +165,20 @@ public class ResourcePackService {
         String namespace = input.settings().namespace();
         DialogAtlas dialog = DialogAtlas.build(namespace, RollCanvas.textureSpecs(loader(), input.scale(), input.opacityTop(), input.opacityBottom()));
         IconAtlas icons = IconAtlas.build(namespace, input.texture(), input.blockModelDetail(), loader(), input.scale(),
-                input.nexoItems() ? nexoIcons() : Map.of());
+                input.nexoItems() ? nexoIcons() : Map.of(), input.nexoItems() ? nexoTextures.assetsFolder() : null);
         return new RollCanvas.Atlases(dialog, icons, input.scale());
     }
 
-    /** Tekstury przedmiotów Nexo z plików Nexo, pod kluczem {@link pl.dcplugins.crates.gui.RollView#nexoIconKey}. */
+    /**
+     * Ikony przedmiotów Nexo z plików Nexo (płaskie tekstury i modele 3D), pod kluczem
+     * {@link pl.dcplugins.crates.gui.RollView#nexoIconKey}.
+     */
     private Map<String, IconAtlas.ExtraIcon> nexoIcons() {
         try {
             Map<String, IconAtlas.ExtraIcon> icons = new LinkedHashMap<>();
-            nexoTextures.read().forEach((id, texture) ->
-                    icons.put(RollView.nexoIconKey(id), new IconAtlas.ExtraIcon(texture.key(), texture.image())));
+            nexoTextures.read().forEach((id, texture) -> icons.put(RollView.nexoIconKey(id), texture.model()
+                    ? IconAtlas.ExtraIcon.model(texture.key())
+                    : new IconAtlas.ExtraIcon(texture.key(), texture.image())));
             logger.debug("Ikony przedmiotów Nexo w paczce: " + icons.size());
             return icons;
         } catch (IOException | RuntimeException e) {

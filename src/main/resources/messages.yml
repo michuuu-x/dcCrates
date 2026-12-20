@@ -253,6 +253,8 @@ editor:
     message: "<yellow>Kliknij blok w swoim ekwipunku <dark_gray>(</dark_gray>na dole okna<dark_gray>)</dark_gray>, aby ustawić go jako blok skrzynki."
   block-material-not-block: # Wybrany przedmiot nie jest blokiem
     message: "<error-prefix><yellow>Ten przedmiot nie jest blokiem. Wybierz blok, który da się postawić."
+  block-material-nexo-model: # W "Materiał bloku" kliknięto przedmiot Nexo - został modelem skrzynki
+    message: "<yellow>Ustawiono model Nexo skrzynki<dark_gray>,</dark_gray> a blok skrzynki został ukryty."
   preview-only: # Klik w podglądzie edytora
     message: "<yellow>To tylko podgląd. W prawdziwej skrzyni użyj klucza."
   pick-reward-item: # Klik w "Dodaj nagrodę" - podpowiedź, jak dodać nagrodę

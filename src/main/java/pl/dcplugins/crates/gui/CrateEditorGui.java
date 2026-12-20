@@ -145,9 +145,21 @@ public class CrateEditorGui extends AbstractCrateGui {
         render();
     }
 
-    /** Materiał bloku skrzynki z klikniętego przedmiotu w ekwipunku; musi to być blok, który da się postawić. */
+    /**
+     * Materiał bloku skrzynki z klikniętego przedmiotu w ekwipunku; musi to być blok, który da się postawić.
+     * Przedmiot Nexo, który nie jest blokiem (np. mebel), zostaje modelem Nexo skrzynki, a blok jest ukrywany.
+     */
     private void pickBlockMaterial(Player player, @Nullable ItemStack clicked) {
         if (clicked == null || clicked.getType().isAir()) return;
+        String nexoId = clicked.getType().isBlock() ? null : nexoModelManager.idOf(clicked);
+        if (nexoId != null) {
+            pickingBlockMaterial = false;
+            crate.setBlockMaterial(nexoModelManager.settings().hiddenBlock());
+            crate.setNexoModelId(nexoId);
+            nexoModelChanged("editor.block-material-nexo-model", player);
+            render();
+            return;
+        }
         if (!clicked.getType().isBlock()) {
             messages.send(player, "editor.block-material-not-block");
             return;

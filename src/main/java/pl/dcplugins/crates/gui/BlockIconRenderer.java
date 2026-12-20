@@ -11,10 +11,14 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.Reader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -25,12 +29,17 @@ import java.util.Map;
  * <p>
  * Przedmioty bez prostego modelu z prostopadłościanami (płaskie ikony, modele specjalne jak skrzynia, elementy
  * obrócone) dają {@code null} - wtedy zostaje płaska tekstura.
+ * <p>
+ * Z folderem {@code assets} paczki (np. Nexo) rysuje też własne modele z dowolnej przestrzeni nazw
+ * ({@link #renderModel}), razem z obróconymi elementami; pliki z paczki mają pierwszeństwo przed wbudowanymi.
  */
 final class BlockIconRenderer {
 
     static final String MODEL_ROOT = "vanilla-models/";
 
     private static final String NAMESPACE = "minecraft:";
+    private static final float[] NO_ROTATION = {0, 0, 0};
+    private static final float[] NO_SCALE = {1, 1, 1};
     private static final String GRASS_COLORMAP = "colormap/grass.png";
     private static final int MAX_PARENTS = 16;
     private static final int MAX_TEXTURE_REFERENCES = 8;
@@ -52,24 +61,45 @@ final class BlockIconRenderer {
     }
 
     private final ClassLoader loader;
+    private final @Nullable Path assets;
     private final Map<String, Model> models = new HashMap<>();
     private final Map<String, BufferedImage> textures = new HashMap<>();
     private final Map<String, Boolean> missingTextures = new HashMap<>();
 
     BlockIconRenderer(ClassLoader loader) {
+        this(loader, null);
+    }
+
+    /** @param assets folder {@code assets} paczki z własnymi modelami i teksturami albo {@code null} */
+    BlockIconRenderer(ClassLoader loader, @Nullable Path assets) {
         this.loader = loader;
+        this.assets = assets != null ? assets.toAbsolutePath().normalize() : null;
     }
 
     /** Ikona 3D przedmiotu o nazwie {@code item} (np. {@code grass_block}) albo {@code null}. */
     @Nullable BufferedImage render(String item, int size) {
         try {
-            JsonObject definition = readJson("items/" + item + ".json");
+            JsonObject definition = readJson(NAMESPACE + item, "items");
             if (definition == null || !definition.has("model")) return null;
             JsonObject itemModel = definition.getAsJsonObject("model");
             if (!"minecraft:model".equals(string(itemModel, "type"))) return null;
             Model model = model(string(itemModel, "model"));
             if (model == null || model.elements() == null || model.elements().isEmpty()) return null;
-            return draw(model, tints(itemModel), size);
+            return draw(model, tints(itemModel), size, false);
+        } catch (RuntimeException | IOException e) {
+            return null;
+        }
+    }
+
+    /**
+     * Ikona 3D własnego modelu (np. {@code serwer:crates/crate_lvl1}) z obróconymi elementami; model bez
+     * {@code display.gui} jest rysowany bez obrotu, jak w ekwipunku. {@code null}, gdy nie ma czego narysować.
+     */
+    @Nullable BufferedImage renderModel(String modelId, int size) {
+        try {
+            Model model = model(modelId);
+            if (model == null || model.elements() == null || model.elements().isEmpty()) return null;
+            return draw(model, List.of(), size, true);
         } catch (RuntimeException | IOException e) {
             return null;
         }
@@ -77,10 +107,10 @@ final class BlockIconRenderer {
 
     // ------------------------------------------------------------------ rysowanie
 
-    private @Nullable BufferedImage draw(Model model, List<Integer> tints, int size) throws IOException {
-        float[] rotation = vector(model.gui(), "rotation", DEFAULT_ROTATION);
+    private @Nullable BufferedImage draw(Model model, List<Integer> tints, int size, boolean custom) throws IOException {
+        float[] rotation = vector(model.gui(), "rotation", custom ? NO_ROTATION : DEFAULT_ROTATION);
         float[] translation = vector(model.gui(), "translation", new float[3]);
-        float[] scale = vector(model.gui(), "scale", DEFAULT_SCALE);
+        float[] scale = vector(model.gui(), "scale", custom ? NO_SCALE : DEFAULT_SCALE);
 
         int[] color = new int[size * size];
         float[] depth = new float[size * size];
@@ -89,7 +119,9 @@ final class BlockIconRenderer {
 
         for (JsonElement entry : model.elements()) {
             JsonObject element = entry.getAsJsonObject();
-            if (element.has("rotation") && angle(element.getAsJsonObject("rotation")) != 0) return null;
+            JsonObject elementRotation = element.has("rotation") ? element.getAsJsonObject("rotation") : null;
+            boolean rotated = elementRotation != null && angle(elementRotation) != 0;
+            if (rotated && !custom) return null;
             float[] from = vector(element, "from", null);
             float[] to = vector(element, "to", null);
             if (from == null || to == null || !element.has("faces")) continue;
@@ -99,6 +131,7 @@ final class BlockIconRenderer {
                 JsonObject faceJson = faces.getAsJsonObject(direction);
                 Face face = face(direction, from, to);
                 if (face == null) continue;
+                if (rotated) face = rotateFace(face, elementRotation);
                 BufferedImage texture = texture(model, string(faceJson, "texture"));
                 if (texture == null) continue;
                 float[] uv = faceJson.has("uv") ? vector(faceJson, "uv", null) : defaultUv(direction, from, to);
@@ -201,6 +234,51 @@ final class BlockIconRenderer {
         };
     }
 
+    /** Ściana obróconego elementu ({@code rotation}: oś, kąt, środek obrotu, opcjonalne {@code rescale}). */
+    private static Face rotateFace(Face face, JsonObject rotation) {
+        String axis = rotation.has("axis") ? rotation.get("axis").getAsString() : "y";
+        float angle = angle(rotation);
+        float[] origin = vector(rotation, "origin", new float[]{8, 8, 8});
+        boolean rescale = rotation.has("rescale") && rotation.get("rescale").getAsBoolean();
+        float stretch = rescale ? (float) (1 / Math.cos(Math.toRadians(angle))) : 1f;
+        float[] start = rotatePoint(face.origin(), axis, angle, origin, stretch);
+        float[] endU = rotatePoint(add(face.origin(), face.u()), axis, angle, origin, stretch);
+        float[] endV = rotatePoint(add(face.origin(), face.v()), axis, angle, origin, stretch);
+        float[] normal = rotatePoint(face.normal(), axis, angle, new float[3], 1f);
+        return new Face(start, subtract(endU, start), subtract(endV, start), normal);
+    }
+
+    /** Obrót punktu wokół {@code origin} o {@code degrees} na osi x/y/z (prawoskrętnie, jak w Minecrafcie). */
+    private static float[] rotatePoint(float[] point, String axis, float degrees, float[] origin, float stretch) {
+        double x = point[0] - origin[0], y = point[1] - origin[1], z = point[2] - origin[2];
+        double sin = Math.sin(Math.toRadians(degrees)), cos = Math.cos(Math.toRadians(degrees));
+        double rx, ry, rz;
+        switch (axis) {
+            case "x" -> {
+                y *= stretch;
+                z *= stretch;
+                rx = x;
+                ry = y * cos - z * sin;
+                rz = y * sin + z * cos;
+            }
+            case "z" -> {
+                x *= stretch;
+                y *= stretch;
+                rx = x * cos - y * sin;
+                ry = x * sin + y * cos;
+                rz = z;
+            }
+            default -> {
+                x *= stretch;
+                z *= stretch;
+                rx = x * cos + z * sin;
+                ry = y;
+                rz = -x * sin + z * cos;
+            }
+        }
+        return new float[]{(float) rx + origin[0], (float) ry + origin[1], (float) rz + origin[2]};
+    }
+
     /** Domyślne UV ściany bez "uv" - jak w Minecrafcie, z położenia prostopadłościanu. */
     private static float[] defaultUv(String direction, float[] f, float[] t) {
         return switch (direction) {
@@ -255,6 +333,10 @@ final class BlockIconRenderer {
         return new float[]{a[0] + b[0], a[1] + b[1], a[2] + b[2]};
     }
 
+    private static float[] subtract(float[] a, float[] b) {
+        return new float[]{a[0] - b[0], a[1] - b[1], a[2] - b[2]};
+    }
+
     // ------------------------------------------------------------------ barwienie
 
     /** Kolory barwienia z definicji przedmiotu ({@code tints}), w kolejności {@code tintindex}. */
@@ -294,8 +376,7 @@ final class BlockIconRenderer {
     /** Model z rodzicami: tekstury łączone (bliższe wygrywają), prostopadłościany i display.gui z najbliższego. */
     private @Nullable Model model(@Nullable String id) throws IOException {
         if (id == null) return null;
-        String path = strip(id);
-        if (path == null) return null;
+        String path = resourceId(id);
         if (models.containsKey(path)) return models.get(path);
 
         Map<String, String> textureMap = new HashMap<>();
@@ -303,7 +384,7 @@ final class BlockIconRenderer {
         JsonObject gui = null;
         String current = path;
         for (int depth = 0; current != null && depth < MAX_PARENTS; depth++) {
-            JsonObject json = readJson("models/" + current + ".json");
+            JsonObject json = readJson(current, "models");
             if (json == null) break;
             if (json.has("textures")) {
                 JsonObject map = json.getAsJsonObject("textures");
@@ -316,7 +397,7 @@ final class BlockIconRenderer {
             if (gui == null && json.has("display") && json.getAsJsonObject("display").has("gui")) {
                 gui = json.getAsJsonObject("display").getAsJsonObject("gui");
             }
-            current = json.has("parent") ? strip(json.get("parent").getAsString()) : null;
+            current = json.has("parent") ? resourceId(json.get("parent").getAsString()) : null;
         }
         Model model = new Model(textureMap, elements, gui);
         models.put(path, model);
@@ -330,33 +411,57 @@ final class BlockIconRenderer {
             value = model.textures().get(value.substring(1));
         }
         if (value == null || value.startsWith("#")) return null;
-        String path = strip(value);
-        if (path == null) return null;
-        if (missingTextures.containsKey(path)) return null;
-        BufferedImage image = textures.get(path);
+        String id = resourceId(value);
+        if (missingTextures.containsKey(id)) return null;
+        BufferedImage image = textures.get(id);
         if (image == null) {
-            image = image(path + ".png");
+            image = textureImage(id);
             if (image == null) {
-                missingTextures.put(path, true);
+                missingTextures.put(id, true);
                 return null;
             }
-            textures.put(path, image);
+            textures.put(id, image);
         }
         return image;
+    }
+
+    /** Tekstura {@code namespace:ścieżka}: najpierw z paczki, dla {@code minecraft:} też z wbudowanych. */
+    private @Nullable BufferedImage textureImage(String id) throws IOException {
+        Path file = assetFile(id, "textures", ".png");
+        if (file != null) {
+            try (InputStream in = Files.newInputStream(file)) {
+                BufferedImage image = argb(ImageIO.read(in));
+                if (image != null) return image;
+            }
+        }
+        return id.startsWith(NAMESPACE) ? image(id.substring(NAMESPACE.length()) + ".png") : null;
     }
 
     private @Nullable BufferedImage image(String path) throws IOException {
         try (InputStream in = loader.getResourceAsStream(IconAtlas.RESOURCE_ROOT + path)) {
             if (in == null) return null;
-            BufferedImage source = ImageIO.read(in);
-            if (source == null) return null;
-            BufferedImage image = new BufferedImage(source.getWidth(), source.getHeight(), BufferedImage.TYPE_INT_ARGB);
-            image.getGraphics().drawImage(source, 0, 0, null);
-            return image;
+            return argb(ImageIO.read(in));
         }
     }
 
-    private @Nullable JsonObject readJson(String path) throws IOException {
+    private static @Nullable BufferedImage argb(@Nullable BufferedImage source) {
+        if (source == null) return null;
+        BufferedImage image = new BufferedImage(source.getWidth(), source.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        image.getGraphics().drawImage(source, 0, 0, null);
+        return image;
+    }
+
+    /** Plik JSON {@code namespace:ścieżka} z folderu {@code folder}: najpierw z paczki, potem wbudowany. */
+    private @Nullable JsonObject readJson(String id, String folder) throws IOException {
+        Path file = assetFile(id, folder, ".json");
+        if (file != null) {
+            try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+                JsonElement json = JsonParser.parseReader(reader);
+                return json.isJsonObject() ? json.getAsJsonObject() : null;
+            }
+        }
+        if (!id.startsWith(NAMESPACE)) return null;
+        String path = folder + "/" + id.substring(NAMESPACE.length()) + ".json";
         try (InputStream in = loader.getResourceAsStream(MODEL_ROOT + path)) {
             if (in == null) return null;
             JsonElement json = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8));
@@ -364,10 +469,20 @@ final class BlockIconRenderer {
         }
     }
 
-    /** {@code minecraft:block/stone} albo {@code block/stone} -> {@code block/stone}; inne przestrzenie nazw: null. */
-    private static @Nullable String strip(String id) {
-        if (id.startsWith(NAMESPACE)) return id.substring(NAMESPACE.length());
-        return id.contains(":") ? null : id;
+    /** Plik zasobu w paczce albo {@code null} (brak paczki, pliku lub ścieżka wychodząca poza paczkę). */
+    private @Nullable Path assetFile(String id, String folder, String extension) {
+        if (assets == null) return null;
+        int colon = id.indexOf(':');
+        Path file = assets.resolve(id.substring(0, colon)).resolve(folder)
+                .resolve(id.substring(colon + 1) + extension).normalize();
+        return file.startsWith(assets) && Files.isRegularFile(file) ? file : null;
+    }
+
+    /** {@code block/stone} -> {@code minecraft:block/stone}; małe litery, bez {@code .png}. */
+    private static String resourceId(String raw) {
+        String id = raw.trim().replace('\\', '/').toLowerCase(Locale.ROOT);
+        if (id.endsWith(".png")) id = id.substring(0, id.length() - ".png".length());
+        return id.contains(":") ? id : NAMESPACE + id;
     }
 
     private static @Nullable String string(@Nullable JsonObject json, String key) {

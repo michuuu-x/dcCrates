@@ -11,6 +11,7 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -42,6 +43,7 @@ public final class IconAtlas {
     private static final String BIG_ICON_FOLDER = "big/";
     /** Ikony spoza Minecrafta (przedmioty Nexo): {@code font/icons/extra/<namespace>/<ścieżka>.png}. */
     private static final String EXTRA_ICON_FOLDER = "extra/";
+    private static final String EXTRA_MODEL_FOLDER = "extra-model/";
     public static final String ASCII_FILE = "font/count/ascii.png";
 
     private static final String ASCII_RESOURCE = "font/ascii.png";
@@ -82,9 +84,14 @@ public final class IconAtlas {
 
     /**
      * Ikona spoza tekstur Minecrafta: {@code texture} = klucz tekstury (przedmioty z tą samą teksturą dzielą
-     * jeden znak), {@code image} = obraz (kwadrat dowolnej rozdzielczości).
+     * jeden znak), {@code image} = obraz (kwadrat dowolnej rozdzielczości). Bez obrazu {@code texture} to ID
+     * modelu 3D z paczki ({@code modelAssets} w {@link #build}), rysowanego jak ikona bloku.
      */
-    public record ExtraIcon(String texture, BufferedImage image) {
+    public record ExtraIcon(String texture, @Nullable BufferedImage image) {
+
+        public static ExtraIcon model(String modelId) {
+            return new ExtraIcon(modelId, null);
+        }
     }
 
     private final String namespace;
@@ -116,9 +123,11 @@ public final class IconAtlas {
      * @param blockModelDetail bloki jako ikony 3D z modeli Minecrafta (jak w ekwipunku): pikseli obrazu na piksel
      *                         GUI; 0 = płaskie tekstury
      * @param scale       powiększenie okna: ikony i cyfry w czcionkach są {@code scale} razy większe
+     * @param modelAssets folder {@code assets} paczki z modelami 3D ikon dodatkowych (np. Nexo) albo {@code null}
      */
     public static IconAtlas build(String namespace, Function<Material, String> texturePath, int blockModelDetail,
-                                  ClassLoader loader, int scale, Map<String, ExtraIcon> extraIcons) throws IOException {
+                                  ClassLoader loader, int scale, Map<String, ExtraIcon> extraIcons,
+                                  @Nullable Path modelAssets) throws IOException {
         Map<Material, Glyph> byMaterial = new EnumMap<>(Material.class);
         Map<String, Glyph> byPath = new LinkedHashMap<>();
         Map<String, Glyph> byKey = new HashMap<>();
@@ -159,19 +168,38 @@ public final class IconAtlas {
             }
             if (glyph != null) byMaterial.put(material, glyph);
         }
-        // Ikony spoza Minecrafta (np. przedmioty Nexo); ta sama tekstura = jeden znak
+        // Ikony spoza Minecrafta (np. przedmioty Nexo); ta sama tekstura / ten sam model = jeden znak
+        BlockIconRenderer modelRenderer = modelAssets != null ? new BlockIconRenderer(loader, modelAssets) : null;
+        int modelDetail = Math.max(1, blockModelDetail);
         for (Map.Entry<String, ExtraIcon> entry : extraIcons.entrySet()) {
-            String path = EXTRA_ICON_FOLDER + safePath(entry.getValue().texture());
+            ExtraIcon icon = entry.getValue();
+            String path = (icon.image() != null ? EXTRA_ICON_FOLDER : EXTRA_MODEL_FOLDER) + safePath(icon.texture());
             Glyph glyph = byPath.get(path);
-            if (glyph == null) {
-                glyph = new Glyph(path, codepoint++, Image.of(entry.getValue().image()), null);
+            if (glyph == null && !missing.contains(path)) {
+                glyph = extraGlyph(icon, path, codepoint, modelRenderer, scale * modelDetail);
+                if (glyph == null) {
+                    missing.add(path);
+                    continue;
+                }
+                codepoint++;
                 byPath.put(path, glyph);
             }
-            byKey.put(entry.getKey(), glyph);
+            if (glyph != null) byKey.put(entry.getKey(), glyph);
         }
         return new IconAtlas(namespace, scale, Collections.unmodifiableMap(byMaterial),
                 Collections.unmodifiableMap(byPath), Collections.unmodifiableMap(byKey),
                 loadImage(loader, ASCII_RESOURCE));
+    }
+
+    /** Znak ikony dodatkowej: gotowy obraz albo model 3D (mała i duża wersja); {@code null}, gdy model się nie narysował. */
+    private static @Nullable Glyph extraGlyph(ExtraIcon icon, String path, int codepoint,
+                                              @Nullable BlockIconRenderer renderer, int pixelsPerGuiPixel) throws IOException {
+        if (icon.image() != null) return new Glyph(path, codepoint, Image.of(icon.image()), null);
+        if (renderer == null) return null;
+        BufferedImage model = renderer.renderModel(icon.texture(), RollLayout.ICON * pixelsPerGuiPixel);
+        if (model == null) return null;
+        BufferedImage bigModel = renderer.renderModel(icon.texture(), RollLayout.BIG_ICON * pixelsPerGuiPixel);
+        return new Glyph(path, codepoint, Image.of(model), bigModel != null ? Image.of(bigModel) : null);
     }
 
     /** Ścieżka pliku w paczce: tylko znaki dozwolone w ścieżkach zasobów Minecrafta. */

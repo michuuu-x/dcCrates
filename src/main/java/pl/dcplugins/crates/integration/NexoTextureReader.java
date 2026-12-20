@@ -28,13 +28,20 @@ import java.util.stream.Stream;
  * się włączy i wczyta przedmioty.
  * <p>
  * Tekstura przedmiotu to {@code Pack.texture}, pierwsza z {@code Pack.textures} (lista albo {@code layer0})
- * albo {@code layer0} modelu z {@code Pack.model}. Przedmioty z modelem 3D bez {@code layer0} są pomijane
- * (zostaje ikona materiału).
+ * albo {@code layer0} modelu z {@code Pack.model}. Przedmiot z modelem 3D (bez {@code layer0}, np. z Blockbench)
+ * dostaje sam klucz modelu - ikonę rysuje się z modelu ({@link #assetsFolder()}).
  */
 public class NexoTextureReader {
 
-    /** Tekstura przedmiotu: klucz {@code namespace:ścieżka} (wspólny dla przedmiotów z tą samą teksturą) i obraz. */
-    public record Texture(String key, BufferedImage image) {
+    /**
+     * Ikona przedmiotu: klucz {@code namespace:ścieżka} (wspólny dla przedmiotów z tą samą teksturą / modelem)
+     * i obraz tekstury; {@code image == null} - {@code key} to model 3D do narysowania.
+     */
+    public record Texture(String key, @Nullable BufferedImage image) {
+
+        public boolean model() {
+            return image == null;
+        }
     }
 
     private static final String ITEMS_FOLDER = "items";
@@ -50,7 +57,12 @@ public class NexoTextureReader {
         this.nexoFolder = pluginsFolder.toPath().resolve(NexoHook.PLUGIN_NAME);
     }
 
-    /** Id przedmiotu Nexo (małymi literami) → tekstura; pusta mapa bez folderu Nexo. */
+    /** Folder {@code assets} paczki Nexo (modele i tekstury). */
+    public Path assetsFolder() {
+        return nexoFolder.resolve(ASSETS_FOLDER);
+    }
+
+    /** ID przedmiotu Nexo (małymi literami) → ikona; pusta mapa bez folderu Nexo. */
     public Map<String, Texture> read() throws IOException {
         Path items = nexoFolder.resolve(ITEMS_FOLDER);
         if (!Files.isDirectory(items)) return Map.of();
@@ -66,9 +78,16 @@ public class NexoTextureReader {
                 ConfigurationSection pack = config.getConfigurationSection(id + ".Pack");
                 if (pack == null) continue;
                 String key = textureKey(pack);
-                if (key == null) continue;
-                BufferedImage image = loaded.computeIfAbsent(key, this::loadTexture);
-                if (image != null) result.put(id.toLowerCase(Locale.ROOT), new Texture(key, image));
+                if (key != null) {
+                    BufferedImage image = loaded.computeIfAbsent(key, this::loadTexture);
+                    if (image != null) result.put(id.toLowerCase(Locale.ROOT), new Texture(key, image));
+                    continue;
+                }
+                // Model 3D bez layer0 - ikona rysowana z modelu
+                String model = pack.getString("model");
+                if (model != null && !model.isBlank() && Files.isRegularFile(assetFile(normalize(model), "models", ".json"))) {
+                    result.put(id.toLowerCase(Locale.ROOT), new Texture(normalize(model), null));
+                }
             }
         }
         return result;
