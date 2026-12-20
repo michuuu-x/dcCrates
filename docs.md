@@ -25,8 +25,9 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
   same po `/meg reload` i `/crates reload`; w `crates.yml` zapisane jako `model-id` i `model-yaw`.
 - **Animacje modelu per skrzynka** - SHIFT + PPM na modelu w liście modeli otwiera listę jego
   animacji (menu `menus/animation-select.yml`). Klik ustawia animację bezczynności, prawy klik -
-  animację otwarcia (wybiera też ten model, jeśli był inny); ponowne kliknięcie ustawionej
-  animacji wraca do `modelengine.idle-animation` / `open-animation` z `config.yml`. Animacje
+  animację otwarcia (wybiera też ten model, jeśli był inny); SHIFT + LPM na wybranej animacji
+  czyści jej wybór (bezczynność i/lub otwarcie) i wraca do `modelengine.idle-animation` /
+  `open-animation` z `config.yml`. Animacje
   używane przez skrzynkę świecą i mają opis „Używana jako”. Zapis w `crates.yml` jako
   `model-idle-animation` i `model-open-animation` (brak = z `config.yml`). Zmiana albo usunięcie
   modelu kasuje animacje wybrane dla poprzedniego. Przycisk modelu w edytorze pokazuje obie

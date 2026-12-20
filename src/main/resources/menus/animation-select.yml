@@ -1,5 +1,5 @@
 # Wersja pliku - nie edytuj, służy do automatycznej migracji
-version: 5
+version: 6
 
 # Lista animacji modelu ModelEngine (SHIFT + PPM na modelu w liście modeli skrzynki)
 title: "<black><bold>ANIMACJE <model> <dark_gray>(</dark_gray><page>/<pages><dark_gray>)</dark_gray>" # Tytuł (<model>, <page>, <pages>)
@@ -15,7 +15,7 @@ entry-lore: # Opis animacji na liście
   - ""
   - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>animacja bezczynności"
   - "<gradient:#FF6E1B:#FFAC27>Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>animacja otwarcia"
-  - "<dark_gray>•</dark_gray> <white>Kliknij ustawioną, żeby wrócić do config.yml"
+  - "<gradient:#FF6E1B:#FFAC27>SHIFT + LPM</gradient> <dark_gray>|</dark_gray> <white>wyczyść wybraną animację"
 selected-glow: true # Świecenie animacji używanych przez skrzynkę
 role-none: "<gray>-" # <role> - animacja nieużywana
 role-idle: "<color:#05fa11>BEZCZYNNOŚĆ" # <role> - animacja bezczynności

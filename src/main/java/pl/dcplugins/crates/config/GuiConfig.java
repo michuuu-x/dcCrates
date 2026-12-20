@@ -7,6 +7,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -19,7 +20,7 @@ import java.util.List;
  */
 public class GuiConfig {
 
-    private static final int CURRENT_VERSION = 5;
+    private static final int CURRENT_VERSION = 6;
     private static final List<String> OLD_BLOCK_MATERIAL_LORE = List.of(
             "<gray>Aktualny<dark_gray>:</dark_gray> <white><value>", "", "<gray>Trzymaj przedmiot i kliknij, aby zmienić");
     private static final List<String> NEW_BLOCK_MATERIAL_LORE = List.of(
@@ -29,6 +30,10 @@ public class GuiConfig {
             "<gray>Trzymaj przedmiot w ręce i kliknij,", "<gray>aby dodać go jako nagrodę");
     private static final List<String> NEW_ADD_REWARD_LORE = List.of(
             "<gray>Kliknij przedmiot w swoim ekwipunku,", "<gray>aby dodać go jako nagrodę");
+    private static final String OLD_ANIMATION_RESET_LINE =
+            "<dark_gray>•</dark_gray> <white>Kliknij ustawioną, żeby wrócić do config.yml";
+    private static final String NEW_ANIMATION_CLEAR_LINE =
+            "<gradient:#FF6E1B:#FFAC27>SHIFT + LPM</gradient> <dark_gray>|</dark_gray> <white>wyczyść wybraną animację";
     private static final String FOLDER = "menus/";
     private static final String LEGACY_FILE = "gui.yml";
     private static final String LEGACY_SUFFIX = ".old";
@@ -100,6 +105,15 @@ public class GuiConfig {
         if (version < 5 && (menu.equals("crate-editor") || menu.equals("key-editor"))) {
             for (String key : List.of("slot-save", "slot-save-material", "slot-save-name", "slot-save-lore")) {
                 menuConfig.set(key, null);
+            }
+        }
+        // Wersja 6: wybór animacji czyści SHIFT + LPM (zamiast ponownego kliknięcia ustawionej animacji)
+        if (version < 6 && menu.equals("animation-select")) {
+            List<String> lore = new ArrayList<>(menuConfig.getStringList("entry-lore"));
+            int index = lore.indexOf(OLD_ANIMATION_RESET_LINE);
+            if (index >= 0) {
+                lore.set(index, NEW_ANIMATION_CLEAR_LINE);
+                menuConfig.set("entry-lore", lore);
             }
         }
     }

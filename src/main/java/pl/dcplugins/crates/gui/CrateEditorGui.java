@@ -259,7 +259,8 @@ public class CrateEditorGui extends AbstractCrateGui {
     }
 
     /**
-     * Lista animacji modelu: klik - animacja bezczynności, PPM - animacja otwarcia. Wyróżnione są animacje,
+     * Lista animacji modelu: klik - animacja bezczynności, PPM - animacja otwarcia, SHIFT + LPM - czyści
+     * wybór animacji. Wyróżnione są animacje,
      * których skrzynka używałaby z tym modelem (dla innego modelu niż obecny - te z config.yml).
      */
     private void openAnimationPicker(Player player, String model, int modelPage, int page) {
@@ -274,28 +275,42 @@ public class CrateEditorGui extends AbstractCrateGui {
                     pickAnimation(player, model, animation, true);
                     openAnimationPicker(player, model, modelPage, animationPage);
                 },
+                (animation, animationPage) -> {
+                    clearAnimation(player, model, animation);
+                    openAnimationPicker(player, model, modelPage, animationPage);
+                },
                 () -> openModelPicker(player, modelPage), page);
         player.openInventory(picker.getInventory());
     }
 
-    /**
-     * Ustawia animację bezczynności albo otwarcia (i model, jeśli to inny model). Kliknięcie animacji,
-     * która już jest ustawiona dla skrzynki, przywraca animację z config.yml.
-     */
+    /** Ustawia animację bezczynności albo otwarcia (i model, jeśli to inny model). */
     private void pickAnimation(Player player, String model, String animation, boolean open) {
         useModel(model);
-        String current = open ? crate.getModelOpenAnimation() : crate.getModelIdleAnimation();
-        String value = animation.equals(current) ? null : animation;
         if (open) {
-            crate.setModelOpenAnimation(value);
+            crate.setModelOpenAnimation(animation);
         } else {
-            crate.setModelIdleAnimation(value);
+            crate.setModelIdleAnimation(animation);
         }
         crateService.save(crate);
         crateModelManager.respawnCrate(crate.getId());
-        String message = value == null ? "editor.model-animation-reset"
-                : open ? "editor.model-open-animation-saved" : "editor.model-idle-animation-saved";
+        String message = open ? "editor.model-open-animation-saved" : "editor.model-idle-animation-saved";
         messages.send(player, message, Map.of("animation", animation, "model", model));
+    }
+
+    /**
+     * Czyści wybór animacji dla skrzynki (bezczynność i/lub otwarcie, jeśli to ta animacja) - wraca
+     * animacja z config.yml. Animacja niewybrana dla skrzynki niczego nie zmienia.
+     */
+    private void clearAnimation(Player player, String model, String animation) {
+        if (!model.equals(crate.getModelId())) return;
+        boolean idle = animation.equals(crate.getModelIdleAnimation());
+        boolean open = animation.equals(crate.getModelOpenAnimation());
+        if (!idle && !open) return;
+        if (idle) crate.setModelIdleAnimation(null);
+        if (open) crate.setModelOpenAnimation(null);
+        crateService.save(crate);
+        crateModelManager.respawnCrate(crate.getId());
+        messages.send(player, "editor.model-animation-reset", Map.of("animation", animation, "model", model));
     }
 
     /** Zmiana modelu kasuje animacje wybrane dla poprzedniego (nowy model może ich nie mieć). */

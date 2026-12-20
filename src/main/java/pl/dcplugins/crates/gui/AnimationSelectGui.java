@@ -13,7 +13,8 @@ import java.util.function.BiConsumer;
 
 /**
  * Lista animacji jednego modelu ModelEngine (otwierana SHIFT + PPM na modelu w liście modeli).
- * Klik ustawia animację jako animację bezczynności skrzynki, prawy klik - jako animację otwarcia.
+ * Klik ustawia animację jako animację bezczynności skrzynki, prawy klik - jako animację otwarcia,
+ * SHIFT + LPM czyści wybór tej animacji (powrót do config.yml).
  * Animacje używane teraz przez skrzynkę są wyróżnione. Wygląd w menus/animation-select.yml.
  */
 public class AnimationSelectGui extends AbstractListGui {
@@ -27,6 +28,7 @@ public class AnimationSelectGui extends AbstractListGui {
     private final String openAnimation;
     private final BiConsumer<String, Integer> onIdle;
     private final BiConsumer<String, Integer> onOpen;
+    private final BiConsumer<String, Integer> onClear;
     private final Runnable onBack;
 
     /**
@@ -34,11 +36,12 @@ public class AnimationSelectGui extends AbstractListGui {
      * @param openAnimation animacja otwarcia używana teraz przez skrzynkę (wyróżniona)
      * @param onIdle        klik animacji - animacja bezczynności (animacja, strona listy)
      * @param onOpen        prawy klik animacji - animacja otwarcia (animacja, strona listy)
+     * @param onClear       SHIFT + LPM - czyści wybór tej animacji (animacja, strona listy)
      * @param onBack        powrót do listy modeli
      */
     public AnimationSelectGui(GuiConfig guiConfig, String model, List<String> animations, String idleAnimation,
                               String openAnimation, BiConsumer<String, Integer> onIdle, BiConsumer<String, Integer> onOpen,
-                              Runnable onBack, int page) {
+                              BiConsumer<String, Integer> onClear, Runnable onBack, int page) {
         this.guiConfig = guiConfig;
         this.model = model;
         this.animations = animations;
@@ -46,6 +49,7 @@ public class AnimationSelectGui extends AbstractListGui {
         this.openAnimation = openAnimation;
         this.onIdle = onIdle;
         this.onOpen = onOpen;
+        this.onClear = onClear;
         this.onBack = onBack;
         build(guiConfig, MENU, animations, page, Map.of("model", model));
     }
@@ -69,13 +73,15 @@ public class AnimationSelectGui extends AbstractListGui {
             onOpen.accept(animation, page);
         } else if (click == ClickType.LEFT) {
             onIdle.accept(animation, page);
+        } else if (click == ClickType.SHIFT_LEFT) {
+            onClear.accept(animation, page);
         }
     }
 
     @Override
     protected void openPage(Player player, int target) {
         player.openInventory(new AnimationSelectGui(guiConfig, model, animations, idleAnimation, openAnimation,
-                onIdle, onOpen, onBack, target).getInventory());
+                onIdle, onOpen, onClear, onBack, target).getInventory());
     }
 
     @Override

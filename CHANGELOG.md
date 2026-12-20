@@ -4,7 +4,14 @@ Wszystkie znaczące zmiany w tym projekcie będą dokumentowane w tym pliku.
 
 ## [Unreleased]
 
-Ukończone zadania od ostatniej wersji: 2/3
+Ukończone zadania od ostatniej wersji: 0/3
+
+### feat (czyszczenie animacji modelu)
+- Lista animacji modelu (`menus/animation-select.yml`): SHIFT + LPM na wybranej animacji czyści jej wybór dla skrzynki (bezczynność i/lub otwarcie) - wraca animacja z `config.yml`. Zwykły klik już tylko ustawia animację (bez przełączania).
+- `entry-lore`: linijka „Kliknij ustawioną, żeby wrócić do config.yml” zamieniona na „SHIFT + LPM | wyczyść wybraną animację” (migracja menu do wersji 6 podmienia ją, jeśli admin jej nie zmienił).
+
+### build
+- **Wersja `0.1.0-b11`** (3 ukończone zadania od `0.1.0-b10`). Jar: `build/libs/dcCrates-0.1.0-b11.jar`.
 
 ### feat (animacje modelu z listy)
 - SHIFT + PPM na modelu ModelEngine w liście modeli otwiera nowe menu `menus/animation-select.yml` z animacjami tego modelu (strony, powrót do listy modeli na tę samą stronę).
