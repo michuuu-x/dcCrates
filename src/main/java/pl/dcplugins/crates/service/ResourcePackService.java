@@ -11,6 +11,7 @@ import pl.dcplugins.crates.config.IconsConfig;
 import pl.dcplugins.crates.config.PackSettings;
 import pl.dcplugins.crates.config.RollMenuConfig;
 import pl.dcplugins.crates.gui.DialogAtlas;
+import pl.dcplugins.crates.gui.HeadIconRenderer;
 import pl.dcplugins.crates.gui.IconAtlas;
 import pl.dcplugins.crates.gui.NameFont;
 import pl.dcplugins.crates.gui.RollCanvas;
@@ -68,6 +69,7 @@ public class ResourcePackService {
     private final IconsConfig iconsConfig;
     private final RollMenuConfig rollMenu;
     private final NexoTextureReader nexoTextures;
+    private final HeadIconService headIcons;
     private final PluginLogger logger;
     private final Path serverFolder;
     private final Object buildLock = new Object();
@@ -75,11 +77,13 @@ public class ResourcePackService {
 
     private record BuildInput(PackSettings settings, int scale, int opacityTop, int opacityBottom, int blockModelDetail,
                               Function<Material, String> texture, int nameScale, boolean nexoItems,
-                              IconAtlas.CountScales counts) {
+                              IconAtlas.CountScales counts, Map<String, pl.dcplugins.crates.util.HeadSkins.HeadRef> heads) {
     }
 
     public ResourcePackService(JavaPlugin plugin, ConfigManager config, IconsConfig iconsConfig, RollMenuConfig rollMenu,
-                               NexoTextureReader nexoTextures, PluginLogger logger) {
+                               NexoTextureReader nexoTextures, HeadIconService headIcons,
+                               PluginLogger logger) {
+        this.headIcons = headIcons;
         this.plugin = plugin;
         this.nexoTextures = nexoTextures;
         this.config = config;
@@ -159,7 +163,7 @@ public class ResourcePackService {
     private BuildInput input() {
         return new BuildInput(config.getPackSettings(), rollMenu.scale(), rollMenu.rarityOpacity(true), rollMenu.rarityOpacity(false),
                 iconsConfig.blockModelDetail(), iconsConfig::texture, rollMenu.rewardNameScale(), iconsConfig.nexoItems(),
-                countScales());
+                countScales(), iconsConfig.playerHeads() ? headIcons.collectHeads() : Map.of());
     }
 
     /** Wielkość liczby sztuk w slocie paska i w ramce wygranej (z menus/roll.yml). */
@@ -172,8 +176,19 @@ public class ResourcePackService {
         String namespace = input.settings().namespace();
         DialogAtlas dialog = DialogAtlas.build(namespace, RollCanvas.textureSpecs(loader(), input.scale(), input.opacityTop(), input.opacityBottom()));
         IconAtlas icons = IconAtlas.build(namespace, input.texture(), input.blockModelDetail(), loader(), input.scale(),
-                input.counts(), input.nexoItems() ? nexoIcons() : Map.of(), input.nexoItems() ? nexoTextures.assetsFolder() : null);
+                input.counts(), extraIcons(input), input.nexoItems() ? nexoTextures.assetsFolder() : null);
         return new RollCanvas.Atlases(dialog, icons, input.scale());
+    }
+
+    /** Ikony spoza Minecrafta: przedmioty Nexo i głowy graczy ze skinem (np. głowy minionów z innych pluginów). */
+    private Map<String, IconAtlas.ExtraIcon> extraIcons(BuildInput input) {
+        Map<String, IconAtlas.ExtraIcon> icons = new LinkedHashMap<>();
+        if (input.nexoItems()) icons.putAll(nexoIcons());
+        if (!input.heads().isEmpty()) {
+            icons.putAll(headIcons.icons(input.heads(),
+                    HeadIconRenderer.iconSize(input.scale(), input.blockModelDetail())));
+        }
+        return icons;
     }
 
     /**

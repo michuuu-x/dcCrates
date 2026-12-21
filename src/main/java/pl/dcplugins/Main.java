@@ -56,6 +56,7 @@ import pl.dcplugins.crates.model.CrateCooldownRepository;
 import pl.dcplugins.crates.model.RewardStatsRepository;
 import pl.dcplugins.crates.model.UnclaimedKeyRepository;
 import pl.dcplugins.crates.service.CooldownService;
+import pl.dcplugins.crates.service.HeadIconService;
 import pl.dcplugins.crates.service.CrateBlockBinder;
 import pl.dcplugins.crates.service.CrateCooldownService;
 import pl.dcplugins.crates.service.CratePlaceholderService;
@@ -157,7 +158,7 @@ public class Main extends JavaPlugin {
 
         // Animacja ROLL: paczka zasobów (budowana od razu, żeby okno miało atlasy) i okna dialogowe
         this.resourcePackService = new ResourcePackService(this, configManager, iconsConfig, rollMenuConfig,
-                new NexoTextureReader(getDataFolder().getParentFile()), pluginLogger);
+                new NexoTextureReader(getDataFolder().getParentFile()), new HeadIconService(this, crateService, pluginLogger), pluginLogger);
         resourcePackService.buildOnStartup();
         RollView rollView = new RollView(rollMenuConfig, raritiesConfig, numberFormatter, keyService);
         this.rollService = new RollService(this, configManager, crateOpenService, rewardService, resourcePackService,

@@ -4,7 +4,17 @@ Wszystkie znaczące zmiany w tym projekcie będą dokumentowane w tym pliku.
 
 ## [Unreleased]
 
-Ukończone zadania od ostatniej wersji: 1/3
+Ukończone zadania od ostatniej wersji: 0/3
+
+### build
+- **Wersja `0.1.0-b25`** (3 ukończone zadania od `0.1.0-b24`). Jar: `build/libs/dcCrates-0.1.0-b25.jar`.
+
+### fix (głowy z samą nazwą / UUID w animacji ROLL)
+- Głowy z innych pluginów (np. miniony), które mają w profilu tylko nazwę albo UUID gracza bez tekstury, dalej nie miały ikony w ROLL. Teraz przy budowaniu paczki ich profil jest uzupełniany przez Mojang (poza głównym wątkiem, z limitem czasu) i skin trafia do ikony. Klucz ikony takiej głowy pochodzi z UUID / nazwy, więc pasuje do przedmiotu nagrody.
+- Konsola mówi, co się stało z głowami: `Ikony głów w paczce ROLL: X/Y` (INFO) oraz ostrzeżenie dla każdej głowy pominiętej (bez profilu, bez skina, skin spoza `textures.minecraft.net`, błąd pobierania).
+
+### fix (głowy graczy w animacji ROLL)
+- Nagrody-głowy (`PLAYER_HEAD`, np. głowy minionów z innych pluginów) nie miały ikony w animacji ROLL - slot był pusty. Głowa nie ma tekstury w plikach gry (klient rysuje ją ze skina), więc atlas ikon jej nie zawierał. Teraz przy budowaniu paczki plugin bierze skiny głów z nagród wszystkich skrzynek, pobiera je z `textures.minecraft.net` (tylko ten host, cache w `cache/heads/`) i rysuje z nich ikonę 3D z warstwą czapki, jak w ekwipunku. Przełącznik `player-heads` w `icons.yml` (domyślnie włączony). Po dodaniu nowej nagrody-głowy zbuduj paczkę (`/crates pack`).
 
 ### feat (funkcje z ExcellentCrates: limity, cooldowny, klucze, komendy, API)
 - **Limity wygranych nagród** - globalny (wspólny dla serwera) i na gracza, zapisywane w bazie (`reward_stats`). Wyczerpana nagroda przestaje wypadać, a zamiast niej może wypaść **nagroda zastępcza** (inna nagroda skrzynki). Limity liczą się już przy losowaniu, więc działają też w masowym i szybkim otwieraniu. SHIFT + PPM na przycisku limitu zeruje liczniki. Pomija je `dccrates.bypass.limit`.

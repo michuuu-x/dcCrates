@@ -36,6 +36,7 @@ public class IconsConfig {
 
     private boolean blockModels = true;
     private boolean nexoItems = true;
+    private boolean playerHeads = true;
     private int blockModelDetail = DEFAULT_DETAIL;
 
     public IconsConfig(JavaPlugin plugin) {
@@ -65,6 +66,7 @@ public class IconsConfig {
         textures = textureMap(config.getConfigurationSection("textures"));
         blockModels = config.getBoolean("block-models", true);
         nexoItems = config.getBoolean("nexo-items", true);
+        playerHeads = config.getBoolean("player-heads", true);
         blockModelDetail = Math.clamp(config.getInt("block-model-detail", DEFAULT_DETAIL), MIN_DETAIL, MAX_DETAIL);
     }
 
@@ -79,6 +81,11 @@ public class IconsConfig {
     /** Czy przedmioty Nexo dostają w oknie ROLL własne tekstury z plików Nexo ({@code nexo-items}). */
     public boolean nexoItems() {
         return nexoItems;
+    }
+
+    /** Głowy graczy ze skinem jako ikony 3D (skin pobierany przy budowaniu paczki). */
+    public boolean playerHeads() {
+        return playerHeads;
     }
 
     /** Ścieżka tekstury przedmiotu, np. {@code item/diamond} albo {@code block/oak_planks}. */

@@ -395,6 +395,12 @@ automatycznie z domyślnego pliku (razem z komentarzami), istniejące wartości 
   (`plugins/Nexo/items/**.yml` i `plugins/Nexo/pack/assets/`). Modele 3D bez `layer0` (np. z
   Blockbench) są renderowane do ikony 3D z modelu w paczce Nexo, w ujęciu z `display.gui` (jak w
   ekwipunku), także z obróconymi elementami. Po dodaniu przedmiotu w Nexo: `/crates reload` i nowa paczka dla graczy.
+  `player-heads: true` (domyślnie): głowy graczy ze skinem (także głowy z innych pluginów, np. miniony)
+  mają ikonę 3D z warstwą czapki. Głowa nie ma tekstury w plikach gry, więc przy budowaniu paczki skin
+  każdej nagrody-głowy jest pobierany z `textures.minecraft.net` (tylko ten host) i zapisywany w
+  `cache/heads/`. Głowa z samą nazwą / UUID gracza dostaje skin z profilu uzupełnionego przez Mojang.
+  Po dodaniu nowej nagrody-głowy: `/crates pack` i nowa paczka dla graczy. W konsoli przy budowaniu:
+  `Ikony głów w paczce ROLL: X/Y` i ostrzeżenie dla każdej pominiętej głowy.
 - `command-settings.yml` - nazwa, opis i aliasy komendy `/crates` (wcześniej sekcja
   `command` w `config.yml`, przenoszona automatycznie) oraz dodatkowe aliasy każdej
   podkomendy (`subcommands`) i akcji `/crates key ...` (`key-subcommands`).

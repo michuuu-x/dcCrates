@@ -21,6 +21,7 @@ import org.jetbrains.annotations.Nullable;
 import pl.dcplugins.crates.config.RaritiesConfig;
 import pl.dcplugins.crates.config.RollMenuConfig;
 import pl.dcplugins.crates.integration.NexoHook;
+import pl.dcplugins.crates.service.HeadIconService;
 import pl.dcplugins.crates.model.Crate;
 import pl.dcplugins.crates.model.CrateReward;
 import pl.dcplugins.crates.model.Rarity;
@@ -74,14 +75,16 @@ public class RollView {
     }
 
     /**
-     * Nagroda jako slot paska: przedmiot (z teksturą Nexo, jeśli to przedmiot Nexo albo klucz z wyglądem Nexo),
+     * Nagroda jako slot paska: przedmiot (z teksturą Nexo, jeśli to przedmiot Nexo albo klucz z wyglądem Nexo,
+     * albo z ikoną głowy, jeśli to głowa gracza ze skinem),
      * liczba sztuk i kolor rzadkości.
      */
     public RollCanvas.Cell cell(CrateReward reward) {
         int amount = reward.getDisplayItem().getAmount();
         String count = amount > 1 ? numbers.format(amount) : null;
         String nexoId = keyService.nexoIdOf(reward.getDisplayItem());
-        return new RollCanvas.Cell(reward.getDisplayItem().getType(), nexoId != null ? nexoIconKey(nexoId) : null,
+        String iconKey = nexoId != null ? nexoIconKey(nexoId) : HeadIconService.iconKey(reward.getDisplayItem());
+        return new RollCanvas.Cell(reward.getDisplayItem().getType(), iconKey,
                 count, rarityColor(reward));
     }
 

@@ -16,6 +16,10 @@ block-model-detail: 3
 # Przedmioty Nexo z własną teksturą (Pack.texture / Pack.textures / layer0 z Pack.model), czytaną z plików
 # plugins/Nexo (items/ i pack/assets/). Modele 3D bez layer0 i false = ikona zwykłego materiału (np. papier)
 nexo-items: true
+# Głowy graczy ze skinem (także głowy z innych pluginów, np. miniony) jako ikony 3D. Zwykła głowa nie ma
+# tekstury w plikach gry, więc skin jest pobierany z textures.minecraft.net przy budowaniu paczki
+# i zapisywany w cache/heads/. Nowa nagroda-głowa = nowa paczka (/crates pack). false = brak ikony głowy
+player-heads: true
 
 # Bloki, które w ekwipunku mają płaską ikonę przedmiotu (item/<nazwa>); * pasuje do dowolnego fragmentu nazwy
 item-textured-blocks:
