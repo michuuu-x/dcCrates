@@ -122,7 +122,7 @@ public class Main extends JavaPlugin {
         this.resourcePackService = new ResourcePackService(this, configManager, iconsConfig, rollMenuConfig,
                 new NexoTextureReader(getDataFolder().getParentFile()), pluginLogger);
         resourcePackService.buildOnStartup();
-        RollView rollView = new RollView(rollMenuConfig, raritiesConfig, numberFormatter, nexoHook);
+        RollView rollView = new RollView(rollMenuConfig, raritiesConfig, numberFormatter, keyService);
         this.rollService = new RollService(this, configManager, crateOpenService, rewardService, resourcePackService,
                 rollView, pluginLogger);
 

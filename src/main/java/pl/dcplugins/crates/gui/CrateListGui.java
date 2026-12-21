@@ -3,6 +3,7 @@ package pl.dcplugins.crates.gui;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import pl.dcplugins.crates.config.GuiConfig;
 import pl.dcplugins.crates.model.Crate;
@@ -13,6 +14,7 @@ import pl.dcplugins.crates.util.TextUtil;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 public class CrateListGui extends AbstractCrateGui {
 
@@ -22,7 +24,8 @@ public class CrateListGui extends AbstractCrateGui {
     private final Consumer<Player> onCreateRequest;
     private final int addSlot;
 
-    public CrateListGui(GuiConfig guiConfig, Keys keys, Map<String, Crate> crates,
+    /** @param icon ikona skrzyni (przedmiot modelu Nexo albo materiał bloku) */
+    public CrateListGui(GuiConfig guiConfig, Keys keys, Map<String, Crate> crates, Function<Crate, ItemStack> icon,
                          Consumer<Crate> onEdit, Consumer<Player> onCreateRequest) {
         this.keys = keys;
         this.crateById = crates;
@@ -46,7 +49,7 @@ public class CrateListGui extends AbstractCrateGui {
             }
             String name = nameFormat.replace("<crate_name>", crate.getDisplayName());
 
-            var item = new ItemBuilder(crate.getBlockMaterial())
+            var item = new ItemBuilder(icon.apply(crate))
                     .name(name)
                     .lore(lore)
                     .pdc(keys.guiValue, PersistentDataType.STRING, crate.getId())

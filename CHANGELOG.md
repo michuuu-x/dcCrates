@@ -4,7 +4,28 @@ Wszystkie znaczące zmiany w tym projekcie będą dokumentowane w tym pliku.
 
 ## [Unreleased]
 
-Ukończone zadania od ostatniej wersji: 1/3
+Ukończone zadania od ostatniej wersji: 0/3
+
+### build
+- **Wersja `0.1.0-b22`** (3 ukończone zadania od `0.1.0-b21`). Jar: `build/libs/dcCrates-0.1.0-b22.jar`.
+
+### fix (ikona skrzyni z modelem Nexo w menu)
+- Lista skrzynek (`/crates list`) i wybór skrzyni w edytorze klucza pokazywały materiał bloku skrzyni - przy modelu Nexo to ukryty blok (`nexo-model.hidden-block`, np. bariera). Teraz skrzynia z modelem Nexo ma w menu ikonę przedmiotu Nexo, a bez Nexo (albo bez modelu) dalej materiał bloku.
+
+### feat (odstęp od góry przy masowym otwieraniu)
+- Nowy klucz `mass-top-padding` w `menus/roll.yml` (domyślnie `0`, migracja do wersji 5): odstęp od góry okna kręcenia przy masowym otwieraniu. Wcześniej kilka rzędów używało `top-padding: 70` i nie mieściło się na ekranie, a okna w trakcie kręcenia nie da się przewinąć (każda klatka animacji to nowe okno, które zaczyna od góry).
+
+### fix (nazwy nagród nie na środku ramki)
+- Nazwy pod ramkami wygranej (i nad rzędami paska) nie były na środku: szerokość liczona była dla całej nazwy jako pogrubionej, gdy pogrubiona była tylko jej część (np. `<bold>KLUCZ</bold>` z szablonu klucza), a błąd przesuwał też kolejne nazwy w linii. Szerokość jest teraz liczona fragmentami nazwy, każdy ze swoim pogrubieniem, tak jak liczy ją klient.
+
+### build
+- **Wersja `0.1.0-b21`** (3 ukończone zadania od `0.1.0-b20`). Jar: `build/libs/dcCrates-0.1.0-b21.jar`.
+
+### fix (skaczące paski przy masowym losowaniu)
+- Nazwy nagród nad rzędami paska były liczone za wąsko, gdy przedmiot miał nazwę w komponencie `item_name` (np. przedmioty Nexo - liczona była nazwa materiału, np. „Paper”) albo pogrubienie. Za szeroka linia zawijała się w oknie i spychała paski w dół. Teraz szerokość bierze nazwę z `item_name` i liczy pogrubione znaki jako szersze.
+
+### fix (klucze Nexo jako nagrody w oknie ROLL)
+- Klucze dcCrates z `material: nexo:<id>` wrzucone jako nagroda pokazywały w oknie ROLL ikonę materiału (np. papieru), bo klucz celowo nie ma danych Nexo i Nexo go nie rozpoznaje. Teraz ikona jest brana z przedmiotu Nexo przypisanego do klucza w `keys.yml`.
 
 ### fix (ikony modeli 3D Nexo w oknie ROLL)
 - Przedmioty Nexo z modelem 3D (np. z Blockbench, tekstury pod kluczami `"0"`, `"1"` zamiast `layer0`) były w oknie ROLL pomijane i pokazywały ikonę materiału (np. papieru). Teraz ikona jest renderowana z modelu w paczce Nexo (`plugins/Nexo/pack/assets`), z obróconymi elementami i ujęciem z `display.gui` - tak jak w ekwipunku, w małej i dużej wersji. Ten sam model = jeden znak w paczce.

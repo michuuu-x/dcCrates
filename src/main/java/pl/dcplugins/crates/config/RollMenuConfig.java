@@ -13,7 +13,7 @@ import java.io.IOException;
  */
 public class RollMenuConfig {
 
-    private static final int CURRENT_VERSION = 4;
+    private static final int CURRENT_VERSION = 5;
     private static final String RESOURCE = "menus/roll.yml";
     private static final int MIN_VISIBLE_SLOTS = 3;
     private static final int MAX_VISIBLE_SLOTS = 15;
@@ -107,6 +107,11 @@ public class RollMenuConfig {
         return result
                 ? Math.max(0, config.getInt("result-top-padding", 35))
                 : Math.max(0, config.getInt("top-padding", 70));
+    }
+
+    /** Odstęp od góry okna kręcenia przy masowym otwieraniu (kilka rzędów paska). */
+    public int massTopPadding() {
+        return Math.max(0, config.getInt("mass-top-padding", 0));
     }
 
     /** Powiększenie nazwy nagrody nad paskiem (1-4; 1 = zwykły tekst). */

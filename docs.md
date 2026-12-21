@@ -37,7 +37,8 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
   dalej otwiera skrzynkę. W `crates/<id>.yml` zapisane jako `nexo-model-id` i `nexo-model-yaw`.
   Skrót: kliknięcie przedmiotu Nexo, który nie jest blokiem (np. mebla), przy wyborze „Materiał
   bloku” ustawia go jako model Nexo skrzynki, a materiał bloku zmienia na `nexo-model.hidden-block`
-  (domyślnie `BARRIER`).
+  (domyślnie `BARRIER`). Skrzynia z modelem Nexo ma w liście skrzynek i przy wyborze skrzyni w
+  edytorze klucza ikonę przedmiotu Nexo zamiast materiału bloku.
 - **Animacje modelu per skrzynka** - SHIFT + PPM na modelu w liście modeli otwiera listę jego
   animacji (menu `menus/animation-select.yml`). Klik ustawia animację bezczynności, prawy klik -
   animację otwarcia (wybiera też ten model, jeśli był inny); SHIFT + LPM na animacji używanej
@@ -281,7 +282,9 @@ automatycznie z domyślnego pliku (razem z komentarzami), istniejące wartości 
   każdym rzędem paska przy masowym otwieraniu, domyślnie `true`), `mass-reward-names-big` (te nazwy
   powiększone jak nad paskiem - `reward-name-scale`; `false` = zwykły tekst), `visible-slots`, `scale` (powiększenie paska, ikon i ramki 1-4, domyślnie 2 - zapisane
   w paczce, więc po zmianie gracze potrzebują nowej paczki), `top-padding` / `result-top-padding`
-  (odstęp od góry okna kręcenia / wygranej w px, spycha treść na środek ekranu),
+  (odstęp od góry okna kręcenia / wygranej w px, spycha treść na środek ekranu), `mass-top-padding`
+  (odstęp okna kręcenia przy masowym otwieraniu, domyślnie 0 - okna w trakcie kręcenia nie da się
+  przewinąć, bo każda klatka to nowe okno, więc wszystkie rzędy muszą zmieścić się na ekranie),
   `rarity-opacity-top` / `rarity-opacity-bottom` (półprzezroczyste tło rzadkości w slocie:
   krycie w % u góry i u dołu, domyślnie 20 i 70 - gradient zapisany w paczce),
   `frames-per-row` (najwięcej ramek w rzędzie okna wygranej przy masowym otwieraniu, domyślnie 5),
@@ -302,7 +305,8 @@ automatycznie z domyślnego pliku (razem z komentarzami), istniejące wartości 
   przedmiotów dostają płaską teksturę według dalszej części pliku. Tekstury, definicje
   przedmiotów i modele bloków są wbudowane w jar (z `default-pack-26.4` przy budowaniu).
   `nexo-items: true` (domyślnie): przedmioty Nexo (np. klucze z `material: nexo:<id>`) mają w oknie
-  ROLL własną teksturę zamiast ikony materiału. Tekstura jest czytana z plików Nexo przy budowaniu
+  ROLL własną teksturę zamiast ikony materiału (klucze dcCrates jako nagrody są rozpoznawane po
+  swoim `nexo:<id>` z `keys.yml`, bo nie mają danych Nexo). Tekstura jest czytana z plików Nexo przy budowaniu
   paczki: `Pack.texture`, pierwsza z `Pack.textures` albo `layer0` modelu z `Pack.model`
   (`plugins/Nexo/items/**.yml` i `plugins/Nexo/pack/assets/`). Modele 3D bez `layer0` (np. z
   Blockbench) są renderowane do ikony 3D z modelu w paczce Nexo, w ujęciu z `display.gui` (jak w

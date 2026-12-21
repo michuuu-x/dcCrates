@@ -64,6 +64,17 @@ public class CrateNexoModelManager {
         return nexo.item(id);
     }
 
+    /**
+     * Ikona skrzyni w menu: przedmiot Nexo jej modelu, a bez modelu (albo bez Nexo) materiał bloku - przy
+     * modelu Nexo to zwykle ukryty blok ({@code nexo-model.hidden-block}, np. bariera).
+     */
+    public ItemStack icon(Crate crate) {
+        ItemStack model = crate.getNexoModelId() != null ? nexo.item(crate.getNexoModelId()) : null;
+        if (model == null) return ItemStack.of(crate.getBlockMaterial());
+        model.setAmount(1);
+        return model;
+    }
+
     /** ID przedmiotu Nexo albo {@code null} (zwykły przedmiot lub brak Nexo). */
     public String idOf(ItemStack item) {
         return nexo.idOf(item);

@@ -257,7 +257,7 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
     }
 
     private void openListForPlayer(Player player) {
-        CrateListGui listGui = new CrateListGui(guiConfig, keys, crateService.getAll(),
+        CrateListGui listGui = new CrateListGui(guiConfig, keys, crateService.getAll(), nexoModelManager::icon,
                 crate -> openEditor(player, crate),
                 p -> inputService.requestText(p, messages.raw("editor.set-id-title"), id -> {
                     if (crateService.get(id) != null) {
@@ -305,7 +305,7 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
     }
 
     private void openKeyEditor(Player player, CrateKey key) {
-        KeyEditorGui editor = new KeyEditorGui(guiConfig, messages, inputService, keyService, crateService, key,
+        KeyEditorGui editor = new KeyEditorGui(guiConfig, messages, inputService, keyService, crateService, nexoModelManager::icon, key,
                 () -> openKeyListForPlayer(player));
         player.openInventory(editor.getInventory());
     }
@@ -451,7 +451,7 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
             messages.send(sender, "general.unknown-key", placeholders);
             return;
         }
-        KeyEditorGui editor = new KeyEditorGui(guiConfig, messages, inputService, keyService, crateService, key,
+        KeyEditorGui editor = new KeyEditorGui(guiConfig, messages, inputService, keyService, crateService, nexoModelManager::icon, key,
                 () -> openKeyListForPlayer(player));
         player.openInventory(editor.getInventory());
     }

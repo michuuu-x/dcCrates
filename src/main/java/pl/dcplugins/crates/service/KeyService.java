@@ -110,6 +110,18 @@ public class KeyService {
         return base;
     }
 
+    /**
+     * ID przedmiotu Nexo, który wygląda jak ten przedmiot: sam przedmiot Nexo albo klucz dcCrates z
+     * {@code material: nexo:<id>} (klucz nie ma danych Nexo, więc Nexo go nie rozpoznaje). {@code null} - zwykły przedmiot.
+     */
+    public String nexoIdOf(ItemStack item) {
+        String nexoId = nexoHook.idOf(item);
+        if (nexoId != null) return nexoId;
+        String keyId = getKeyIdFromItem(item);
+        CrateKey key = keyId != null ? keysConfig.get(keyId) : null;
+        return key != null ? key.getNexoId() : null;
+    }
+
     public String getKeyIdFromItem(ItemStack item) {
         if (item == null || !item.hasItemMeta()) {
             return null;

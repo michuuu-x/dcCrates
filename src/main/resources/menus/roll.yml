@@ -1,5 +1,5 @@
 # Wersja pliku - nie edytuj, służy do automatycznej migracji
-version: 4
+version: 5
 
 # ============================================================
 #   Okno animacji ROLL (okno dialogowe, wymaga paczki zasobów)
@@ -25,6 +25,9 @@ scale: 2
 # Odstęp od góry okna w pikselach GUI - spycha treść w dół, na środek ekranu (okna dialogowe Minecrafta
 # układają treść od góry). Zwiększ, jeśli okno jest za wysoko; 0 = bez odstępu. Działa po /crates reload
 top-padding: 70 # Okno kręcenia (pasek)
+# Okno kręcenia przy masowym otwieraniu (kilka rzędów) - mniejszy, żeby wszystkie rzędy zmieściły się
+# na ekranie (okna nie da się przewinąć w trakcie kręcenia)
+mass-top-padding: 0
 result-top-padding: 35 # Okno wygranej (ramka) - jest wyższe, więc odstęp mniejszy
 # Najwięcej ramek w rzędzie okna wygranej przy masowym otwieraniu (1-10); więcej nagród = kolejne rzędy.
 # Okno jest tak szerokie jak rząd ramek - zmniejsz, jeśli przy dużej skali GUI nie mieści się na ekranie

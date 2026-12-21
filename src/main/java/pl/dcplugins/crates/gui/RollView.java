@@ -9,11 +9,14 @@ import io.papermc.paper.registry.data.dialog.type.DialogType;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.TranslatableComponent;
+import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.Nullable;
 import pl.dcplugins.crates.config.RaritiesConfig;
 import pl.dcplugins.crates.config.RollMenuConfig;
@@ -21,6 +24,7 @@ import pl.dcplugins.crates.integration.NexoHook;
 import pl.dcplugins.crates.model.Crate;
 import pl.dcplugins.crates.model.CrateReward;
 import pl.dcplugins.crates.model.Rarity;
+import pl.dcplugins.crates.service.KeyService;
 import pl.dcplugins.crates.service.NumberFormatter;
 
 import java.util.ArrayList;
@@ -51,13 +55,13 @@ public class RollView {
     private final RollMenuConfig menu;
     private final RaritiesConfig rarities;
     private final NumberFormatter numbers;
-    private final NexoHook nexo;
+    private final KeyService keyService;
 
-    public RollView(RollMenuConfig menu, RaritiesConfig rarities, NumberFormatter numbers, NexoHook nexo) {
+    public RollView(RollMenuConfig menu, RaritiesConfig rarities, NumberFormatter numbers, KeyService keyService) {
         this.menu = menu;
         this.rarities = rarities;
         this.numbers = numbers;
-        this.nexo = nexo;
+        this.keyService = keyService;
     }
 
     /** Klucz ikony przedmiotu Nexo w atlasie ikon paczki. */
@@ -69,11 +73,14 @@ public class RollView {
         return menu.visibleSlots();
     }
 
-    /** Nagroda jako slot paska: przedmiot (z teksturą Nexo, jeśli to przedmiot Nexo), liczba sztuk i kolor rzadkości. */
+    /**
+     * Nagroda jako slot paska: przedmiot (z teksturą Nexo, jeśli to przedmiot Nexo albo klucz z wyglądem Nexo),
+     * liczba sztuk i kolor rzadkości.
+     */
     public RollCanvas.Cell cell(CrateReward reward) {
         int amount = reward.getDisplayItem().getAmount();
         String count = amount > 1 ? numbers.format(amount) : null;
-        String nexoId = nexo.idOf(reward.getDisplayItem());
+        String nexoId = keyService.nexoIdOf(reward.getDisplayItem());
         return new RollCanvas.Cell(reward.getDisplayItem().getType(), nexoId != null ? nexoIconKey(nexoId) : null,
                 count, rarityColor(reward));
     }
@@ -101,7 +108,9 @@ public class RollView {
             canvas.strip(line + nameLines, visible, row.cells(), row.first(), row.scroll(), colors);
         }
 
-        List<DialogBody> body = topPadding(atlases, false);
+        // Kilka rzędów nie mieści się na ekranie z dużym odstępem, a okna nie da się przewinąć w trakcie
+        // kręcenia (każda klatka to nowe okno) - osobny, mniejszy odstęp mass-top-padding
+        List<DialogBody> body = single ? topPadding(atlases, false) : padding(atlases, menu.massTopPadding());
         if (single && !current.isEmpty()) {
             // Pole tekstu szerokie jak pasek: powiększona nazwa nie zawija się przy dłuższych nazwach
             body.add(DialogBody.plainMessage(bigRewardName(atlases, current.getFirst()), RollCanvas.bodyWidth(canvas.width())));
@@ -197,8 +206,11 @@ public class RollView {
 
     /** Odstęp od góry okna ({@code top-padding}) spychający treść na środek ekranu. */
     private List<DialogBody> topPadding(RollCanvas.Atlases atlases, boolean result) {
+        return padding(atlases, menu.topPadding(result));
+    }
+
+    private List<DialogBody> padding(RollCanvas.Atlases atlases, int padding) {
         List<DialogBody> body = new ArrayList<>();
-        int padding = menu.topPadding(result);
         if (padding > 0) {
             body.add(DialogBody.plainMessage(RollCanvas.blank(atlases, padding), TEXT_BODY_WIDTH));
         }
@@ -216,20 +228,42 @@ public class RollView {
      */
     private void drawName(RollCanvas canvas, int line, int centerX, CrateReward reward, int max, int scale) {
         Component name = rewardName(reward);
-        // Szerokość liczona z nazwy przybliżonej: nazwa przedmiotu jest tłumaczona dopiero w kliencie gracza
-        String plain = plainName(reward) + (reward.getDisplayItem().getAmount() > 1
-                ? PlainTextComponentSerializer.plainText().serialize(MINI.deserialize(menu.amountSuffix(), amountResolver(reward)))
-                : "");
-        if (canvas.textWidth(plain, scale) > max) {
+        // Nazwa przedmiotu tłumaczona dopiero w kliencie gracza - jej szerokość z nazwy przybliżonej
+        String fallback = plainName(reward);
+        int width = textWidth(canvas, name, fallback, scale);
+        if (width > max) {
             // Za długa: sama nazwa bez formatowania z nagrody, przycięta z wielokropkiem
-            String cut = plainName(reward);
-            while (!cut.isEmpty() && canvas.textWidth(cut + ELLIPSIS, scale) > max) {
-                cut = cut.substring(0, cut.length() - 1);
-            }
-            plain = cut.strip() + ELLIPSIS;
-            name = MINI.deserialize(menu.rewardName(), Placeholder.unparsed("name", plain));
+            String cut = fallback;
+            do {
+                name = MINI.deserialize(menu.rewardName(), Placeholder.unparsed("name", cut.strip() + ELLIPSIS));
+                width = textWidth(canvas, name, fallback, scale);
+                cut = cut.isEmpty() ? cut : cut.substring(0, cut.length() - 1);
+            } while (width > max && !cut.isEmpty());
         }
-        canvas.centeredText(line, centerX, name, plain, scale);
+        canvas.centeredText(line, centerX, name, width, scale);
+    }
+
+    /**
+     * Szerokość tekstu tak jak liczy ją klient: każdy fragment osobno, z własnym pogrubieniem (dziedziczonym
+     * z rodzica). Tłumaczona nazwa przedmiotu ma szerokość {@code fallback}.
+     */
+    private static int textWidth(RollCanvas canvas, Component component, String fallback, int scale) {
+        return textWidth(canvas, component, fallback, scale, false);
+    }
+
+    private static int textWidth(RollCanvas canvas, Component component, String fallback, int scale, boolean parentBold) {
+        TextDecoration.State state = component.decoration(TextDecoration.BOLD);
+        boolean bold = state == TextDecoration.State.NOT_SET ? parentBold : state == TextDecoration.State.TRUE;
+        int width = 0;
+        if (component instanceof TextComponent text) {
+            width += canvas.textWidth(text.content(), scale, bold);
+        } else if (component instanceof TranslatableComponent) {
+            width += canvas.textWidth(fallback, scale, bold);
+        }
+        for (Component child : component.children()) {
+            width += textWidth(canvas, child, fallback, scale, bold);
+        }
+        return width;
     }
 
     private String rewardNameFormat(CrateReward reward) {
@@ -250,9 +284,14 @@ public class RollView {
     private static String plainName(CrateReward reward) {
         String name = reward.getDisplayName();
         if (hasName(reward, name)) return PlainTextComponentSerializer.plainText().serialize(MINI.deserialize(name));
-        Component custom = reward.getDisplayItem().getItemMeta() != null
-                ? reward.getDisplayItem().getItemMeta().customName() : null;
+        ItemMeta meta = reward.getDisplayItem().getItemMeta();
+        Component custom = meta != null && meta.hasCustomName() ? meta.customName() : null;
         if (custom != null) return PlainTextComponentSerializer.plainText().serialize(custom);
+        // Nazwa z komponentu item_name (np. przedmioty Nexo) - bez niej szerokość liczona z nazwy materiału
+        Component itemName = meta != null && meta.hasItemName() ? meta.itemName() : null;
+        if (itemName != null && !(itemName instanceof TranslatableComponent)) {
+            return PlainTextComponentSerializer.plainText().serialize(itemName);
+        }
         StringBuilder result = new StringBuilder();
         for (String word : reward.getDisplayItem().getType().name().toLowerCase(Locale.ROOT).split("_")) {
             if (word.isEmpty()) continue;

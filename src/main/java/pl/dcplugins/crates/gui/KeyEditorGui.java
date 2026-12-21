@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 /**
  * Panel administracyjny edycji klucza: przedmiot (upuść, aby zmienić + PPM przełącza
@@ -33,6 +34,8 @@ public class KeyEditorGui extends AbstractCrateGui {
     private final CrateKey key;
     private final KeyService keyService;
     private final CrateService crateService;
+    /** Ikona skrzyni na liście wyboru (przedmiot modelu Nexo albo materiał bloku). */
+    private final Function<Crate, ItemStack> crateIcon;
     private final MessagesManager messages;
     private final InputRequestService inputService;
     private final GuiConfig guiConfig;
@@ -52,9 +55,11 @@ public class KeyEditorGui extends AbstractCrateGui {
     private boolean deleted;
 
     public KeyEditorGui(GuiConfig guiConfig, MessagesManager messages, InputRequestService inputService,
-                         KeyService keyService, CrateService crateService, CrateKey key, Runnable onBack) {
+                         KeyService keyService, CrateService crateService, Function<Crate, ItemStack> crateIcon,
+                         CrateKey key, Runnable onBack) {
         this.onBack = onBack;
         this.crateService = crateService;
+        this.crateIcon = crateIcon;
         this.guiConfig = guiConfig;
         this.messages = messages;
         this.inputService = inputService;
@@ -253,7 +258,7 @@ public class KeyEditorGui extends AbstractCrateGui {
             }
             Map<String, Crate> crates = crateService.getAll();
             IdSelectGui picker = new IdSelectGui(guiConfig, IdSelectGui.Type.CRATE, new ArrayList<>(crates.keySet()),
-                    id -> new ItemStack(crates.get(id).getBlockMaterial()),
+                    id -> crateIcon.apply(crates.get(id)),
                     id -> crates.get(id).getDisplayName(),
                     key.getLinkedCrateId(), id -> {
                         key.setLinkedCrateId(id);
