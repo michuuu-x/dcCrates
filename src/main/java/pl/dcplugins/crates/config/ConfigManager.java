@@ -9,7 +9,7 @@ import java.io.IOException;
 
 public class ConfigManager {
 
-    private static final int CURRENT_VERSION = 7;
+    private static final int CURRENT_VERSION = 8;
     private static final String OPENING_MENU = "menus/opening.yml";
 
     private final JavaPlugin plugin;
@@ -251,6 +251,18 @@ public class ConfigManager {
 
     public int getWorldAnimationScaleInterpolationTicks() {
         return config.getInt("animation.world.scale-interpolation-ticks", 10);
+    }
+
+    public boolean isWorldAnimationGlowEnabled() {
+        return config.getBoolean("animation.world.glow", true);
+    }
+
+    public String getWorldAnimationGlowColor() {
+        return config.getString("animation.world.glow-color", "#FFAC27");
+    }
+
+    public boolean isWorldAnimationParticlesEnabled() {
+        return config.getBoolean("animation.world.particles", true);
     }
 
     public String getWorldAnimationParticle() {

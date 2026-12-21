@@ -1,6 +1,7 @@
 package pl.dcplugins.crates.service;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
@@ -284,9 +285,12 @@ public class ItemDisplayRouletteAnimation {
             winner.setInterpolationDuration(configManager.getWorldAnimationScaleInterpolationTicks());
             winner.setTransformation(scaled((float) configManager.getWorldAnimationScaleFinal()));
             enlargeWinnerName(winner.getLocation());
+            applyWinnerGlow(winner);
 
             Location loc = winner.getLocation();
-            spawnFinishParticles(loc);
+            if (configManager.isWorldAnimationParticlesEnabled()) {
+                spawnFinishParticles(loc);
+            }
             player.playSound(loc, safeSound(configManager.getSoundFinish(), Sound.ENTITY_PLAYER_LEVELUP),
                     (float) configManager.getWorldAnimationSoundFinishVolume(),
                     (float) configManager.getWorldAnimationSoundFinishPitch());
@@ -315,6 +319,23 @@ public class ItemDisplayRouletteAnimation {
         name.setInterpolationDelay(0);
         name.setInterpolationDuration(configManager.getWorldAnimationScaleInterpolationTicks());
         name.setTransformation(scaled(nameSettings.scale() * factor));
+    }
+
+    /** Poświata (glow) wokół wylosowanej nagrody - opcjonalna, z kolorem z configu. */
+    private void applyWinnerGlow(ItemDisplay winner) {
+        if (!configManager.isWorldAnimationGlowEnabled()) return;
+        winner.setGlowColorOverride(parseColor(configManager.getWorldAnimationGlowColor()));
+        winner.setGlowing(true);
+    }
+
+    /** Kolor "#RRGGBB"; pusty lub nieprawidłowy = domyślny kolor poświaty (null). */
+    private static Color parseColor(String raw) {
+        if (raw == null || raw.isBlank()) return null;
+        try {
+            return Color.fromRGB(Integer.parseInt(raw.trim().replace("#", ""), 16) & 0xFFFFFF);
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     private void spawnFinishParticles(Location loc) {

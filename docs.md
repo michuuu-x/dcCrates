@@ -80,7 +80,9 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
       z towarzyszącymi cząsteczkami i dźwiękiem. Ustawienia w `animation.world`: `item-count`,
       `max-width`, `steps` (o ile przedmiotów przesuwa się taśma), `duration-ticks` (czas),
       `frame-ticks` (co ile ticków ruch, 1 = najpłynniej), `smoothing-ticks` (zapas wygładzania
-      ruchu chroniący przed drganiami, domyślnie 2) i dalsze opcje wyglądu,
+      ruchu chroniący przed drganiami, domyślnie 2), `glow` / `glow-color` (poświata wokół
+      wylosowanej nagrody, włącz / wyłącz i kolor `#RRGGBB`), `particles` (cząsteczki przy
+      wygranej, włącz / wyłącz) i dalsze opcje wyglądu,
     - `ROLL` - okno dialogowe (wymaga paczki zasobów pluginu, patrz niżej): pasek slotów z tłem
       w kolorze rzadkości przewija się i zwalnia pod grubszą, pustą w środku ramką-wskaźnikiem,
       a nad paskiem widać nazwę nagrody pod wskaźnikiem. Przycisk **Pomiń** (i Escape) od razu

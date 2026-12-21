@@ -1,5 +1,5 @@
 # Wersja pliku - nie edytuj, służy do automatycznej migracji
-version: 7
+version: 8
 
 # Poziomy logów w konsoli
 logging:
@@ -69,6 +69,9 @@ animation:
     scale-normal: 0.6 # Skala niewylosowanych itemów
     scale-final: 1.1 # Docelowa skala wylosowanej nagrody
     scale-interpolation-ticks: 10 # Czas płynnego powiększenia nagrody (ticki)
+    glow: true # Poświata (glow) wokół wylosowanej nagrody po zatrzymaniu taśmy
+    glow-color: "#FFAC27" # Kolor poświaty (#RRGGBB; puste = domyślny biały)
+    particles: true # Czy pokazywać cząsteczki wokół wylosowanej nagrody
     particle: HAPPY_VILLAGER # Cząsteczki wokół nagrody
     particle-count: 25 # Liczba cząsteczek
     particle-offset-x: 0.25 # Rozrzut cząsteczek X (w blokach)

@@ -4,7 +4,12 @@ Wszystkie znaczące zmiany w tym projekcie będą dokumentowane w tym pliku.
 
 ## [Unreleased]
 
-Ukończone zadania od ostatniej wersji: 0/3
+Ukończone zadania od ostatniej wersji: 1/3
+
+### feat (poświata wygranej w animacji WORLD)
+- Wylosowana nagroda w animacji WORLD dostaje poświatę (glow) po zatrzymaniu taśmy. Włącznik `animation.world.glow` i kolor `animation.world.glow-color` (`#RRGGBB`, domyślnie `#FFAC27`; puste = biały).
+- Cząsteczki przy wygranej można wyłączyć: `animation.world.particles: false`.
+- `config.yml` w wersji 8 - nowe klucze dopisują się same do starych plików.
 
 ### build
 - **Wersja `0.1.0-b25`** (3 ukończone zadania od `0.1.0-b24`). Jar: `build/libs/dcCrates-0.1.0-b25.jar`.
