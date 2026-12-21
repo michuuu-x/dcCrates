@@ -29,6 +29,9 @@ import java.util.function.BiConsumer;
  */
 public class MassOpenAnimationGui extends AbstractCrateGui {
 
+    /** Domyślne {@code close-delay-ticks}: 2 s na obejrzenie wygranych. */
+    private static final long DEFAULT_CLOSE_DELAY = 40;
+
     private final Crate crate;
     private final int amount;
     private final int targetColumn;
@@ -53,6 +56,7 @@ public class MassOpenAnimationGui extends AbstractCrateGui {
 
         this.targetColumn = section.getInt("target-column", 4);
         if (section.getBoolean("lock-while-rolling", true)) lockClose(plugin);
+        long closeDelayTicks = section.getLong("close-delay-ticks", DEFAULT_CLOSE_DELAY);
         Material markerMaterial = Material.matchMaterial(section.getString("marker-material", "LIME_STAINED_GLASS_PANE"));
 
         int markerRow = amount;
@@ -90,6 +94,7 @@ public class MassOpenAnimationGui extends AbstractCrateGui {
                             (float) configManager.getSoundFinishVolume(), (float) configManager.getSoundFinishPitch());
                     unlockClose();
                     onFinish.accept(player, finalRewards);
+                    closeLater(plugin, player, closeDelayTicks);
                     return;
                 }
 

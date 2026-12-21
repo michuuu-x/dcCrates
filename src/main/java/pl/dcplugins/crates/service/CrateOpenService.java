@@ -234,6 +234,7 @@ public class CrateOpenService {
                 reward -> {
                     menu.unlockClose();
                     giveReward(player, crate, reward);
+                    menu.closeLater(plugin, player, menu.closeDelayTicks());
                 }
         );
         animation.start();

@@ -98,17 +98,20 @@ public final class IconAtlas {
     private final int scale;
     /** Powiększenie liczby sztuk w ramce wygranej względem zwykłego tekstu ({@code frame-count-scale}). */
     private final double frameCountScale;
+    /** Powiększenie liczby sztuk w slocie paska względem zwykłego tekstu ({@code strip-count-scale}). */
+    private final double stripCountScale;
     private final Map<Material, Glyph> byMaterial;
     private final Map<String, Glyph> byPath;
     private final Map<String, Glyph> byKey;
     private final @Nullable BufferedImage ascii;
     private final int[] asciiWidth;
 
-    private IconAtlas(String namespace, int scale, double frameCountScale, Map<Material, Glyph> byMaterial,
+    private IconAtlas(String namespace, int scale, CountScales counts, Map<Material, Glyph> byMaterial,
                       Map<String, Glyph> byPath, Map<String, Glyph> byKey, @Nullable BufferedImage ascii) {
         this.namespace = namespace;
         this.scale = scale;
-        this.frameCountScale = frameCountScale;
+        this.frameCountScale = counts.frame();
+        this.stripCountScale = counts.strip();
         this.byMaterial = byMaterial;
         this.byPath = byPath;
         this.byKey = byKey;
@@ -117,8 +120,12 @@ public final class IconAtlas {
     }
 
     /** Pusty atlas (przed zbudowaniem paczki): brak ikon. */
-    public static IconAtlas empty(String namespace, int scale, double frameCountScale) {
-        return new IconAtlas(namespace, scale, frameCountScale, Map.of(), Map.of(), Map.of(), null);
+    public static IconAtlas empty(String namespace, int scale, CountScales counts) {
+        return new IconAtlas(namespace, scale, counts, Map.of(), Map.of(), Map.of(), null);
+    }
+
+    /** Powiększenie liczby sztuk względem zwykłego tekstu: w slocie paska i w ramce wygranej. */
+    public record CountScales(double strip, double frame) {
     }
 
     /**
@@ -126,11 +133,11 @@ public final class IconAtlas {
      * @param blockModelDetail bloki jako ikony 3D z modeli Minecrafta (jak w ekwipunku): pikseli obrazu na piksel
      *                         GUI; 0 = płaskie tekstury
      * @param scale       powiększenie okna: ikony i cyfry w czcionkach są {@code scale} razy większe
-     * @param frameCountScale powiększenie liczby sztuk w ramce wygranej względem zwykłego tekstu
+     * @param counts      powiększenie liczby sztuk w slocie paska i w ramce wygranej względem zwykłego tekstu
      * @param modelAssets folder {@code assets} paczki z modelami 3D ikon dodatkowych (np. Nexo) albo {@code null}
      */
     public static IconAtlas build(String namespace, Function<Material, String> texturePath, int blockModelDetail,
-                                  ClassLoader loader, int scale, double frameCountScale, Map<String, ExtraIcon> extraIcons,
+                                  ClassLoader loader, int scale, CountScales counts, Map<String, ExtraIcon> extraIcons,
                                   @Nullable Path modelAssets) throws IOException {
         Map<Material, Glyph> byMaterial = new EnumMap<>(Material.class);
         Map<String, Glyph> byPath = new LinkedHashMap<>();
@@ -190,7 +197,7 @@ public final class IconAtlas {
             }
             if (glyph != null) byKey.put(entry.getKey(), glyph);
         }
-        return new IconAtlas(namespace, scale, frameCountScale, Collections.unmodifiableMap(byMaterial),
+        return new IconAtlas(namespace, scale, counts, Collections.unmodifiableMap(byMaterial),
                 Collections.unmodifiableMap(byPath), Collections.unmodifiableMap(byKey),
                 loadImage(loader, ASCII_RESOURCE));
     }
@@ -221,9 +228,12 @@ public final class IconAtlas {
         return (int) (0.5f + image.visible() * (float) height / image.height()) + 1;
     }
 
-    /** Wysokość znaków liczby sztuk w px okna: w slocie jak zwykły tekst, w ramce {@code frame-count-scale} razy większa. */
+    /**
+     * Wysokość znaków liczby sztuk w px okna względem zwykłego tekstu: w slocie paska {@code strip-count-scale},
+     * w ramce wygranej {@code frame-count-scale}.
+     */
     public int countHeight(boolean big) {
-        return (int) Math.round(DEFAULT_TEXT_HEIGHT * (big ? frameCountScale : 1.0) * scale);
+        return Math.max(1, (int) Math.round(DEFAULT_TEXT_HEIGHT * (big ? frameCountScale : stripCountScale) * scale));
     }
 
     /** Szerokość liczby sztuk w px okna, tak jak liczy ją klient (także przy ułamkowym powiększeniu). */
@@ -314,10 +324,9 @@ public final class IconAtlas {
     /** Czcionka cyfr: font/ascii.png z przesunięciem w dół; tylko drukowalne znaki ASCII. */
     public JsonObject countFontJson(boolean big) {
         int height = countHeight(big);
-        // W ramce dolna krawędź cyfr (7 z 8 wierszy komórki znaku) w rogu wnętrza, niezależnie od wielkości cyfr
-        int offset = big
-                ? RollLayout.BIG_COUNT_BOTTOM * scale - Math.round(height * DIGIT_ROWS / (float) DEFAULT_TEXT_HEIGHT)
-                : RollLayout.COUNT_OFFSET * scale;
+        // Dolna krawędź cyfr (7 z 8 wierszy komórki znaku) w rogu wnętrza slotu / ramki, niezależnie od wielkości
+        int bottom = big ? RollLayout.BIG_COUNT_BOTTOM : RollLayout.COUNT_BOTTOM;
+        int offset = bottom * scale - Math.round(height * DIGIT_ROWS / (float) DEFAULT_TEXT_HEIGHT);
         JsonArray providers = new JsonArray();
         providers.add(FontJson.bitmap(namespace + ":" + ASCII_FILE, height, DialogAtlas.LINE_TOP_ASCENT - offset,
                 asciiRows(true)));

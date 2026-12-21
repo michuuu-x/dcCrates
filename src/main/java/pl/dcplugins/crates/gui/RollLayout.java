@@ -33,8 +33,13 @@ final class RollLayout {
     static final int MARKER_HEIGHT = 23;
     static final int MARKER_HOLE = 4;
     static final int MARKER_OFFSET = ICON_OFFSET - MARKER_HOLE;
-    /** Liczba sztuk jak w ekwipunku: górna krawędź cyfr 9 px pod górą ikony, prawa krawędź przy prawej krawędzi ikony. */
-    static final int COUNT_OFFSET = ICON_OFFSET + 9;
+    /**
+     * Liczba sztuk ({@code strip-count-scale}) w prawym dolnym rogu pola przedmiotu w slocie, {@link #COUNT_MARGIN}
+     * px od jego krawędzi: prawa krawędź cyfr (od lewej krawędzi komórki) i dolna krawędź cyfr (od góry linii).
+     */
+    static final int COUNT_MARGIN = 1;
+    static final int COUNT_RIGHT = ICON_INSET + ICON - COUNT_MARGIN;
+    static final int COUNT_BOTTOM = ICON_OFFSET + ICON - COUNT_MARGIN;
     /** Końcówki paska: ramka osiągnięcia (advancements/task_frame_unobtained.png), zachodzą 2 px na pasek. */
     static final int PANEL_WIDTH = 26;
     static final int PANEL_HEIGHT = 26;

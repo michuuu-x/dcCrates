@@ -154,7 +154,8 @@ public final class RollCanvas {
             sprite(line, left + px(RollLayout.SLOT_INSIDE_X), RollTextures.RARITY, cell.background());
             int iconLeft = left + px(RollLayout.ICON_INSET);
             icon(line, iconLeft, cell, false);
-            count(line, iconLeft + px(RollLayout.ICON + 1), cell.count(), false, colors.count());
+            // +1: po ostatniej cyfrze kursor ma 1 px odstępu, widoczna prawa krawędź cyfr = COUNT_RIGHT
+            count(line, left + px(RollLayout.COUNT_RIGHT) + 1, cell.count(), false, colors.count());
         }
 
         int stripLeft = center - visible * pitch / 2;

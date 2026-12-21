@@ -4,7 +4,13 @@ Wszystkie znaczące zmiany w tym projekcie będą dokumentowane w tym pliku.
 
 ## [Unreleased]
 
-Ukończone zadania od ostatniej wersji: 0/3
+Ukończone zadania od ostatniej wersji: 2/3
+
+### feat (automatyczne zamykanie menu ruletki GUI)
+- W trybie animacji `GUI` (pojedyncze i masowe otwieranie) menu ruletki po wylosowaniu zostawało otwarte, aż gracz sam je zamknął. Teraz zamyka się samo po `close-delay-ticks` (domyślnie `40` = 2 s na obejrzenie wygranej, `0` = zostaje otwarte) w `menus/opening.yml` i `menus/mass-open-animation.yml`. Nie zamyka menu, jeśli gracz otworzył w międzyczasie inne. Klucz dopisywany sam do istniejących plików.
+
+### fix (liczba sztuk w slotach paska)
+- Liczba sztuk w slotach paska kręcenia ROLL była za duża i wychodziła poza slot (np. `60` nachodziło na sąsiedni slot). Teraz jest mniejsza (domyślnie 0,75 zwykłego tekstu) i stoi w prawym dolnym rogu pola przedmiotu, z 1 px odstępu od krawędzi z prawej i od dołu. Wielkość ustawia nowy klucz `strip-count-scale` w `menus/roll.yml` (0.5-1.0, zapisany w paczce: po zmianie nowa paczka dla graczy).
 
 ### build
 - **Wersja `0.1.0-b23`** (3 ukończone zadania od `0.1.0-b22`). Jar: `build/libs/dcCrates-0.1.0-b23.jar`.

@@ -124,6 +124,11 @@ public class RollMenuConfig {
         return Math.clamp(config.getDouble("frame-count-scale", 1.5), 1.0, 2.0);
     }
 
+    /** Wielkość liczby sztuk w slocie paska względem zwykłego tekstu (0.5-1, np. 0.75). */
+    public double stripCountScale() {
+        return Math.clamp(config.getDouble("strip-count-scale", 0.75), 0.5, 1.0);
+    }
+
     /** Czy przy masowym otwieraniu nad każdym rzędem paska jest nazwa nagrody pod wskaźnikiem. */
     public boolean massRewardNames() {
         return config.getBoolean("mass-reward-names", true);

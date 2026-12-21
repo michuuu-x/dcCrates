@@ -6,3 +6,4 @@ title: "<black><bold>OTWIERANIE <amount>x <crate_name>" # Tytuł (<amount>, <cra
 target-column: 4 # Kolumna (0-8), na której zatrzymuje się animacja w każdym rzędzie
 marker-material: LIME_STAINED_GLASS_PANE # Znacznik kolumny docelowej pod ostatnim rzędem
 lock-while-rolling: true # Menu nie da się zamknąć, dopóki animacja trwa
+close-delay-ticks: 40 # Po ilu tickach od wylosowania menu zamyka się samo (20 = 1 s, 0 = zostaje otwarte)

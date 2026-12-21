@@ -35,6 +35,9 @@ frames-per-row: 5
 # Wielkość liczby sztuk w ramce wygranej względem zwykłego tekstu (1.0-2.0); stoi w prawym dolnym rogu
 # ramki. Zapisane w paczce: po zmianie nowa paczka dla graczy
 frame-count-scale: 1.5
+# Wielkość liczby sztuk w slotach paska względem zwykłego tekstu (0.5-1.0); stoi w prawym dolnym rogu
+# slotu. Zapisane w paczce: po zmianie nowa paczka dla graczy
+strip-count-scale: 0.75
 # Tło rzadkości we wnętrzu slotu: półprzezroczysty gradient, krycie w % (0-100) u góry i u dołu slotu.
 # Zapisane w paczce: po zmianie nowa paczka dla graczy
 rarity-opacity-top: 20 # Krycie u góry slotu

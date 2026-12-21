@@ -75,7 +75,7 @@ public class ResourcePackService {
 
     private record BuildInput(PackSettings settings, int scale, int opacityTop, int opacityBottom, int blockModelDetail,
                               Function<Material, String> texture, int nameScale, boolean nexoItems,
-                              double frameCountScale) {
+                              IconAtlas.CountScales counts) {
     }
 
     public ResourcePackService(JavaPlugin plugin, ConfigManager config, IconsConfig iconsConfig, RollMenuConfig rollMenu,
@@ -91,7 +91,7 @@ public class ResourcePackService {
         String namespace = config.getPackSettings().namespace();
         int scale = rollMenu.scale();
         this.atlases = new RollCanvas.Atlases(DialogAtlas.build(namespace, RollCanvas.textureSpecs(loader(), scale, rollMenu.rarityOpacity(true), rollMenu.rarityOpacity(false))),
-                IconAtlas.empty(namespace, scale, rollMenu.frameCountScale()), scale);
+                IconAtlas.empty(namespace, scale, countScales()), scale);
     }
 
     /** Atlasy okna ROLL odpowiadające ostatnio zbudowanej paczce. */
@@ -159,7 +159,12 @@ public class ResourcePackService {
     private BuildInput input() {
         return new BuildInput(config.getPackSettings(), rollMenu.scale(), rollMenu.rarityOpacity(true), rollMenu.rarityOpacity(false),
                 iconsConfig.blockModelDetail(), iconsConfig::texture, rollMenu.rewardNameScale(), iconsConfig.nexoItems(),
-                rollMenu.frameCountScale());
+                countScales());
+    }
+
+    /** Wielkość liczby sztuk w slocie paska i w ramce wygranej (z menus/roll.yml). */
+    private IconAtlas.CountScales countScales() {
+        return new IconAtlas.CountScales(rollMenu.stripCountScale(), rollMenu.frameCountScale());
     }
 
     /** Atlasy w skali z menus/roll.yml (skala jest zapisana w czcionkach paczki). */
@@ -167,7 +172,7 @@ public class ResourcePackService {
         String namespace = input.settings().namespace();
         DialogAtlas dialog = DialogAtlas.build(namespace, RollCanvas.textureSpecs(loader(), input.scale(), input.opacityTop(), input.opacityBottom()));
         IconAtlas icons = IconAtlas.build(namespace, input.texture(), input.blockModelDetail(), loader(), input.scale(),
-                input.frameCountScale(), input.nexoItems() ? nexoIcons() : Map.of(), input.nexoItems() ? nexoTextures.assetsFolder() : null);
+                input.counts(), input.nexoItems() ? nexoIcons() : Map.of(), input.nexoItems() ? nexoTextures.assetsFolder() : null);
         return new RollCanvas.Atlases(dialog, icons, input.scale());
     }
 

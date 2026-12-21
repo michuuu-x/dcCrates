@@ -72,6 +72,19 @@ public abstract class AbstractCrateGui implements CrateGui, InventoryHolder {
         this.closeLockPlugin = null;
     }
 
+    /**
+     * Zamyka menu graczowi po {@code ticks} tickach, jeśli wciąż ma je otwarte (nie zamyka menu, które otworzył
+     * w międzyczasie); {@code ticks <= 0} = menu zostaje otwarte.
+     */
+    public void closeLater(JavaPlugin plugin, Player player, long ticks) {
+        if (ticks <= 0) return;
+        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+            if (player.isOnline() && player.getOpenInventory().getTopInventory() == inventory) {
+                player.closeInventory();
+            }
+        }, ticks);
+    }
+
     @Override
     public void onClose(Player player, InventoryCloseEvent.Reason reason) {
         JavaPlugin plugin = closeLockPlugin;
