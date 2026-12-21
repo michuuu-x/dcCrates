@@ -6,6 +6,7 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
+import pl.dcplugins.crates.model.Crate;
 import pl.dcplugins.crates.model.CrateReward;
 import pl.dcplugins.crates.service.RewardPresentationService;
 import pl.dcplugins.crates.service.RewardService;
@@ -26,7 +27,7 @@ public class CrateOpenAnimation extends BukkitRunnable {
     private final Inventory inventory;
     private final List<Integer> rouletteSlots;
     private final int finalSlot;
-    private final List<CrateReward> rewardPool;
+    private final Crate crate;
     private final RewardService rewardService;
     private final RewardPresentationService presentationService;
     private final int durationTicks;
@@ -43,7 +44,7 @@ public class CrateOpenAnimation extends BukkitRunnable {
     private final CrateReward finalReward;
 
     public CrateOpenAnimation(JavaPlugin plugin, Player player, Inventory inventory, List<Integer> rouletteSlots,
-                               int finalSlot, List<CrateReward> rewardPool, RewardService rewardService,
+                               int finalSlot, Crate crate, RewardService rewardService,
                                RewardPresentationService presentationService, CrateReward finalReward,
                                int durationTicks, int intervalTicks, Sound tickSound, Sound finishSound,
                                float tickVolume, float tickPitch, float finishVolume, float finishPitch,
@@ -53,7 +54,7 @@ public class CrateOpenAnimation extends BukkitRunnable {
         this.inventory = inventory;
         this.rouletteSlots = rouletteSlots;
         this.finalSlot = finalSlot;
-        this.rewardPool = rewardPool;
+        this.crate = crate;
         this.rewardService = rewardService;
         this.presentationService = presentationService;
         this.finalReward = finalReward;
@@ -79,7 +80,7 @@ public class CrateOpenAnimation extends BukkitRunnable {
             if (finalReward != null) {
                 // Finałowa nagroda zawsze świeci (efekt "wygranej"), niezależnie od tego,
                 // czy ma przypisaną rzadkość - to buildDetailed dokłada dodatkowo, jeśli tak.
-                ItemStack finalDisplay = new ItemBuilder(presentationService.buildDetailed(finalReward)).glow(true).build();
+                ItemStack finalDisplay = new ItemBuilder(presentationService.buildDetailed(crate, finalReward)).glow(true).build();
                 inventory.setItem(finalSlot, finalDisplay);
             }
             player.playSound(player.getLocation(), finishSound, finishVolume, finishPitch);
@@ -88,7 +89,7 @@ public class CrateOpenAnimation extends BukkitRunnable {
         }
 
         for (int slot : rouletteSlots) {
-            CrateReward random = rewardService.randomForAnimation(rewardPool);
+            CrateReward random = rewardService.randomForAnimation(crate.getRewards());
             if (random == null) continue;
             inventory.setItem(slot, presentationService.buildSimple(random));
         }

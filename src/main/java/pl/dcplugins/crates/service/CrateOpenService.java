@@ -6,17 +6,15 @@ import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
-import pl.dcplugins.crates.service.CrateOpenAnimation;
-import pl.dcplugins.crates.service.ItemDisplayRouletteAnimation;
+import org.bukkit.plugin.java.JavaPlugin;
+import pl.dcplugins.crates.api.event.CrateOpenEvent;
 import pl.dcplugins.crates.config.ConfigManager;
 import pl.dcplugins.crates.config.MessagesManager;
-import pl.dcplugins.crates.config.RaritiesConfig;
 import pl.dcplugins.crates.gui.CrateOpeningGui;
 import pl.dcplugins.crates.model.AnimationType;
 import pl.dcplugins.crates.model.Crate;
 import pl.dcplugins.crates.model.CrateKey;
 import pl.dcplugins.crates.model.CrateReward;
-import pl.dcplugins.crates.model.RewardType;
 import pl.dcplugins.crates.util.PluginLogger;
 
 import java.util.ArrayList;
@@ -24,21 +22,50 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
+/**
+ * Otwieranie skrzynek: sprawdzenie warunków (nagrody, wolne sloty, limit otwierania, cooldown skrzynki,
+ * {@link CrateOpenEvent}), pobranie kluczy, losowanie z limitami nagród i animacje. Samo wydanie nagrody
+ * robi {@link RewardGrantService}.
+ */
 public class CrateOpenService {
 
-    private final org.bukkit.plugin.java.JavaPlugin plugin;
+    private final JavaPlugin plugin;
     private final ConfigManager configManager;
     private final MessagesManager messages;
     private final KeyService keyService;
     private final RewardService rewardService;
     private final RewardPresentationService presentationService;
-    private final RaritiesConfig raritiesConfig;
     private final OpenLimitService openLimitService;
+    private final RewardLimitService rewardLimits;
+    private final CrateCooldownService crateCooldowns;
+    private final CooldownService cooldowns;
+    private final RewardGrantService grantService;
     private final NumberFormatter numbers;
     private final PluginLogger logger;
     /** Bloki z trwającą animacją WORLD (klucz bloku -> liczba animacji), np. do chowania efektów skrzyni. */
     private final Map<String, Integer> worldAnimations = new HashMap<>();
+
+    public CrateOpenService(JavaPlugin plugin, ConfigManager configManager, MessagesManager messages,
+                            KeyService keyService, RewardService rewardService, RewardPresentationService presentationService,
+                            OpenLimitService openLimitService, RewardLimitService rewardLimits,
+                            CrateCooldownService crateCooldowns, CooldownService cooldowns, RewardGrantService grantService,
+                            NumberFormatter numbers, PluginLogger logger) {
+        this.plugin = plugin;
+        this.configManager = configManager;
+        this.messages = messages;
+        this.keyService = keyService;
+        this.rewardService = rewardService;
+        this.presentationService = presentationService;
+        this.openLimitService = openLimitService;
+        this.rewardLimits = rewardLimits;
+        this.crateCooldowns = crateCooldowns;
+        this.cooldowns = cooldowns;
+        this.grantService = grantService;
+        this.numbers = numbers;
+        this.logger = logger;
+    }
 
     /** Czy nad tym blokiem trwa teraz animacja WORLD. */
     public boolean isWorldAnimationRunning(Location block) {
@@ -47,22 +74,6 @@ public class CrateOpenService {
 
     private static String blockKey(Location location) {
         return location.getWorld().getName() + ";" + location.getBlockX() + ";" + location.getBlockY() + ";" + location.getBlockZ();
-    }
-
-    public CrateOpenService(org.bukkit.plugin.java.JavaPlugin plugin, ConfigManager configManager, MessagesManager messages,
-                             KeyService keyService, RewardService rewardService, RewardPresentationService presentationService,
-                             RaritiesConfig raritiesConfig, OpenLimitService openLimitService, NumberFormatter numbers,
-                             PluginLogger logger) {
-        this.plugin = plugin;
-        this.numbers = numbers;
-        this.configManager = configManager;
-        this.messages = messages;
-        this.keyService = keyService;
-        this.rewardService = rewardService;
-        this.presentationService = presentationService;
-        this.raritiesConfig = raritiesConfig;
-        this.openLimitService = openLimitService;
-        this.logger = logger;
     }
 
     public boolean hasKey(Player player, Crate crate) {
@@ -76,7 +87,7 @@ public class CrateOpenService {
         return keyService.getKeysConfig().get(crate.getKeyId());
     }
 
-    /** Liczba kluczy tej skrzynki w ekwipunku gracza (0, gdy skrzynka nie ma klucza). */
+    /** Liczba kluczy tej skrzynki u gracza (0, gdy skrzynka nie ma klucza). */
     public int countKeys(Player player, Crate crate) {
         CrateKey key = keyRequired(crate);
         return key == null ? 0 : keyService.countKeys(player, key.getId());
@@ -88,20 +99,29 @@ public class CrateOpenService {
     }
 
     /**
-     * Sprawdza limit otwierania i pobiera 1 klucz (z komunikatem, gdy się nie da).
+     * Sprawdza warunki i pobiera 1 klucz (z komunikatem, gdy się nie da).
      *
      * @return czy skrzynkę można otworzyć
      */
     public boolean consumeSingleKey(Player player, Crate crate) {
-        if (!checkFreeSlots(player) || !checkOpenLimit(player, crate)) {
+        if (!checkOpen(player, crate, 1, false)) {
             return false;
         }
         CrateKey key = keyRequired(crate);
         if (key == null || !keyService.removeKeys(player, key.getId(), 1)) {
-            sendNoKey(player, crate, key);
+            sendNoKey(player);
             return false;
         }
-        openLimitService.recordOpen(player.getUniqueId(), crate.getId());
+        recordOpen(player, crate);
+        return true;
+    }
+
+    /** Otwarcie bez klucza (komenda /crates open): te same warunki, bez pobierania klucza. */
+    public boolean startFree(Player player, Crate crate) {
+        if (!checkOpen(player, crate, 1, true)) {
+            return false;
+        }
+        recordOpen(player, crate);
         return true;
     }
 
@@ -112,6 +132,55 @@ public class CrateOpenService {
         } else {
             finishMassOpen(player, crate, rewards);
         }
+    }
+
+    /** Wszystkie warunki otwarcia przed pobraniem kluczy, na końcu {@link CrateOpenEvent}. */
+    private boolean checkOpen(Player player, Crate crate, int amount, boolean free) {
+        if (!checkRollableRewards(player, crate) || !checkFreeSlots(player) || !checkOpenLimit(player, crate)
+                || !checkCrateCooldown(player, crate)) {
+            return false;
+        }
+        CrateOpenEvent event = new CrateOpenEvent(player, crate, amount, free);
+        Bukkit.getPluginManager().callEvent(event);
+        return !event.isCancelled();
+    }
+
+    private void recordOpen(Player player, Crate crate) {
+        openLimitService.recordOpen(player.getUniqueId(), crate.getId());
+        crateCooldowns.recordOpen(player, crate);
+    }
+
+    /**
+     * Czy cokolwiek może teraz wypaść graczowi (waga > 0, limity i cooldowny nagród); jeśli nie -
+     * komunikat i otwieranie przerwane, zanim zabierze klucz.
+     */
+    private boolean checkRollableRewards(Player player, Crate crate) {
+        if (rewardService.rollable(crate.getRewards()).isEmpty()) {
+            logger.warn("Skrzynka " + crate.getId() + " nie posiada nagród z wagą > 0.");
+            messages.send(player, "crate.no-rewards");
+            return false;
+        }
+        if (!rewardService.hasRollable(crate, player)) {
+            messages.send(player, "crate.no-rewards-available");
+            return false;
+        }
+        return true;
+    }
+
+    /** Cooldown skrzynki (globalny i gracza), zapisywany w bazie. */
+    private boolean checkCrateCooldown(Player player, Crate crate) {
+        if (crateCooldowns.bypasses(player)) return true;
+        long global = crateCooldowns.globalSeconds(crate);
+        if (global > 0) {
+            messages.send(player, "crate.cooldown-global", cooldowns.placeholders(global));
+            return false;
+        }
+        long own = crateCooldowns.playerSeconds(player, crate);
+        if (own > 0) {
+            messages.send(player, "crate.cooldown-player", cooldowns.placeholders(own));
+            return false;
+        }
+        return true;
     }
 
     /**
@@ -137,9 +206,8 @@ public class CrateOpenService {
     }
 
     /**
-     * Sprawdza opcjonalny limit otwierania (cooldown + ilość w oknie czasowym) danej
-     * skrzynki. Jeśli limit jest przekroczony, wysyła komunikat z pozostałym czasem
-     * i zwraca false - wywołujący powinien przerwać dalsze otwieranie.
+     * Opcjonalny limit otwierania (cooldown + ilość w oknie czasowym, w pamięci). Po przekroczeniu
+     * komunikat z pozostałym czasem i {@code false}.
      */
     private boolean checkOpenLimit(Player player, Crate crate) {
         if (!crate.isOpenLimitEnabled()) {
@@ -148,65 +216,60 @@ public class CrateOpenService {
         long remaining = openLimitService.secondsUntilNextOpen(
                 player.getUniqueId(), crate.getId(), crate.getOpenLimitCooldownSeconds(), crate.getOpenLimitAmount());
         if (remaining > 0) {
-            Map<String, String> placeholders = new HashMap<>();
-            placeholders.put("seconds", String.valueOf(remaining));
-            messages.send(player, "crate.open-limit-reached", placeholders);
+            messages.send(player, "crate.open-limit-reached", cooldowns.placeholders(remaining));
             return false;
         }
         return true;
     }
 
-    /**
-     * Losuje jedną nagrodę dla danej skrzynki, uwzględniając ewentualne nadpisanie
-     * (per-skrzynka) lub domyślne globalne ustawienie systemu "Rarity Weights".
-     */
-    private CrateReward rollForCrate(Crate crate) {
-        Boolean override = crate.getRarityWeightsEnabled();
-        boolean useWeights = override != null ? override : configManager.isRarityWeightsEnabledByDefault();
-        if (useWeights) {
-            return rewardService.rollWithRarityWeights(crate.getRewards(), raritiesConfig);
-        }
-        return rewardService.roll(crate.getRewards());
+    /** Losuje nagrodę dla gracza (z limitami i cooldownami) i od razu zapisuje wygraną. */
+    private CrateReward rollFor(Player player, Crate crate) {
+        CrateReward reward = rewardService.roll(crate, player);
+        rewardLimits.recordWin(player, crate, reward);
+        return reward;
     }
 
     /**
-     * Losuje z góry `amount` nagród dla danej skrzynki (używane przez masowe otwieranie -
-     * losowanie odbywa się raz, przed rozpoczęciem animacji, a nie w jej trakcie).
+     * Losuje z góry {@code amount} nagród (masowe otwieranie i ROLL - przed animacją). Każda wygrana jest
+     * zapisywana od razu, więc limity działają też w obrębie jednej paczki.
      */
-    public List<CrateReward> rollBatch(Crate crate, int amount) {
+    public List<CrateReward> rollBatch(Player player, Crate crate, int amount) {
         List<CrateReward> result = new ArrayList<>();
         for (int i = 0; i < amount; i++) {
-            result.add(rollForCrate(crate));
+            result.add(rollFor(player, crate));
         }
         return result;
     }
 
     /**
-     * Otwarcie z animacją - konsumuje 1 klucz, losuje finałową nagrodę z góry i uruchamia
-     * animację w trybie wynikającym z ustawień skrzynki (nadpisanie) lub globalnej wartości
-     * domyślnej z config.yml: GUI - ruletka w osobnym menu (menus/opening.yml), WORLD - ruletka
-     * z encji ItemDisplay nad blokiem skrzynki.
+     * Otwarcie z animacją - pobiera 1 klucz, losuje nagrodę z góry i uruchamia animację GUI (menus/opening.yml)
+     * albo WORLD (ItemDisplay nad blokiem; bez bloku - GUI).
      *
-     * @param worldLocation lokalizacja fizycznego bloku skrzynki - wymagana dla trybu WORLD,
-     *                       może być {@code null}, jeśli skrzynka nie jest fizycznie zbindowana
-     *                       (wtedy automatycznie użyty zostanie tryb GUI)
-     * @param openingMenu    tworzy menu animacji GUI - dopiero po pobraniu klucza, tylko w trybie GUI
+     * @param worldLocation blok skrzynki dla trybu WORLD albo {@code null}
+     * @param openingMenu   tworzy menu animacji GUI - dopiero po pobraniu klucza, tylko w trybie GUI
      */
-    public void openWithAnimation(Player player, Crate crate, Location worldLocation,
-                                  java.util.function.Supplier<CrateOpeningGui> openingMenu) {
-        if (!consumeSingleKey(player, crate)) {
-            return;
+    public void openWithAnimation(Player player, Crate crate, Location worldLocation, Supplier<CrateOpeningGui> openingMenu) {
+        if (consumeSingleKey(player, crate)) {
+            runAnimation(player, crate, worldLocation, openingMenu);
         }
+    }
 
-        CrateReward finalReward = rollForCrate(crate);
-        AnimationType effectiveType = effectiveAnimationType(crate);
+    /** Jak {@link #openWithAnimation}, ale bez klucza (komenda /crates open). */
+    public void openFreeWithAnimation(Player player, Crate crate, Location worldLocation, Supplier<CrateOpeningGui> openingMenu) {
+        if (startFree(player, crate)) {
+            runAnimation(player, crate, worldLocation, openingMenu);
+        }
+    }
 
-        if (effectiveType == AnimationType.WORLD && worldLocation != null) {
+    private void runAnimation(Player player, Crate crate, Location worldLocation, Supplier<CrateOpeningGui> openingMenu) {
+        CrateReward finalReward = rollFor(player, crate);
+
+        if (effectiveAnimationType(crate) == AnimationType.WORLD && worldLocation != null) {
             player.closeInventory();
             String blockKey = blockKey(worldLocation);
             worldAnimations.merge(blockKey, 1, Integer::sum);
             ItemDisplayRouletteAnimation animation = new ItemDisplayRouletteAnimation(
-                    plugin, configManager, worldLocation, player, crate.getRewards(), rewardService, presentationService,
+                    plugin, configManager, messages, worldLocation, player, crate.getRewards(), rewardService, presentationService,
                     finalReward, reward -> {
                         worldAnimations.computeIfPresent(blockKey, (key, count) -> count > 1 ? count - 1 : null);
                         giveReward(player, crate, reward);
@@ -219,16 +282,11 @@ public class CrateOpenService {
         CrateOpeningGui menu = openingMenu.get();
         player.openInventory(menu.getInventory());
         Inventory animationInventory = menu.getInventory();
-        List<Integer> slots = menu.rouletteSlots();
-        int finalSlot = menu.finalSlot();
         int duration = crate.getAnimationDurationTicks() > 0 ? crate.getAnimationDurationTicks() : configManager.getAnimationDurationTicks();
-        int interval = configManager.getAnimationIntervalTicks();
-        Sound tick = safeSound(configManager.getSoundTick());
-        Sound finish = safeSound(configManager.getSoundFinish());
-
         CrateOpenAnimation animation = new CrateOpenAnimation(
-                plugin, player, animationInventory, slots, finalSlot, crate.getRewards(), rewardService, presentationService,
-                finalReward, duration, interval, tick, finish,
+                plugin, player, animationInventory, menu.rouletteSlots(), menu.finalSlot(), crate, rewardService, presentationService,
+                finalReward, duration, configManager.getAnimationIntervalTicks(),
+                safeSound(configManager.getSoundTick()), safeSound(configManager.getSoundFinish()),
                 (float) configManager.getSoundTickVolume(), (float) configManager.getSoundTickPitch(),
                 (float) configManager.getSoundFinishVolume(), (float) configManager.getSoundFinishPitch(),
                 reward -> {
@@ -240,31 +298,23 @@ public class CrateOpenService {
         animation.start();
     }
 
-    /**
-     * Otwarcie natychmiastowe (bez animacji) - konsumuje 1 klucz i od razu wydaje nagrodę.
-     */
+    /** Otwarcie natychmiastowe (bez animacji) - pobiera 1 klucz i od razu wydaje nagrodę. */
     public void openInstant(Player player, Crate crate) {
-        if (!consumeSingleKey(player, crate)) {
-            return;
+        if (consumeSingleKey(player, crate)) {
+            giveReward(player, crate, rollFor(player, crate));
         }
-        CrateReward reward = rollForCrate(crate);
-        giveReward(player, crate, reward);
     }
 
     /**
-     * Sprawdza i pobiera klucze potrzebne do masowego otwarcia. Faktyczne losowanie nagród
-     * odbywa się osobno przez {@link #rollBatch}, a ich wydanie następuje po zakończeniu
-     * animacji w {@link #finishMassOpen}.
+     * Sprawdza i pobiera klucze do masowego otwarcia. Losowanie robi {@link #rollBatch}, a wydanie
+     * {@link #finishMassOpen} po animacji.
      *
      * @return liczba skrzynek, które faktycznie da się otworzyć (0, jeśli brak kluczy)
      */
     public int tryConsumeKeysForMass(Player player, Crate crate, int requestedAmount) {
-        if (!checkFreeSlots(player) || !checkOpenLimit(player, crate)) {
-            return 0;
-        }
         CrateKey key = keyRequired(crate);
         if (key == null) {
-            sendNoKey(player, crate, null);
+            if (checkRollableRewards(player, crate)) sendNoKey(player);
             return 0;
         }
         int owned = keyService.countKeys(player, key.getId());
@@ -275,17 +325,16 @@ public class CrateOpenService {
             messages.send(player, "crate.not-enough-keys", placeholders);
             return 0;
         }
-        if (!keyService.removeKeys(player, key.getId(), toOpen)) {
+        if (!checkOpen(player, crate, toOpen, false) || !keyService.removeKeys(player, key.getId(), toOpen)) {
             return 0;
         }
-        openLimitService.recordOpen(player.getUniqueId(), crate.getId());
+        recordOpen(player, crate);
         return toOpen;
     }
 
     /**
-     * Wydaje graczowi nagrody wylosowane w animacji masowego otwierania i wysyła podsumowanie.
-     * Globalne komendy skrzyni ("Komendy po otwarciu") wykonywane są raz na całą paczkę,
-     * a nie osobno dla każdej otwartej skrzyni.
+     * Wydaje nagrody wylosowane w masowym otwieraniu i wysyła podsumowanie. Komendy skrzyni
+     * ("Komendy po otwarciu") raz na całą paczkę.
      */
     public void finishMassOpen(Player player, Crate crate, List<CrateReward> rewards) {
         int given = grantAll(player, crate, rewards);
@@ -295,18 +344,13 @@ public class CrateOpenService {
     }
 
     /**
-     * Szybkie otwieranie (SHIFT + PPM na skrzynkę): bez podglądu i animacji otwiera skrzynkę za wszystkie posiadane
-     * klucze (najwyżej {@code quick-open.max-amount}), wydaje nagrody i wypisuje je na czacie.
+     * Szybkie otwieranie (SHIFT + PPM): bez podglądu i animacji za wszystkie klucze (najwyżej
+     * {@code quick-open.max-amount}), nagrody wypisane na czacie.
      */
     public void quickOpenAll(Player player, Crate crate) {
-        if (crate.getRewards().isEmpty()) {
-            logger.warn("Skrzynka " + crate.getId() + " nie posiada żadnych nagród w puli.");
-            messages.send(player, "crate.no-rewards");
-            return;
-        }
         int owned = countKeys(player, crate);
         if (owned <= 0) {
-            sendNoKey(player, crate, keyRequired(crate));
+            if (checkRollableRewards(player, crate)) sendNoKey(player);
             return;
         }
         int max = configManager.getQuickOpenMaxAmount();
@@ -314,7 +358,7 @@ public class CrateOpenService {
         if (opened <= 0) {
             return;
         }
-        List<CrateReward> rewards = rollBatch(crate, opened);
+        List<CrateReward> rewards = rollBatch(player, crate, opened);
         grantAll(player, crate, rewards);
         sendQuickOpenSummary(player, crate, opened, rewards);
     }
@@ -340,16 +384,16 @@ public class CrateOpenService {
                 });
     }
 
-    /** Wydaje nagrody paczki otwarć; komendy skrzyni ("Komendy po otwarciu") raz na całą paczkę. */
+    /** Wydaje nagrody paczki otwarć; komendy skrzyni raz na całą paczkę. */
     private int grantAll(Player player, Crate crate, List<CrateReward> rewards) {
         int given = 0;
         for (CrateReward reward : rewards) {
             if (reward == null) continue;
-            grantReward(player, reward);
+            grantService.grant(player, crate, reward);
             given++;
         }
         if (given > 0) {
-            runOpenCommands(player, crate);
+            grantService.runOpenCommands(player, crate);
         }
         return given;
     }
@@ -359,45 +403,14 @@ public class CrateOpenService {
             logger.warn("Skrzynka " + crate.getId() + " nie posiada żadnych nagród w puli.");
             return;
         }
-        grantReward(player, reward);
-        runOpenCommands(player, crate);
+        grantService.grant(player, crate, reward);
+        grantService.runOpenCommands(player, crate);
         Map<String, String> placeholders = new HashMap<>();
         placeholders.put("reward", reward.getDisplayName());
         messages.send(player, "crate.reward-received", placeholders);
     }
 
-    /**
-     * Wykonuje komendy przypisane do skrzyni jako całości (niezależnie od nagrody),
-     * ustawione w edytorze przez "Komendy po otwarciu".
-     */
-    private void runOpenCommands(Player player, Crate crate) {
-        for (String command : crate.getOpenCommands()) {
-            if (command == null || command.isBlank()) continue;
-            String parsed = command.replace("%player%", player.getName());
-            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), parsed);
-        }
-    }
-
-    /**
-     * Faktycznie realizuje nagrodę zgodnie z jej typem: ITEM - dodaje czysty przedmiot
-     * (bez lore prezentacyjnego z GUI/animacji) do ekwipunku, COMMAND - wykonuje z konsoli
-     * każdą przypisaną komendę, podstawiając %player% pod nazwę gracza.
-     */
-    private void grantReward(Player player, CrateReward reward) {
-        if (reward.getRewardType() == RewardType.COMMAND) {
-            for (String command : reward.getCommands()) {
-                if (command == null || command.isBlank()) continue;
-                String parsed = command.replace("%player%", player.getName());
-                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), parsed);
-            }
-        } else {
-            // Co się nie zmieści w ekwipunku, ląduje na ziemi pod graczem (zamiast przepaść)
-            player.getInventory().addItem(reward.getDisplayItem().clone()).values()
-                    .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
-        }
-    }
-
-    private void sendNoKey(Player player, Crate crate, CrateKey key) {
+    private void sendNoKey(Player player) {
         messages.send(player, "crate.no-key");
     }
 

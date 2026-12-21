@@ -29,4 +29,15 @@ open-mass-lore: # Opis przycisku
   - "<dark_gray>•</dark_gray> <white>ją za wszystkie Twoje klucze."
   - ""
   - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby wybrać ilość"
-reward-slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25] # Sloty z nagrodami
+reward-slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25] # Sloty z nagrodami (więcej nagród = kolejne strony)
+# Strony podglądu (przyciski widać tylko, gdy jest poprzednia / następna strona; w tytule działa <page> i <pages>)
+previous-page-slot: 36 # Slot przycisku poprzedniej strony
+previous-page-material: ARROW # Przedmiot przycisku poprzedniej strony
+previous-page-name: "<#fcb138><bold>POPRZEDNIA STRONA" # Nazwa przycisku poprzedniej strony
+previous-page-lore: # Opis przycisku poprzedniej strony
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby cofnąć stronę"
+next-page-slot: 44 # Slot przycisku następnej strony
+next-page-material: ARROW # Przedmiot przycisku następnej strony
+next-page-name: "<#fcb138><bold>NASTĘPNA STRONA" # Nazwa przycisku następnej strony
+next-page-lore: # Opis przycisku następnej strony
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby przejść dalej"

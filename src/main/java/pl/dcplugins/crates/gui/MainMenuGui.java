@@ -16,11 +16,14 @@ public class MainMenuGui extends AbstractCrateGui {
 
     private final Runnable onOpenCrates;
     private final Runnable onOpenKeys;
+    private final Runnable onOpenRarities;
 
     private final int slotCrates;
     private final int slotKeys;
+    private final int slotRarities;
 
-    public MainMenuGui(GuiConfig guiConfig, Runnable onOpenCrates, Runnable onOpenKeys) {
+    public MainMenuGui(GuiConfig guiConfig, Runnable onOpenCrates, Runnable onOpenKeys, Runnable onOpenRarities) {
+        this.onOpenRarities = onOpenRarities;
         this.onOpenCrates = onOpenCrates;
         this.onOpenKeys = onOpenKeys;
 
@@ -41,6 +44,15 @@ public class MainMenuGui extends AbstractCrateGui {
                 .name(section.getString("slot-keys-name", "<yellow>Zarządzaj kluczami"))
                 .lore(section.getStringList("slot-keys-lore"))
                 .build());
+
+        this.slotRarities = section.getInt("slot-rarities", 13);
+        Material raritiesMaterial = Material.matchMaterial(section.getString("slot-rarities-material", "NETHER_STAR"));
+        if (slotRarities >= 0 && slotRarities < inventory.getSize()) {
+            inventory.setItem(slotRarities, new ItemBuilder(raritiesMaterial == null ? Material.NETHER_STAR : raritiesMaterial)
+                    .name(section.getString("slot-rarities-name", ""))
+                    .lore(section.getStringList("slot-rarities-lore"))
+                    .build());
+        }
     }
 
     @Override
@@ -52,6 +64,8 @@ public class MainMenuGui extends AbstractCrateGui {
             onOpenCrates.run();
         } else if (slot == slotKeys) {
             onOpenKeys.run();
+        } else if (slot == slotRarities) {
+            onOpenRarities.run();
         }
     }
 }

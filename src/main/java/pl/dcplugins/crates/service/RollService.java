@@ -79,7 +79,14 @@ public class RollService {
     public void openSingle(Player player, Crate crate) {
         if (sessions.containsKey(player.getUniqueId())) return;
         if (!openService.consumeSingleKey(player, crate)) return;
-        start(player, crate, openService.rollBatch(crate, 1));
+        start(player, crate, openService.rollBatch(player, crate, 1));
+    }
+
+    /** Otwiera jedną skrzynkę z animacją ROLL bez klucza (komenda /crates open). */
+    public void openFree(Player player, Crate crate) {
+        if (sessions.containsKey(player.getUniqueId())) return;
+        if (!openService.startFree(player, crate)) return;
+        start(player, crate, openService.rollBatch(player, crate, 1));
     }
 
     /** Otwiera {@code requested} skrzynek naraz (tyle, ile gracz ma kluczy) — po jednym rzędzie paska na skrzynkę. */
@@ -87,7 +94,7 @@ public class RollService {
         if (sessions.containsKey(player.getUniqueId())) return;
         int amount = openService.tryConsumeKeysForMass(player, crate, requested);
         if (amount <= 0) return;
-        start(player, crate, openService.rollBatch(crate, amount));
+        start(player, crate, openService.rollBatch(player, crate, amount));
     }
 
     private void start(Player player, Crate crate, List<CrateReward> winners) {

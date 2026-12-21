@@ -46,6 +46,25 @@ import pl.dcplugins.crates.model.DatabaseManager;
 import pl.dcplugins.crates.model.VirtualKeyRepository;
 import pl.dcplugins.crates.util.Keys;
 import pl.dcplugins.crates.util.PluginLogger;
+import org.bukkit.plugin.ServicePriority;
+import pl.dcplugins.crates.api.DcCratesApi;
+import pl.dcplugins.crates.command.CommandExtras;
+import pl.dcplugins.crates.command.CrateActionCommand;
+import pl.dcplugins.crates.integration.PacketEventsHook;
+import pl.dcplugins.crates.listener.UnclaimedKeysListener;
+import pl.dcplugins.crates.model.CrateCooldownRepository;
+import pl.dcplugins.crates.model.RewardStatsRepository;
+import pl.dcplugins.crates.model.UnclaimedKeyRepository;
+import pl.dcplugins.crates.service.CooldownService;
+import pl.dcplugins.crates.service.CrateBlockBinder;
+import pl.dcplugins.crates.service.CrateCooldownService;
+import pl.dcplugins.crates.service.CratePlaceholderService;
+import pl.dcplugins.crates.service.CratePreviewService;
+import pl.dcplugins.crates.service.DcCratesApiService;
+import pl.dcplugins.crates.service.KeyDeliveryService;
+import pl.dcplugins.crates.service.OpenHistoryService;
+import pl.dcplugins.crates.service.RewardGrantService;
+import pl.dcplugins.crates.service.RewardLimitService;
 
 public class Main extends JavaPlugin {
 
@@ -102,16 +121,34 @@ public class Main extends JavaPlugin {
         Keys keys = new Keys(this);
         KeyService keyService = new KeyService(keysConfig, keys, virtualKeyRepository, nexoHook,
                 configManager, cratesConfig);
-        RewardService rewardService = new RewardService();
-        RewardPresentationService presentationService = new RewardPresentationService(raritiesConfig, messagesManager);
-        OpenLimitService openLimitService = new OpenLimitService();
         NumberFormatter numberFormatter = new NumberFormatter(configManager);
+
+        // Limity i cooldowny nagród, cooldowny skrzynek, nieodebrane klucze - w bazie, cache w pamięci
+        RewardStatsRepository statsRepository = new RewardStatsRepository(databaseManager, pluginLogger);
+        statsRepository.load();
+        CrateCooldownRepository cooldownRepository = new CrateCooldownRepository(databaseManager, pluginLogger);
+        cooldownRepository.load();
+        UnclaimedKeyRepository unclaimedRepository = new UnclaimedKeyRepository(databaseManager, pluginLogger);
+        CooldownService cooldownService = new CooldownService(configManager, messagesManager, numberFormatter);
+        RewardLimitService rewardLimitService = new RewardLimitService(statsRepository, cooldownService);
+        CrateCooldownService crateCooldownService = new CrateCooldownService(cooldownRepository, cooldownService);
+        KeyDeliveryService keyDeliveryService = new KeyDeliveryService(keyService, keysConfig, unclaimedRepository);
+
+        RewardService rewardService = new RewardService(configManager, raritiesConfig, rewardLimitService);
+        RewardPresentationService presentationService = new RewardPresentationService(raritiesConfig, messagesManager,
+                rewardService, numberFormatter, rewardLimitService, cooldownService);
+        OpenHistoryService historyService = new OpenHistoryService(this, configManager, pluginLogger);
+        RewardGrantService grantService = new RewardGrantService(messagesManager, presentationService, historyService);
+        OpenLimitService openLimitService = new OpenLimitService();
         CrateOpenService crateOpenService = new CrateOpenService(this, configManager, messagesManager, keyService,
-                rewardService, presentationService, raritiesConfig, openLimitService, numberFormatter, pluginLogger);
+                rewardService, presentationService, openLimitService, rewardLimitService, crateCooldownService,
+                cooldownService, grantService, numberFormatter, pluginLogger);
         this.crateService = new CrateService(cratesConfig, locationRepository);
         crateService.loadLocations();
 
-        this.hologramManager = new HologramManager(this, configManager, messagesManager, crateService, placeholderApiHook);
+        PacketEventsHook packetEventsHook = new PacketEventsHook();
+        this.hologramManager = new HologramManager(this, configManager, messagesManager, crateService, placeholderApiHook,
+                packetEventsHook);
         this.crateModelManager = new CrateModelManager(configManager, crateService, modelEngineHook, pluginLogger);
         this.nexoModelManager = new CrateNexoModelManager(this, configManager, crateService, nexoHook);
         this.effectsManager = new CrateEffectsManager(this, configManager, crateService, presentationService,
@@ -126,10 +163,23 @@ public class Main extends JavaPlugin {
         this.rollService = new RollService(this, configManager, crateOpenService, rewardService, resourcePackService,
                 rollView, pluginLogger);
 
-        BlockInteractListener blockInteractListener = new BlockInteractListener(this, guiConfig, configManager,
-                messagesManager, crateService, keyService, crateOpenService, rewardService, presentationService, keys,
-                rollService, crateModelManager);
+        CratePreviewService previewService = new CratePreviewService(this, guiConfig, configManager, messagesManager,
+                keyService, crateOpenService, rewardService, presentationService, keys, rollService, crateModelManager);
+        CrateBlockBinder blockBinder = new CrateBlockBinder(configManager, crateService, hologramManager,
+                crateModelManager, nexoHook);
+
+        BlockInteractListener blockInteractListener = new BlockInteractListener(configManager, messagesManager,
+                crateService, crateOpenService, previewService);
         Bukkit.getPluginManager().registerEvents(blockInteractListener, this);
+        Bukkit.getPluginManager().registerEvents(new UnclaimedKeysListener(this, configManager, messagesManager,
+                keyDeliveryService, numberFormatter), this);
+
+        // Placeholdery %dccrates_...% (PlaceholderAPI albo wewnętrznie) i publiczne API dla innych pluginów
+        CratePlaceholderService placeholderService = new CratePlaceholderService(crateService, keysConfig, keyService,
+                keyDeliveryService, rewardService, rewardLimitService, crateCooldownService, cooldownService,
+                numberFormatter);
+        Bukkit.getServicesManager().register(DcCratesApi.class, new DcCratesApiService(crateService, keysConfig,
+                keyService, keyDeliveryService, rewardService, previewService), this, ServicePriority.Normal);
         // Modele ModelEngine: odświeżane po każdym (prze)ładowaniu modeli, a klik w hitbox działa jak klik w blok
         modelEngineHook.listen(this::respawnModels, (player, locationKey) -> {
             CrateLocation location = crateService.getLocation(locationKey);
@@ -145,6 +195,9 @@ public class Main extends JavaPlugin {
                 raritiesConfig, presentationService, hologramManager, crateModelManager, nexoModelManager, effectsManager,
                 inputRequestService, keys,
                 resourcePackService,
+                new CommandExtras(numberFormatter, cooldownService, rewardLimitService, keyDeliveryService, blockBinder,
+                        new CrateActionCommand(messagesManager, crateService, keysConfig, previewService, blockBinder,
+                                keyDeliveryService, numberFormatter)),
                 this::reloadAll
         );
         registerCommand(cratesCommand);
@@ -157,7 +210,25 @@ public class Main extends JavaPlugin {
             crateModelManager.spawnAll();
             nexoModelManager.start();
             effectsManager.start();
-            logDetectedIntegrations(placeholderApiHook, modelEngineHook, nexoHook);
+            placeholderApiHook.registerExpansion(this, placeholderService::resolve);
+            // Nexo ładuje się po dcCrates - klik i niszczenie skrzynek z bloków/mebli Nexo
+            nexoHook.registerCrateListener(this, new NexoHook.CrateBlockHandler() {
+                @Override
+                public boolean isCrate(org.bukkit.block.Block block) {
+                    return crateService.getCrateAt(block) != null;
+                }
+
+                @Override
+                public void click(org.bukkit.entity.Player player, org.bukkit.block.Block block) {
+                    blockInteractListener.handleCrateClick(player, block);
+                }
+
+                @Override
+                public void protectedBreak(org.bukkit.entity.Player player) {
+                    messagesManager.send(player, "crate.block-protected");
+                }
+            });
+            logDetectedIntegrations(placeholderApiHook, modelEngineHook, nexoHook, packetEventsHook);
         });
     }
 
@@ -232,7 +303,10 @@ public class Main extends JavaPlugin {
      * faktycznie korzysta - opcjonalną tylko, gdy jest zainstalowana i jej hook działa.
      */
     private void logDetectedIntegrations(PlaceholderApiHook placeholderApiHook, ModelEngineHook modelEngineHook,
-                                         NexoHook nexoHook) {
+                                         NexoHook nexoHook, PacketEventsHook packetEventsHook) {
+        if (packetEventsHook.available()) {
+            logDetected(Bukkit.getPluginManager().getPlugin(PacketEventsHook.PLUGIN_NAME));
+        }
         if (placeholderApiHook.available()) {
             logDetected(Bukkit.getPluginManager().getPlugin("PlaceholderAPI"));
         }

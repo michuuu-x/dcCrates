@@ -4,7 +4,40 @@ Wszystkie znaczące zmiany w tym projekcie będą dokumentowane w tym pliku.
 
 ## [Unreleased]
 
-Ukończone zadania od ostatniej wersji: 2/3
+Ukończone zadania od ostatniej wersji: 1/3
+
+### feat (funkcje z ExcellentCrates: limity, cooldowny, klucze, komendy, API)
+- **Limity wygranych nagród** - globalny (wspólny dla serwera) i na gracza, zapisywane w bazie (`reward_stats`). Wyczerpana nagroda przestaje wypadać, a zamiast niej może wypaść **nagroda zastępcza** (inna nagroda skrzynki). Limity liczą się już przy losowaniu, więc działają też w masowym i szybkim otwieraniu. SHIFT + PPM na przycisku limitu zeruje liczniki. Pomija je `dccrates.bypass.limit`.
+- **Cooldowny nagród** - globalny i gracza, tryb `codziennie` (do `cooldowns.daily-reset-time` w strefie `cooldowns.timezone`) albo własny czas w sekundach. Pomija je `dccrates.bypass.cooldown`.
+- **Cooldowny skrzynek** w bazie (`crate_cooldowns`) - globalny i gracza (przycisk "Cooldown skrzynki" w edytorze, komunikaty `crate.cooldown-global` / `crate.cooldown-player`). Czas wyświetlany jako `1h 5m 3s` (części w `messages.yml: time.*`), także w `crate.open-limit-reached` (`<time>`).
+- **Ogłoszenia wygranych** na czacie, włączane per nagroda (`reward.broadcast`).
+- **Opis nagrody** niezależny od lore przedmiotu (edytowany jak opis skrzynki).
+- **Lore podglądu** pokazuje opis, pozostałe wygrane (globalne i gracza), cooldown, niedostępność i nagrodę zastępczą.
+- **Sortowanie nagród** w edytorze (waga, rzadkość, nazwa, ID) - kolejność zapisuje się na stałe.
+- **Strony podglądu** - więcej nagród niż slotów = przyciski poprzedniej / następnej strony (`menus/preview.yml`).
+- **Anty-spam kliknięć** w skrzynkę (`crate.interact-cooldown-ms`, domyślnie 500 ms).
+- **Historia otwarć** do pliku (`history.log`, format daty `history.date-format`) i/lub konsoli.
+- **Nieodebrane klucze** - klucze dla gracza offline albo bez miejsca w ekwipunku czekają w bazie (`unclaimed_keys`); wydawane same po wejściu (`keys.auto-redeem-on-join`) albo przez `/crates key redeem`. Dotyczy `/crates key give` (teraz też dla graczy offline) i `/crates keyall`.
+- **Nowe komendy**: `/crates open <skrzynia> [gracz]` (bez klucza), `/crates preview <skrzynia> [gracz]`, `/crates assign <skrzynia>` (wskazany blok / mebel Nexo), `/crates key remove <gracz> <id> <ilość>`, `/crates key redeem`. Nowe uprawnienia: `dccrates.command.open`, `dccrates.preview`, `dccrates.preview.others`, `dccrates.take`, `dccrates.redeem`, `dccrates.bypass.limit`, `dccrates.bypass.cooldown`.
+- **Placeholdery `%dccrates_...%`** - rozszerzenie PlaceholderAPI, a bez PlaceholderAPI podstawiane wewnętrznie w wiadomościach i hologramach (lista w `docs.md`).
+- **Bloki i meble Nexo** jako prawdziwe bloki skrzynek - kliknięcie otwiera skrzynkę, zniszczenie jest blokowane.
+- **Hologramy PacketEvents** (`hologram.mode: auto`) - wysyłane pakietami, z osobnym tekstem i PlaceholderAPI dla każdego gracza; bez PacketEvents zwykłe encje.
+- **Publiczne API** - `DcCratesApi` w ServicesManager (skrzynki, klucze, losowanie, otwieranie) oraz zdarzenia `CrateOpenEvent` (anulowalne) i `RewardWinEvent`.
+- **Edytor rzadkości** w menu głównym (`menus/rarity-list.yml`, `menus/rarity-edit.yml`): nazwa, waga, kolor, poświata, dodawanie i usuwanie.
+- **Edytor nagrody** ma nowy rząd przycisków: limity, cooldowny, nagroda zastępcza, ogłoszenie, opis (`menus/reward-edit.yml` ma 4 rzędy - niezmieniony układ przechodzi sam).
+- **Animacja WORLD** pokazuje nazwę nagrody (TextDisplay) nad każdym przedmiotem taśmy; nazwa podąża za przedmiotem i rośnie razem z wygraną (`animation.world.names`, tekst `animation.world-name`).
+- Migracje: `config.yml` v7, `messages.yml` v6, menu v15, nowe tabele w bazie tworzą się same.
+
+### build
+- **Wersja `0.1.0-b24`** (3 ukończone zadania od `0.1.0-b23`). Jar: `build/libs/dcCrates-0.1.0-b24.jar`.
+
+### feat (system wag nagród)
+- Nagrody mają teraz **wagę** zamiast "szansy w %" (jak w ExcellentCrates): szansa na wylosowanie = `waga / suma wag nagród skrzynki`, więc wagi nie muszą sumować się do 100. Waga `0` = nagroda nigdy nie wypada (dalej jest w podglądzie z szansą 0%), waga ujemna zapisuje się jako 0.
+- Lore nagrody w podglądzie i animacjach pokazuje **realną, wyliczoną szansę** (wcześniej surową wartość wpisaną przy nagrodzie). W edytorze nagród lore pokazuje dodatkowo wagę i sumę wag (`item.reward-lore-weight`). Liczby idą przez `number-formatting`.
+- Przy włączonym "Rarity Weights" szansa w lore uwzględnia też wagę rzadkości.
+- W edytorze nagrody przycisk "Szansa" zastąpił przycisk "Waga" (`slot-weight` w `menus/reward-edit.yml`): waga / suma wag i realna szansa. Slot i materiał starego przycisku przechodzą same.
+- Skrzynka bez żadnej nagrody z wagą > 0 nie otwiera się i nie zabiera klucza (komunikat `crate.no-rewards`) - dotyczy zwykłego, natychmiastowego, masowego i szybkiego otwierania.
+- Migracja: klucz `chance` w `crates/<id>.yml` jest czytany jako waga i przy zapisie zamieniany na `weight` (losowanie działa tak samo jak wcześniej). `messages.yml` (v5): klucze `editor.*-chance*` zastąpione `editor.reward-weight-updated`, `editor.prompt-reward-weight(-edit)`; dopisany `item.reward-lore-weight`.
 
 ### feat (automatyczne zamykanie menu ruletki GUI)
 - W trybie animacji `GUI` (pojedyncze i masowe otwieranie) menu ruletki po wylosowaniu zostawało otwarte, aż gracz sam je zamknął. Teraz zamyka się samo po `close-delay-ticks` (domyślnie `40` = 2 s na obejrzenie wygranej, `0` = zostaje otwarte) w `menus/opening.yml` i `menus/mass-open-animation.yml`. Nie zamyka menu, jeśli gracz otworzył w międzyczasie inne. Klucz dopisywany sam do istniejących plików.

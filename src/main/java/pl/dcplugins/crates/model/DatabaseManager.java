@@ -56,6 +56,35 @@ public class DatabaseManager {
                         PRIMARY KEY (player_uuid, key_id)
                     );
                     """);
+            // Wygrane nagród z limitem/cooldownem; scope = "global" albo UUID gracza
+            statement.execute("""
+                    CREATE TABLE IF NOT EXISTS reward_stats (
+                        scope TEXT NOT NULL,
+                        crate_id TEXT NOT NULL,
+                        reward_id TEXT NOT NULL,
+                        wins INTEGER NOT NULL DEFAULT 0,
+                        last_win INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY (scope, crate_id, reward_id)
+                    );
+                    """);
+            // Ostatnie otwarcie skrzynki z cooldownem; scope = "global" albo UUID gracza
+            statement.execute("""
+                    CREATE TABLE IF NOT EXISTS crate_cooldowns (
+                        scope TEXT NOT NULL,
+                        crate_id TEXT NOT NULL,
+                        last_open INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY (scope, crate_id)
+                    );
+                    """);
+            // Klucze, które nie zmieściły się w ekwipunku albo zostały dane graczowi offline
+            statement.execute("""
+                    CREATE TABLE IF NOT EXISTS unclaimed_keys (
+                        player_uuid TEXT NOT NULL,
+                        key_id TEXT NOT NULL,
+                        amount INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY (player_uuid, key_id)
+                    );
+                    """);
         }
     }
 

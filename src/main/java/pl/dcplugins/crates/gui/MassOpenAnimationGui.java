@@ -83,7 +83,7 @@ public class MassOpenAnimationGui extends AbstractCrateGui {
                         if (reward == null) continue;
                         // Finałowa nagroda zawsze świeci (efekt "wygranej"), niezależnie od
                         // tego, czy ma przypisaną rzadkość.
-                        ItemStack finalDisplay = new ItemBuilder(presentationService.buildDetailed(reward)).glow(true).build();
+                        ItemStack finalDisplay = new ItemBuilder(presentationService.buildDetailed(crate, reward)).glow(true).build();
                         inventory.setItem(row * 9 + targetColumn, finalDisplay);
                         for (int col = 0; col < 9; col++) {
                             if (col == targetColumn) continue;

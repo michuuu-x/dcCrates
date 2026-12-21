@@ -1,0 +1,63 @@
+# Wersja pliku - nie edytuj, służy do automatycznej migracji
+version: 15
+
+# Edycja rzadkości (zapis od razu do rarities.yml). Przyciski: slot-<nazwa> (slot), -material, -name, -lore.
+# Placeholdery we wszystkich przyciskach: <id>, <name>, <weight>, <color>, <glow>
+title: "<black><bold>RZADKOŚĆ<dark_gray>:</dark_gray> <id>" # Tytuł (<id>)
+size: 27 # Rozmiar (wielokrotność 9)
+border-material: BLACK_STAINED_GLASS_PANE # Wypełnienie pustych slotów
+
+# Nazwa wyświetlana (MiniMessage)
+slot-name: 10
+slot-name-material: NAME_TAG
+slot-name-name: "<#fcb138><bold>NAZWA"
+slot-name-lore:
+  - "<dark_gray>•</dark_gray> <white>Aktualna<dark_gray>:</dark_gray> <name>"
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zmienić"
+
+# Waga rzadkości (losowanie z wagami rzadkości)
+slot-weight: 12
+slot-weight-material: GOLD_NUGGET
+slot-weight-name: "<#fcb138><bold>WAGA"
+slot-weight-lore:
+  - "<dark_gray>•</dark_gray> <white>Aktualna<dark_gray>:</dark_gray> <#fcb138><weight>"
+  - "<gray>Liczy się, gdy skrzynka losuje z wagami rzadkości."
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zmienić"
+
+# Kolor tła nagrody w animacji ROLL
+slot-color: 14
+slot-color-material: LIGHT_BLUE_DYE
+slot-color-name: "<#fcb138><bold>KOLOR"
+slot-color-lore:
+  - "<dark_gray>•</dark_gray> <white>Aktualny<dark_gray>:</dark_gray> <#fcb138><color>"
+  - "<gray>Tło nagrody w animacji ROLL."
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zmienić"
+
+# Poświata przedmiotów tej rzadkości
+slot-glow: 16
+slot-glow-material: GLOWSTONE_DUST
+slot-glow-name: "<#fcb138><bold>POŚWIATA"
+slot-glow-lore:
+  - "<dark_gray>•</dark_gray> <white>Aktualnie<dark_gray>:</dark_gray> <glow>"
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby wybrać"
+
+# Usunięcie rzadkości (nagrody z nią zostają bez rzadkości)
+slot-delete: 26
+slot-delete-material: BARRIER
+slot-delete-name: "<color:#f01f1f><bold>USUŃ RZADKOŚĆ"
+slot-delete-lore:
+  - "<dark_gray>•</dark_gray> <white>Nagrody z tą rzadkością zostaną bez niej."
+  - ""
+  - "<color:#f01f1f>Kliknij, żeby usunąć"
+
+# Powrót do listy rzadkości
+slot-back: 18
+slot-back-material: ARROW
+slot-back-name: "<white>⏴ Powrót"
+slot-back-lore: []
+
+main-menu-slot: 22 # Slot przycisku powrotu do menu głównego edytora (-1 = bez przycisku; wygląd w global.yml)

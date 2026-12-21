@@ -9,8 +9,6 @@ import org.bukkit.persistence.PersistentDataType;
 import pl.dcplugins.crates.config.GuiConfig;
 import pl.dcplugins.crates.config.MessagesManager;
 import pl.dcplugins.crates.service.InputRequestService;
-import pl.dcplugins.crates.model.Crate;
-import pl.dcplugins.crates.service.CrateService;
 import pl.dcplugins.crates.util.ItemBuilder;
 import pl.dcplugins.crates.util.Keys;
 import pl.dcplugins.crates.util.TextUtil;
@@ -20,12 +18,12 @@ import java.util.List;
 /**
  * GUI zarządzania opisem skrzyni - dodawanie nowych linii, usuwanie pojedynczych (PPM)
  * oraz czyszczenie wszystkich naraz. Wszystkie teksty/lore z menus/<menu>.yml (plik
- * crate-description). Opis jest wyłącznie metadaną skrzyni.
+ * crate-description). Służy do opisu skrzyni i opisu nagrody - linie i zapis podaje wywołujący.
  */
 public class CrateDescriptionGui extends AbstractCrateGui {
 
-    private final Crate crate;
-    private final CrateService crateService;
+    private final List<String> lines;
+    private final Runnable onSave;
     private final MessagesManager messages;
     private final InputRequestService inputService;
     private final GuiConfig guiConfig;
@@ -38,18 +36,18 @@ public class CrateDescriptionGui extends AbstractCrateGui {
     private final int backSlot;
 
     public CrateDescriptionGui(GuiConfig guiConfig, MessagesManager messages, InputRequestService inputService,
-                                CrateService crateService, Keys keys, Crate crate, Runnable onBack) {
+                                Keys keys, String titleName, List<String> lines, Runnable onSave, Runnable onBack) {
         this.guiConfig = guiConfig;
         this.messages = messages;
         this.inputService = inputService;
-        this.crateService = crateService;
         this.keys = keys;
-        this.crate = crate;
+        this.lines = lines;
+        this.onSave = onSave;
         this.onBack = onBack;
 
         ConfigurationSection section = section();
         create(TextUtil.parse(section.getString("title", "<white>Opis: <crate_name>")
-                .replace("<crate_name>", crate.getDisplayName())), section.getInt("size", 27));
+                .replace("<crate_name>", titleName)), section.getInt("size", 27));
         fillBorder(Material.matchMaterial(section.getString("border-material", "GRAY_STAINED_GLASS_PANE")));
         placeMainMenuButton(guiConfig, section);
 
@@ -74,7 +72,6 @@ public class CrateDescriptionGui extends AbstractCrateGui {
 
         Material lineMaterial = Material.matchMaterial(section.getString("line-item-material", "WRITABLE_BOOK"));
         List<String> lineLore = section.getStringList("line-item-lore");
-        List<String> lines = crate.getDescription();
         for (int i = 0; i < lineSlots.size() && i < lines.size(); i++) {
             ItemStack item = new ItemBuilder(lineMaterial == null ? Material.WRITABLE_BOOK : lineMaterial)
                     .name(lines.get(i))
@@ -117,8 +114,8 @@ public class CrateDescriptionGui extends AbstractCrateGui {
 
         if (slot == addSlot) {
             inputService.requestText(player, messages.raw("editor.prompt-description-line"), value -> {
-                crate.getDescription().add(value);
-                crateService.save(crate);
+                lines.add(value);
+                onSave.run();
                 messages.send(player, "editor.description-line-added");
                 refresh(player);
             });
@@ -126,8 +123,8 @@ public class CrateDescriptionGui extends AbstractCrateGui {
         }
 
         if (slot == clearSlot) {
-            crate.getDescription().clear();
-            crateService.save(crate);
+            lines.clear();
+            onSave.run();
             messages.send(player, "editor.description-cleared");
             refresh(player);
             return;
@@ -138,17 +135,13 @@ public class CrateDescriptionGui extends AbstractCrateGui {
             return;
         }
         Integer index = clicked.getItemMeta().getPersistentDataContainer().get(keys.guiValue, PersistentDataType.INTEGER);
-        if (index == null || index < 0 || index >= crate.getDescription().size()) {
+        if (index == null || index < 0 || index >= lines.size()) {
             return;
         }
 
-        crate.getDescription().remove((int) index);
-        crateService.save(crate);
+        lines.remove((int) index);
+        onSave.run();
         messages.send(player, "editor.description-line-removed");
         refresh(player);
-    }
-
-    public Crate getCrate() {
-        return crate;
     }
 }

@@ -21,6 +21,10 @@ import pl.dcplugins.crates.gui.CrateListGui;
 import pl.dcplugins.crates.gui.KeyEditorGui;
 import pl.dcplugins.crates.gui.KeyListGui;
 import pl.dcplugins.crates.gui.MainMenuGui;
+import pl.dcplugins.crates.gui.RarityListGui;
+import pl.dcplugins.crates.service.KeyDeliveryService;
+import pl.dcplugins.crates.util.CommandTargets;
+import org.bukkit.OfflinePlayer;
 import pl.dcplugins.crates.service.HologramManager;
 import pl.dcplugins.crates.service.CrateModelManager;
 import pl.dcplugins.crates.service.CrateNexoModelManager;
@@ -58,6 +62,7 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
     private final CommandSettings commandSettings;
     private final ResourcePackService packService;
     private final CrateEffectsManager effectsManager;
+    private final CommandExtras extras;
 
     public CratesCommand(ConfigManager configManager, CommandSettings commandSettings, MessagesManager messages,
                           GuiConfig guiConfig, CrateService crateService, KeyService keyService, KeysConfig keysConfig,
@@ -66,7 +71,8 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
                           CrateNexoModelManager nexoModelManager,
                           CrateEffectsManager effectsManager,
                           InputRequestService inputService, Keys keys,
-                          ResourcePackService packService, Runnable reloadAll) {
+                          ResourcePackService packService, CommandExtras extras, Runnable reloadAll) {
+        this.extras = extras;
         this.packService = packService;
         this.effectsManager = effectsManager;
         this.crateModelManager = crateModelManager;
@@ -104,6 +110,9 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
             case "keyall" -> handleKeyAll(sender, args);
             case "rarity" -> handleRarity(sender, args);
             case "pack" -> handlePack(sender);
+            case "open" -> extras.actions().open(sender, args);
+            case "preview" -> extras.actions().preview(sender, args);
+            case "assign" -> extras.actions().assign(sender, args);
             default -> messages.send(sender, "command.unknown-subcommand");
         }
         return true;
@@ -193,8 +202,8 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
 
     private void openEditor(Player player, Crate crate) {
         CrateEditorGui editor = new CrateEditorGui(guiConfig, messages, inputService, crateService, configManager,
-                hologramManager, crateModelManager, nexoModelManager, effectsManager, raritiesConfig, presentationService, keys, keyService, crate,
-                () -> openListForPlayer(player));
+                hologramManager, crateModelManager, nexoModelManager, effectsManager, raritiesConfig, presentationService, keys, keyService,
+                extras.binder(), extras.cooldowns(), extras.rewardLimits(), crate, () -> openListForPlayer(player));
         player.openInventory(editor.getInventory());
     }
 
@@ -240,8 +249,15 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
         }
         MainMenuGui mainMenu = new MainMenuGui(guiConfig,
                 () -> openListForPlayer(player),
-                () -> openKeyListForPlayer(player));
+                () -> openKeyListForPlayer(player),
+                () -> openRarityList(player));
         player.openInventory(mainMenu.getInventory());
+    }
+
+    /** Edytor rzadkości (z menu głównego). */
+    private void openRarityList(Player player) {
+        player.openInventory(new RarityListGui(guiConfig, messages, inputService, raritiesConfig, extras.numbers(),
+                () -> openMainMenu(player), 0).getInventory());
     }
 
     private void openList(CommandSender sender) {
@@ -323,6 +339,8 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
             case "give" -> handleKeyGive(sender, args);
             case "list" -> openKeyList(sender);
             case "balance" -> handleKeyBalance(sender, args);
+            case "remove" -> extras.actions().keyRemove(sender, args);
+            case "redeem" -> extras.actions().keyRedeem(sender);
             default -> messages.send(sender, "command.usage-key");
         }
     }
@@ -465,9 +483,9 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
             messages.send(sender, "command.usage-key-give");
             return;
         }
-        Player target = Bukkit.getPlayer(args[2]);
+        OfflinePlayer target = CommandTargets.findPlayer(args[2]);
         if (target == null) {
-            messages.send(sender, "command.player-must-be-online");
+            messages.send(sender, "command.player-not-found", Map.of("player", args[2]));
             return;
         }
         CrateKey key = keysConfig.get(args[3].toLowerCase());
@@ -484,18 +502,37 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
             messages.send(sender, "general.invalid-number");
             return;
         }
-        keyService.giveKeys(target, key, amount);
+        if (amount <= 0) {
+            messages.send(sender, "general.invalid-number");
+            return;
+        }
+        KeyDeliveryService.Delivery delivery = extras.keyDelivery().deliver(target, key, amount);
+        String name = target.getName() == null ? args[2] : target.getName();
 
         Map<String, String> givenPlaceholders = new HashMap<>();
         givenPlaceholders.put("amount", String.valueOf(amount));
         givenPlaceholders.put("id", key.getId());
-        givenPlaceholders.put("player", target.getName());
+        givenPlaceholders.put("player", name);
         messages.send(sender, "key.given", givenPlaceholders);
+        if (delivery.stored() > 0) {
+            givenPlaceholders.put("amount", String.valueOf(delivery.stored()));
+            messages.send(sender, "key.given-unclaimed", givenPlaceholders);
+        }
+        notifyReceived(target.getPlayer(), key, delivery);
+    }
 
-        Map<String, String> receivedPlaceholders = new HashMap<>();
-        receivedPlaceholders.put("amount", String.valueOf(amount));
-        receivedPlaceholders.put("crate", key.getLinkedCrateId() == null ? key.getId() : key.getLinkedCrateId());
-        messages.send(target, "key.received", receivedPlaceholders);
+    /** Komunikaty dla gracza online, który dostał klucze (wydane i czekające jako nieodebrane). */
+    private void notifyReceived(Player target, CrateKey key, KeyDeliveryService.Delivery delivery) {
+        if (target == null) return;
+        if (delivery.given() > 0) {
+            Map<String, String> placeholders = new HashMap<>();
+            placeholders.put("amount", String.valueOf(delivery.given()));
+            placeholders.put("crate", key.getLinkedCrateId() == null ? key.getId() : key.getLinkedCrateId());
+            messages.send(target, "key.received", placeholders);
+        }
+        if (delivery.stored() > 0) {
+            messages.send(target, "key.unclaimed-stored", Map.of("amount", extras.numbers().format(delivery.stored())));
+        }
     }
 
     /**
@@ -546,8 +583,11 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
                 "player", sender.getName());
         int players = 0;
         for (Player target : Bukkit.getOnlinePlayers()) {
-            keyService.giveKeys(target, key, amount);
+            KeyDeliveryService.Delivery delivery = extras.keyDelivery().deliver(target, key, amount);
             messages.send(target, "key.keyall-received", placeholders);
+            if (delivery.stored() > 0) {
+                messages.send(target, "key.unclaimed-stored", Map.of("amount", extras.numbers().format(delivery.stored())));
+            }
             players++;
         }
         messages.send(sender, "key.keyall-given", Map.of(
@@ -559,7 +599,8 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length <= 1) {
-            return filter(List.of("create", "edit", "delete", "list", "key", "keyall", "rarity", "pack", "reload"), arg(args, 0));
+            return filter(List.of("create", "edit", "delete", "list", "key", "keyall", "rarity", "pack", "reload",
+                    "open", "preview", "assign"), arg(args, 0));
         }
         String sub = commandSettings.resolveSubcommand(arg(args, 0));
 
@@ -577,7 +618,13 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
             return List.of();
         }
 
-        if (sub.equalsIgnoreCase("edit") || sub.equalsIgnoreCase("delete")) {
+        if (sub.equals("open") || sub.equals("preview")) {
+            if (args.length <= 2) return filter(crateService.getAll().keySet().stream().toList(), arg(args, 1));
+            if (args.length <= 3) return filter(onlineNames(), arg(args, 2));
+            return List.of();
+        }
+
+        if (sub.equalsIgnoreCase("edit") || sub.equalsIgnoreCase("delete") || sub.equals("assign")) {
             if (args.length <= 2) {
                 return filter(crateService.getAll().keySet().stream().toList(), arg(args, 1));
             }
@@ -586,7 +633,7 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
 
         if (sub.equalsIgnoreCase("key")) {
             if (args.length <= 2) {
-                return filter(List.of("create", "edit", "delete", "give", "list", "balance"), arg(args, 1));
+                return filter(List.of("create", "edit", "delete", "give", "list", "balance", "remove", "redeem"), arg(args, 1));
             }
             String keyAction = commandSettings.resolveKeySubcommand(arg(args, 1));
             if (keyAction.equalsIgnoreCase("create") && args.length == 4) {
@@ -600,7 +647,7 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
                 }
                 return List.of();
             }
-            if (keyAction.equalsIgnoreCase("give")) {
+            if (keyAction.equalsIgnoreCase("give") || keyAction.equals("remove")) {
                 if (args.length <= 3) {
                     return filter(Bukkit.getOnlinePlayers().stream().map(Player::getName).toList(), arg(args, 2));
                 }
@@ -635,6 +682,13 @@ public class CratesCommand implements CommandExecutor, TabCompleter {
     /**
      * Bezpieczny dostęp do argumentu komendy - zwraca pusty string, jeśli danego indeksu
      * jeszcze nie ma w tablicy (np. gracz nacisnął Tab zaraz po spacji, zanim zaczął pisać).
+     */
+    private static List<String> onlineNames() {
+        return Bukkit.getOnlinePlayers().stream().map(Player::getName).toList();
+    }
+
+    /**
+     * Bezpieczny dostęp do argumentu.
      */
     private String arg(String[] args, int index) {
         return index < args.length ? args[index] : "";

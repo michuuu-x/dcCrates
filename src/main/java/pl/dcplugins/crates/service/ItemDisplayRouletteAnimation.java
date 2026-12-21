@@ -7,7 +7,8 @@ import org.bukkit.Sound;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
+import org.bukkit.entity.TextDisplay;
+import org.bukkit.block.BlockFace;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Transformation;
@@ -15,7 +16,10 @@ import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import pl.dcplugins.crates.config.ConfigManager;
+import pl.dcplugins.crates.config.HologramSettings;
+import pl.dcplugins.crates.config.MessagesManager;
 import pl.dcplugins.crates.model.CrateReward;
+import pl.dcplugins.crates.util.TextUtil;
 
 import java.util.HashMap;
 import java.util.Iterator;
@@ -36,6 +40,7 @@ public class ItemDisplayRouletteAnimation {
 
     private final JavaPlugin plugin;
     private final ConfigManager configManager;
+    private final MessagesManager messages;
     private final Location baseLocation;
     private final Player player;
     private final List<CrateReward> rewardPool;
@@ -48,6 +53,11 @@ public class ItemDisplayRouletteAnimation {
     private final Map<Integer, ItemDisplay> displays = new HashMap<>();
     /** Ostatnio wysłana skala encji: numer przedmiotu -> skala (transformację wysyłamy tylko przy zmianie). */
     private final Map<Integer, Float> sentScales = new HashMap<>();
+    /** Nazwy nad przedmiotami taśmy (animation.world.names): numer przedmiotu -> TextDisplay. */
+    private final Map<Integer, TextDisplay> names = new HashMap<>();
+    /** Nagroda na danym miejscu taśmy (do nazwy nad przedmiotem). */
+    private final Map<Integer, CrateReward> stripRewards = new HashMap<>();
+    private HologramSettings nameSettings;
     private Location center;
     private Vector side;
     private double spacing;
@@ -62,12 +72,13 @@ public class ItemDisplayRouletteAnimation {
     private int lastClick;
     private BukkitTask task;
 
-    public ItemDisplayRouletteAnimation(JavaPlugin plugin, ConfigManager configManager, Location baseLocation,
-                                         Player player, List<CrateReward> rewardPool, RewardService rewardService,
-                                         RewardPresentationService presentationService, CrateReward finalReward,
-                                         Consumer<CrateReward> onFinish) {
+    public ItemDisplayRouletteAnimation(JavaPlugin plugin, ConfigManager configManager, MessagesManager messages,
+                                         Location baseLocation, Player player, List<CrateReward> rewardPool,
+                                         RewardService rewardService, RewardPresentationService presentationService,
+                                         CrateReward finalReward, Consumer<CrateReward> onFinish) {
         this.plugin = plugin;
         this.configManager = configManager;
+        this.messages = messages;
         this.baseLocation = baseLocation;
         this.player = player;
         this.rewardPool = rewardPool;
@@ -94,6 +105,7 @@ public class ItemDisplayRouletteAnimation {
         // Klient przyjmuje czas interpolacji teleportu do 59 ticków
         this.smoothTicks = Math.min(59, frameTicks + Math.max(0, configManager.getWorldAnimationSmoothingTicks()));
         this.scaleNormal = configManager.getWorldAnimationScaleNormal();
+        this.nameSettings = configManager.getWorldNameSettings();
 
         // Rząd poziomo przed graczem: "w bok" i "do przodu" względem jego spojrzenia
         Vector look = player.getLocation().getDirection().setY(0);
@@ -138,10 +150,11 @@ public class ItemDisplayRouletteAnimation {
             ItemDisplay display = displays.get(index);
             if (display == null || !display.isValid()) {
                 if (scale <= 0) continue;
-                int stripIndex = index;
+                CrateReward reward = rewardAt(index);
+                stripRewards.put(index, reward);
                 display = loc.getWorld().spawn(loc, ItemDisplay.class, d -> {
                     d.setBillboard(Display.Billboard.CENTER);
-                    d.setItemStack(itemAt(stripIndex));
+                    d.setItemStack(reward == null ? null : presentationService.buildSimple(reward));
                     d.setTransformation(scaled(0));
                     d.setTeleportDuration(smoothTicks);
                     d.setPersistent(false);
@@ -151,7 +164,9 @@ public class ItemDisplayRouletteAnimation {
             } else {
                 display.teleport(loc);
             }
+            Float previous = sentScales.get(index);
             updateScale(index, display, scale);
+            updateName(index, loc, scale, previous == null || previous != scale);
         }
         removeOutside(first, last);
         playClick(position);
@@ -170,6 +185,60 @@ public class ItemDisplayRouletteAnimation {
         display.setTransformation(scaled(scale));
     }
 
+    /**
+     * Nazwa nagrody nad przedmiotem (animation.world.names): podąża za przedmiotem, a przy krawędziach
+     * maleje i rośnie razem z nim. Skalę wysyła tylko przy zmianie.
+     */
+    private void updateName(int index, Location itemLocation, float itemScale, boolean scaleChanged) {
+        if (!nameSettings.enabled()) return;
+        CrateReward reward = stripRewards.get(index);
+        if (reward == null) return;
+        float factor = scaleNormal > 0 ? (float) (itemScale / scaleNormal) : 1f;
+        Location loc = nameLocation(itemLocation, factor);
+        TextDisplay name = names.get(index);
+        if (name == null || !name.isValid()) {
+            if (itemScale <= 0) return;
+            name = loc.getWorld().spawn(loc, TextDisplay.class, d -> {
+                applyNameSettings(d);
+                d.text(TextUtil.parse(messages.raw("animation.world-name").replace("<reward>", reward.getDisplayName())));
+                d.setTransformation(scaled(0));
+                d.setTeleportDuration(smoothTicks);
+                d.setPersistent(false);
+            });
+            names.put(index, name);
+            scaleChanged = true;
+        } else {
+            name.teleport(loc);
+        }
+        if (scaleChanged) {
+            name.setInterpolationDelay(0);
+            name.setInterpolationDuration(smoothTicks);
+            name.setTransformation(scaled(nameSettings.scale() * factor));
+        }
+    }
+
+    /** Miejsce nazwy: nad przedmiotem o offset z configu (przesunięcie rośnie ze skalą przedmiotu). */
+    private Location nameLocation(Location itemLocation, float factor) {
+        Location loc = itemLocation.clone().add(nameSettings.offset().clone().multiply(factor));
+        BlockFace facing = nameSettings.facing();
+        loc.setDirection(new Vector(facing.getModX(), 0, facing.getModZ()));
+        return loc;
+    }
+
+    private void applyNameSettings(TextDisplay display) {
+        display.setBillboard(nameSettings.billboard());
+        display.setAlignment(nameSettings.alignment());
+        display.setShadowed(nameSettings.shadow());
+        display.setSeeThrough(nameSettings.seeThrough());
+        display.setViewRange(nameSettings.viewRange());
+        if (nameSettings.background() == null) {
+            display.setDefaultBackground(true);
+        } else {
+            display.setDefaultBackground(false);
+            display.setBackgroundColor(nameSettings.background());
+        }
+    }
+
     /** Pełna skala w zasięgu ruletki, płynne zmniejszanie do zera w ostatnim miejscu za krawędzią. */
     private float edgeScale(double offset) {
         double fade = Math.clamp(centerIndex + 1 - Math.abs(offset), 0.0, 1.0);
@@ -183,6 +252,9 @@ public class ItemDisplayRouletteAnimation {
             if (entry.getKey() < first || entry.getKey() > last) {
                 if (entry.getValue().isValid()) entry.getValue().remove();
                 sentScales.remove(entry.getKey());
+                stripRewards.remove(entry.getKey());
+                TextDisplay name = names.remove(entry.getKey());
+                if (name != null && name.isValid()) name.remove();
                 it.remove();
             }
         }
@@ -197,13 +269,12 @@ public class ItemDisplayRouletteAnimation {
                 (float) configManager.getSoundTickVolume(), (float) configManager.getSoundTickPitch());
     }
 
-    /** Przedmiot taśmy: w miejscu, które zatrzyma się na środku - wylosowana nagroda, gdzie indziej losowy. */
-    private ItemStack itemAt(int index) {
+    /** Nagroda taśmy: w miejscu, które zatrzyma się na środku - wylosowana, gdzie indziej losowa. */
+    private CrateReward rewardAt(int index) {
         if (index == steps + centerIndex && finalReward != null) {
-            return presentationService.buildSimple(finalReward);
+            return finalReward;
         }
-        CrateReward random = rewardService.randomForAnimation(rewardPool);
-        return random == null ? null : presentationService.buildSimple(random);
+        return rewardService.randomForAnimation(rewardPool);
     }
 
     private void finish() {
@@ -212,6 +283,7 @@ public class ItemDisplayRouletteAnimation {
             winner.setInterpolationDelay(0);
             winner.setInterpolationDuration(configManager.getWorldAnimationScaleInterpolationTicks());
             winner.setTransformation(scaled((float) configManager.getWorldAnimationScaleFinal()));
+            enlargeWinnerName(winner.getLocation());
 
             Location loc = winner.getLocation();
             spawnFinishParticles(loc);
@@ -225,8 +297,24 @@ public class ItemDisplayRouletteAnimation {
                 if (display.isValid()) display.remove();
             }
             displays.clear();
+            for (TextDisplay name : names.values()) {
+                if (name.isValid()) name.remove();
+            }
+            names.clear();
             onFinish.accept(finalReward);
         }, configManager.getWorldAnimationDespawnDelayTicks());
+    }
+
+    /** Nazwa wygranej rośnie i unosi się razem z powiększoną nagrodą. */
+    private void enlargeWinnerName(Location winnerLocation) {
+        TextDisplay name = names.get(steps + centerIndex);
+        if (name == null || !name.isValid() || scaleNormal <= 0) return;
+        float factor = (float) (configManager.getWorldAnimationScaleFinal() / scaleNormal);
+        name.setTeleportDuration(Math.min(59, configManager.getWorldAnimationScaleInterpolationTicks()));
+        name.teleport(nameLocation(winnerLocation, factor));
+        name.setInterpolationDelay(0);
+        name.setInterpolationDuration(configManager.getWorldAnimationScaleInterpolationTicks());
+        name.setTransformation(scaled(nameSettings.scale() * factor));
     }
 
     private void spawnFinishParticles(Location loc) {

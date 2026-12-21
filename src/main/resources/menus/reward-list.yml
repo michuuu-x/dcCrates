@@ -15,6 +15,13 @@ add-item-name: "<color:#05fa11><bold>DODAJ NAGRODĘ" # Nazwa przycisku dodawania
 add-item-lore: # Opis przycisku dodawania
   - "<dark_gray>•</dark_gray> <white>Kliknij przedmiot w swoim ekwipunku,"
   - "<dark_gray>•</dark_gray> <white>żeby dodać go jako nagrodę."
+sort-slot: 51 # Slot przycisku sortowania nagród (-1 = bez przycisku)
+sort-item-material: HOPPER # Przedmiot przycisku sortowania
+sort-item-name: "<#fcb138><bold>SORTUJ NAGRODY" # Nazwa przycisku sortowania
+sort-item-lore: # Opis przycisku sortowania
+  - "<dark_gray>•</dark_gray> <white>Układa nagrody na stałe <dark_gray>(</dark_gray>lista i podgląd<dark_gray>)</dark_gray>."
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby wybrać kolejność"
 back-slot: 45 # Slot przycisku powrotu
 back-item-material: ARROW # Przedmiot przycisku powrotu
 back-item-name: "<white>⏴ Powrót" # Nazwa przycisku powrotu

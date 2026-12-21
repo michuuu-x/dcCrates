@@ -9,7 +9,7 @@ import java.io.IOException;
 
 public class ConfigManager {
 
-    private static final int CURRENT_VERSION = 6;
+    private static final int CURRENT_VERSION = 7;
     private static final String OPENING_MENU = "menus/opening.yml";
 
     private final JavaPlugin plugin;
@@ -420,5 +420,66 @@ public class ConfigManager {
                 config.getBoolean("resource-pack.hide-warning-button", true),
                 config.getBoolean("resource-pack.clone-on-build.use", true),
                 config.getString("resource-pack.clone-on-build.path", "").trim());
+    }
+
+    /** Godzina resetu cooldownów DAILY (zły zapis = północ). */
+    public java.time.LocalTime getDailyResetTime() {
+        try {
+            return java.time.LocalTime.parse(config.getString("cooldowns.daily-reset-time", "00:00").trim());
+        } catch (java.time.format.DateTimeParseException e) {
+            return java.time.LocalTime.MIDNIGHT;
+        }
+    }
+
+    /** Strefa czasowa resetu DAILY; pusta lub błędna = strefa serwera. */
+    public java.time.ZoneId getCooldownZone() {
+        String raw = config.getString("cooldowns.timezone", "").trim();
+        if (raw.isEmpty()) return java.time.ZoneId.systemDefault();
+        try {
+            return java.time.ZoneId.of(raw);
+        } catch (java.time.DateTimeException e) {
+            return java.time.ZoneId.systemDefault();
+        }
+    }
+
+    /** Odstęp (ms) między kliknięciami tej samej skrzynki przez gracza; 0 = bez blokady. */
+    public long getInteractCooldownMillis() {
+        return Math.max(0, config.getLong("crate.interact-cooldown-ms", 500));
+    }
+
+    public boolean isHistoryConsole() {
+        return config.getBoolean("history.console", false);
+    }
+
+    public boolean isHistoryFile() {
+        return config.getBoolean("history.file", true);
+    }
+
+    public String getHistoryFileName() {
+        return config.getString("history.file-name", "history.log");
+    }
+
+    public String getHistoryDateFormat() {
+        return config.getString("history.date-format", "yyyy-MM-dd HH:mm:ss");
+    }
+
+    /** Odbieranie nieodebranych kluczy automatycznie po wejściu na serwer. */
+    public boolean isKeysAutoRedeemOnJoin() {
+        return config.getBoolean("keys.auto-redeem-on-join", true);
+    }
+
+    /** Opóźnienie (ticki) odbioru kluczy po wejściu na serwer. */
+    public int getKeysRedeemDelayTicks() {
+        return Math.max(1, config.getInt("keys.redeem-delay-ticks", 40));
+    }
+
+    /** Sposób wyświetlania hologramów: auto (pakiety, gdy jest PacketEvents), packet albo entity. */
+    public String getHologramMode() {
+        return config.getString("hologram.mode", "auto").trim().toLowerCase(java.util.Locale.ROOT);
+    }
+
+    /** Wygląd nazw nad nagrodami w animacji WORLD ({@code animation.world.names}). */
+    public HologramSettings getWorldNameSettings() {
+        return HologramSettings.from(config.getConfigurationSection("animation.world.names"));
     }
 }

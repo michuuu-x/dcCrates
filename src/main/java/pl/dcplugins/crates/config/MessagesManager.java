@@ -29,7 +29,13 @@ import java.util.Map;
  */
 public class MessagesManager {
 
-    private static final int CURRENT_VERSION = 4;
+    private static final int CURRENT_VERSION = 6;
+    /** Domyślny tekst limitu otwarć sprzed v6 (sekundy zamiast sformatowanego czasu). */
+    private static final String V5_OPEN_LIMIT =
+            "<error-prefix><yellow>Osiągnięto limit otwarć tej skrzyni. Spróbuj ponownie za <white><seconds>s</white>.";
+    /** Klucze sprzed systemu wag (v4), usuwane w v5. */
+    private static final List<String> OLD_CHANCE_KEYS = List.of("editor.set-chance-title",
+            "editor.reward-chance-updated", "editor.prompt-reward-chance", "editor.prompt-reward-chance-edit");
     /** Domyślny prefix do wersji 3 - w v4 zamieniany na "SKRZYNKI |" (prefix zmieniony przez admina zostaje). */
     private static final String V3_DEFAULT_PREFIX = "<gradient:#FF6E1B:#FFAC27><bold>DCCRATES |</bold></gradient> <reset>";
     private static final String OLD_CANCEL_BUTTON =
@@ -78,6 +84,18 @@ public class MessagesManager {
         }
         if (config.getInt("version", 0) < 3) {
             migrateToV3();
+            changed = true;
+        }
+        if (config.getInt("version", 0) < 5) {
+            // v5: system wag - "szansa" nagrody to teraz "waga"; nowe klucze dopisze addMissing
+            for (String key : OLD_CHANCE_KEYS) {
+                config.set(key, null);
+            }
+            changed = true;
+        }
+        if (config.getInt("version", 0) < 6 && V5_OPEN_LIMIT.equals(config.getString("crate.open-limit-reached.message"))) {
+            // v6: cooldowny jako czas "1h 5m" (<time>) - niezmieniony domyślny tekst dostaje nową wersję
+            config.set("crate.open-limit-reached", null);
             changed = true;
         }
         changed |= YamlUpdater.addMissing(plugin, "messages.yml", config);

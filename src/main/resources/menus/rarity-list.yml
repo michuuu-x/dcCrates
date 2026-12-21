@@ -1,0 +1,54 @@
+# Wersja pliku - nie edytuj, służy do automatycznej migracji
+version: 15
+
+# Edytor rzadkości - lista rzadkości z rarities.yml (przycisk „Rzadkości” w menu głównym)
+title: "<black><bold>RZADKOŚCI <dark_gray>(</dark_gray><page>/<pages><dark_gray>)</dark_gray>" # Tytuł (<page>, <pages>)
+size: 54 # Rozmiar (wielokrotność 9); rzadkości zajmują sloty wewnątrz ramki
+border-material: BLACK_STAINED_GLASS_PANE # Wypełnienie ramki i pustych slotów
+
+# Rzadkość na liście (<id>, <name>, <weight>, <color>, <glow>)
+entry-material: NAME_TAG # Przedmiot rzadkości na liście
+entry-name: "<name>" # Nazwa rzadkości na liście
+entry-lore: # Opis rzadkości na liście
+  - "<dark_gray>•</dark_gray> <white>ID<dark_gray>:</dark_gray> <#fcb138><id>"
+  - "<dark_gray>•</dark_gray> <white>Waga<dark_gray>:</dark_gray> <#fcb138><weight>"
+  - "<dark_gray>•</dark_gray> <white>Kolor<dark_gray>:</dark_gray> <#fcb138><color>"
+  - "<dark_gray>•</dark_gray> <white>Poświata<dark_gray>:</dark_gray> <glow>"
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby edytować"
+
+# Dodawanie rzadkości (ID w oknie dialogowym)
+add-slot: 49 # Slot przycisku dodawania
+add-material: LIME_DYE # Przedmiot przycisku dodawania
+add-name: "<color:#05fa11><bold>DODAJ RZADKOŚĆ" # Nazwa przycisku dodawania
+add-lore: # Opis przycisku dodawania
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby utworzyć nową rzadkość"
+
+# Pusta lista (brak rzadkości)
+empty-slot: 22 # Slot informacji o pustej liście
+empty-material: BARRIER # Przedmiot informacji o pustej liście
+empty-name: "<color:#f01f1f><bold>BRAK RZADKOŚCI" # Nazwa informacji o pustej liście
+empty-lore: # Opis informacji o pustej liście
+  - "<dark_gray>•</dark_gray> <white>Dodaj pierwszą rzadkość przyciskiem poniżej."
+
+# Poprzednia strona
+previous-slot: 48 # Slot przycisku poprzedniej strony
+previous-material: ARROW # Przedmiot przycisku poprzedniej strony
+previous-name: "<#fcb138><bold>POPRZEDNIA STRONA" # Nazwa przycisku poprzedniej strony
+previous-lore: # Opis przycisku poprzedniej strony
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby cofnąć stronę"
+
+# Następna strona
+next-slot: 50 # Slot przycisku następnej strony
+next-material: ARROW # Przedmiot przycisku następnej strony
+next-name: "<#fcb138><bold>NASTĘPNA STRONA" # Nazwa przycisku następnej strony
+next-lore: # Opis przycisku następnej strony
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby przejść dalej"
+
+# Powrót do menu głównego
+back-slot: 45 # Slot przycisku powrotu
+back-material: ARROW # Przedmiot przycisku powrotu
+back-name: "<white>⏴ Powrót" # Nazwa przycisku powrotu
+back-lore: [] # Opis przycisku powrotu
+
+main-menu-slot: -1 # Slot przycisku powrotu do menu głównego edytora (-1 = bez przycisku; wygląd w global.yml)

@@ -22,6 +22,11 @@ dependencies:
       load: AFTER
       required: false
       join-classpath: true
+    # Hologramy wysyłane pakietami - osobny tekst i PlaceholderAPI dla każdego gracza (opcjonalnie)
+    packetevents:
+      load: BEFORE
+      required: false
+      join-classpath: true
 
 permissions:
   dccrates.admin:
@@ -42,6 +47,27 @@ permissions:
   dccrates.give:
     description: "Pozwala wydawać innym graczom klucze do skrzynek komendami /crates key give i /crates keyall (wszyscy online)."
     default: op
+  dccrates.take:
+    description: "Pozwala zabierać graczom klucze komendą /crates key remove (także graczom offline)."
+    default: op
+  dccrates.redeem:
+    description: "Pozwala odebrać nieodebrane klucze komendą /crates key redeem."
+    default: true
+  dccrates.command.open:
+    description: "Pozwala otworzyć skrzynkę bez klucza komendą /crates open (dla siebie lub innego gracza)."
+    default: op
+  dccrates.preview:
+    description: "Pozwala otworzyć podgląd nagród skrzynki komendą /crates preview."
+    default: true
+  dccrates.preview.others:
+    description: "Pozwala otworzyć podgląd nagród skrzynki innemu graczowi (/crates preview <skrzynia> <gracz>)."
+    default: op
+  dccrates.bypass.limit:
+    description: "Pomija limity wygranych nagród (globalne i gracza)."
+    default: false
+  dccrates.bypass.cooldown:
+    description: "Pomija cooldowny skrzynek i nagród."
+    default: false
   dccrates.crate.*:
     description: "Dostęp do wszystkich skrzynek z włączonym wymogiem uprawnień (dccrates.crate.<id>)."
     default: op

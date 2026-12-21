@@ -115,7 +115,7 @@ slot-rarity-weights-lore:
   - ""
   - "<dark_gray>•</dark_gray> <#fcb138>Włączone <dark_gray>-</dark_gray> <white>najpierw rzadkość wg wagi,"
   - "<dark_gray>•</dark_gray> <white>potem nagroda w jej obrębie."
-  - "<dark_gray>•</dark_gray> <#fcb138>Wyłączone <dark_gray>-</dark_gray> <white>wprost wg szansy."
+  - "<dark_gray>•</dark_gray> <#fcb138>Wyłączone <dark_gray>-</dark_gray> <white>wprost wg wag nagród."
   - ""
   - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby wybrać"
 
@@ -220,6 +220,18 @@ slot-open-limit-lore:
   - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby włączyć/wyłączyć"
   - "<gradient:#FF6E1B:#FFAC27>SHIFT + Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby ustawić cooldown"
   - "<gradient:#FF6E1B:#FFAC27>Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>żeby ustawić limit ilości"
+
+# Cooldown skrzynki zapisywany w bazie (<global> - wspólny dla wszystkich, <player> - dla każdego gracza)
+slot-cooldown: 37
+slot-cooldown-material: CLOCK
+slot-cooldown-name: "<#fcb138><bold>COOLDOWN SKRZYNKI"
+slot-cooldown-lore:
+  - "<dark_gray>•</dark_gray> <white>Globalny<dark_gray>:</dark_gray> <#fcb138><global>"
+  - "<dark_gray>•</dark_gray> <white>Gracza<dark_gray>:</dark_gray> <#fcb138><player>"
+  - "<gray>Pomija go uprawnienie dccrates.bypass.cooldown."
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>cooldown globalny"
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>cooldown gracza"
 
 # Przesunięcie hologramu tej skrzynki (<x>, <y>, <z>, <source> - własne / z config.yml); -1 = ukryty
 slot-hologram-offset: 32

@@ -9,7 +9,9 @@ import org.bukkit.persistence.PersistentDataType;
 import pl.dcplugins.crates.config.GuiConfig;
 import pl.dcplugins.crates.config.MessagesManager;
 import pl.dcplugins.crates.config.RaritiesConfig;
+import pl.dcplugins.crates.service.CooldownService;
 import pl.dcplugins.crates.service.InputRequestService;
+import pl.dcplugins.crates.service.RewardLimitService;
 import pl.dcplugins.crates.model.Crate;
 import pl.dcplugins.crates.model.CrateReward;
 import pl.dcplugins.crates.service.CrateService;
@@ -18,6 +20,7 @@ import pl.dcplugins.crates.util.ItemBuilder;
 import pl.dcplugins.crates.util.Keys;
 import pl.dcplugins.crates.util.TextUtil;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,6 +42,9 @@ public class RewardListGui extends AbstractCrateGui {
     private final RewardPresentationService presentationService;
     private final Keys keys;
     private final Runnable onBack;
+    private final CooldownService cooldowns;
+    private final RewardLimitService rewardLimits;
+    private final int sortSlot;
 
     private final List<Integer> rewardSlots;
     private final int addSlot;
@@ -46,7 +52,10 @@ public class RewardListGui extends AbstractCrateGui {
 
     public RewardListGui(GuiConfig guiConfig, MessagesManager messages, InputRequestService inputService,
                           CrateService crateService, RaritiesConfig raritiesConfig, RewardPresentationService presentationService,
-                          Keys keys, Crate crate, Runnable onBack) {
+                          Keys keys, CooldownService cooldowns, RewardLimitService rewardLimits,
+                          Crate crate, Runnable onBack) {
+        this.cooldowns = cooldowns;
+        this.rewardLimits = rewardLimits;
         this.guiConfig = guiConfig;
         this.messages = messages;
         this.inputService = inputService;
@@ -68,6 +77,7 @@ public class RewardListGui extends AbstractCrateGui {
         this.rewardSlots = section.getIntegerList("reward-slots");
         this.addSlot = section.getInt("add-slot", 49);
         this.backSlot = section.getInt("back-slot", 45);
+        this.sortSlot = section.getInt("sort-slot", 51);
 
         render();
     }
@@ -86,7 +96,7 @@ public class RewardListGui extends AbstractCrateGui {
         List<CrateReward> rewards = crate.getRewards();
         for (int i = 0; i < rewardSlots.size() && i < rewards.size(); i++) {
             CrateReward reward = rewards.get(i);
-            ItemStack item = new ItemBuilder(presentationService.buildDetailed(reward))
+            ItemStack item = new ItemBuilder(presentationService.buildDetailed(crate, reward, true))
                     .pdc(keys.guiValue, PersistentDataType.STRING, reward.getId())
                     .build();
             inventory.setItem(rewardSlots.get(i), item);
@@ -97,6 +107,14 @@ public class RewardListGui extends AbstractCrateGui {
                 .name(section.getString("add-item-name", "<color:#05fa11>Dodaj nagrodę"))
                 .lore(section.getStringList("add-item-lore"))
                 .build());
+
+        if (sortSlot >= 0 && sortSlot < inventory.getSize()) {
+            Material sortMaterial = Material.matchMaterial(section.getString("sort-item-material", "HOPPER"));
+            inventory.setItem(sortSlot, new ItemBuilder(sortMaterial == null ? Material.HOPPER : sortMaterial)
+                    .name(section.getString("sort-item-name", ""))
+                    .lore(section.getStringList("sort-item-lore"))
+                    .build());
+        }
 
         Material backMaterial = Material.matchMaterial(section.getString("back-item-material", "ARROW"));
         inventory.setItem(backSlot, new ItemBuilder(backMaterial)
@@ -132,6 +150,11 @@ public class RewardListGui extends AbstractCrateGui {
             return;
         }
 
+        if (slot == sortSlot) {
+            sortRewards(player);
+            return;
+        }
+
         ItemStack clicked = event.getCurrentItem();
         if (clicked == null || !clicked.hasItemMeta()) {
             return;
@@ -146,17 +169,53 @@ public class RewardListGui extends AbstractCrateGui {
         }
 
         RewardEditGui editGui = new RewardEditGui(guiConfig, messages, inputService, crateService, raritiesConfig, presentationService, keys,
-                crate, reward,
+                cooldowns, rewardLimits, crate, reward,
                 () -> refresh(player),
                 () -> refresh(player));
         player.openInventory(editGui.getInventory());
     }
 
-    /** Pyta o szansę i dodaje przedmiot (cały stos, z komponentami) jako nagrodę. */
+    /** Trwale układa nagrody skrzynki wg wybranego klucza (kolejność w podglądzie i na liście). */
+    private void sortRewards(Player player) {
+        inputService.requestChoice(player, messages.raw("input.prompt-reward-sort"), List.of(
+                new InputRequestService.Choice("weight", messages.raw("editor.sort-weight")),
+                new InputRequestService.Choice("rarity", messages.raw("editor.sort-rarity")),
+                new InputRequestService.Choice("name", messages.raw("editor.sort-name")),
+                new InputRequestService.Choice("id", messages.raw("editor.sort-id"))
+        ), null, id -> {
+            crate.getRewards().sort(comparator(id));
+            crateService.save(crate);
+            messages.send(player, "editor.rewards-sorted");
+            refresh(player);
+        });
+    }
+
+    private Comparator<CrateReward> comparator(String id) {
+        Comparator<CrateReward> byWeight = Comparator.comparingDouble(CrateReward::getWeight).reversed();
+        return switch (id) {
+            case "rarity" -> Comparator.comparingDouble(this::rarityWeight).reversed().thenComparing(byWeight);
+            case "name" -> Comparator.comparing(reward -> plain(reward.getDisplayName()), String.CASE_INSENSITIVE_ORDER);
+            case "id" -> Comparator.comparing(CrateReward::getId);
+            default -> byWeight;
+        };
+    }
+
+    /** Waga rzadkości nagrody (częstsze rzadkości pierwsze); bez rzadkości - na końcu. */
+    private double rarityWeight(CrateReward reward) {
+        var rarity = raritiesConfig.get(reward.getRarityId());
+        return rarity == null ? -1 : rarity.getWeight();
+    }
+
+    private static String plain(String miniMessage) {
+        return net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
+                .serialize(TextUtil.parse(miniMessage));
+    }
+
+    /** Pyta o wagę i dodaje przedmiot (cały stos, z komponentami) jako nagrodę. */
     private void addReward(Player player, ItemStack toAdd) {
-        inputService.requestNumber(player, messages.raw("editor.prompt-reward-chance"), chance -> {
+        inputService.requestNumber(player, messages.raw("editor.prompt-reward-weight"), weight -> {
             String name = displayNameOf(toAdd);
-            crate.getRewards().add(CrateReward.create(toAdd, chance, name));
+            crate.getRewards().add(CrateReward.create(toAdd, weight, name));
             crateService.save(crate);
             messages.send(player, "editor.reward-added");
             refresh(player);

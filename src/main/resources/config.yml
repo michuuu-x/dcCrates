@@ -1,5 +1,5 @@
 # Wersja pliku - nie edytuj, służy do automatycznej migracji
-version: 6
+version: 7
 
 # Poziomy logów w konsoli
 logging:
@@ -19,6 +19,25 @@ crate:
   # Najmniej wolnych slotów w ekwipunku potrzebnych do otwarcia skrzynki (każdy tryb: zwykły, masowy, SHIFT + PPM).
   # Za mało = komunikat crate.inventory-full i klucz zostaje. 0 = bez sprawdzania (nadmiar nagród wypada na ziemię)
   min-free-slots: 1
+  # Najkrótszy odstęp między kliknięciami w skrzynkę (ms) - chroni przed spamem kliknięć. 0 = wyłączone
+  interact-cooldown-ms: 500
+
+# Cooldowny skrzynek i nagród (ustawiane w edytorze; tryb "codziennie" kończy się o daily-reset-time)
+cooldowns:
+  daily-reset-time: "00:00" # Godzina resetu cooldownów "codziennie" (HH:mm)
+  timezone: "" # Strefa czasowa resetu, np. "Europe/Warsaw" (puste = strefa serwera)
+
+# Historia otwarć: gracz, skrzynka, nagroda
+history:
+  console: false # Wypisywać każdą wygraną w konsoli
+  file: true # Zapisywać wygrane do pliku w folderze pluginu
+  file-name: "history.log" # Nazwa pliku historii
+  date-format: "yyyy-MM-dd HH:mm:ss" # Format daty w pliku (wzorzec Java DateTimeFormatter)
+
+# Klucze dla graczy offline lub bez miejsca w ekwipunku czekają jako "nieodebrane" (/crates key redeem)
+keys:
+  auto-redeem-on-join: true # Wydawać nieodebrane klucze automatycznie po wejściu (false = tylko przypomnienie)
+  redeem-delay-ticks: 40 # Po ilu tickach od wejścia wydać klucze / przypomnieć (20 ticków = 1 sekunda)
 
 animation:
   # Domyślny tryb animacji otwierania (LPM): GUI, WORLD lub ROLL (okno dialogowe, wymaga paczki zasobów).
@@ -59,6 +78,26 @@ animation:
     sound-finish-volume: 1.0 # Głośność dźwięku końcowego
     sound-finish-pitch: 1.0 # Wysokość dźwięku końcowego
     despawn-delay-ticks: 30 # Po ilu tickach od zatrzymania encje znikają i gracz dostaje nagrodę
+    # Nazwa nagrody (TextDisplay) nad każdym przedmiotem taśmy - tekst w messages.yml: animation.world-name.
+    # Podąża za przedmiotem i rośnie / maleje razem z nim
+    names:
+      enabled: true # Czy pokazywać nazwy nad przedmiotami
+      line-spacing: 0.28 # Odstęp między liniami (przy nazwie w kilku liniach), w blokach
+      # "transparent", "default" (vanilla dark box) or a hex ARGB color like "#80000000"
+      background: transparent
+      shadow: true # Shadow under the text
+      see-through: false # Text visible through blocks
+      scale: 0.5 # Text size multiplier
+      offset: # Shift from the item, in blocks (at scale-normal)
+        x: 0.0
+        y: 0.4
+        z: 0.0
+      facing: NORTH # NORTH | EAST | SOUTH | WEST: the side the text's front (the readable side, with billboard: FIXED) points to
+      billboard-type: CENTER # FIXED, CENTER, HORIZONTAL, VERTICAL
+      alignment: CENTER # LEFT, CENTER, RIGHT
+      # The distance, in blocks, from which players can see this hologram
+      visibility-distance: 10
+      update-interval-ticks: 20 # How often (in ticks) the text and its placeholders refresh (names are static during the animation)
 
   # Animacja ROLL - okno dialogowe z paskiem slotów przewijanym pod wskaźnikiem, potem okno z wygraną.
   # Wygląd i napisy: menus/roll.yml. Dźwięki: sound-tick / sound-finish wyżej
@@ -70,7 +109,8 @@ animation:
 
 rewards:
   # Dwuetapowe losowanie "Rarity Weights": najpierw rzadkość wg wagi z rarities.yml, potem
-  # nagroda w jej obrębie wg szansy. Można nadpisać per skrzynka w edytorze
+  # nagroda w jej obrębie wg wagi nagrody. Można nadpisać per skrzynka w edytorze.
+  # Bez tego szansa nagrody = jej waga / suma wag nagród skrzynki (waga 0 = nie wypada)
   rarity-weights-enabled: false
 
 mass-open:
@@ -88,6 +128,9 @@ quick-open:
 # Hologram (TextDisplay) nad blokiem skrzynki
 hologram:
   enabled: true # Czy w ogóle pokazywać hologramy
+  # auto - pakiety PacketEvents, gdy plugin jest (osobny tekst i PlaceholderAPI dla każdego gracza), inaczej encje;
+  # packets - zawsze pakiety (bez PacketEvents - encje); entity - zawsze zwykłe encje TextDisplay
+  mode: auto
   line-spacing: 0.28 # Odstęp między liniami, w blokach
   # "transparent", "default" (vanilla dark box) or a hex ARGB color like "#80000000"
   background: transparent

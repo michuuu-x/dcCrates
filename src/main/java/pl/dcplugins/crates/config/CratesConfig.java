@@ -7,6 +7,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.util.Vector;
 import pl.dcplugins.crates.model.AnimationType;
+import pl.dcplugins.crates.model.CooldownRule;
 import pl.dcplugins.crates.model.Crate;
 import pl.dcplugins.crates.model.CrateReward;
 import pl.dcplugins.crates.model.ParticleShape;
@@ -30,6 +31,8 @@ public class CratesConfig {
     private static final String EXTENSION = ".yml";
     private static final String LEGACY_FILE = "crates.yml";
     private static final String LEGACY_BACKUP_SUFFIX = ".old";
+    /** Waga nagrody, która nie ma jej w pliku. */
+    private static final double DEFAULT_REWARD_WEIGHT = 1.0;
 
     private final JavaPlugin plugin;
     private final File folder;
@@ -149,6 +152,8 @@ public class CratesConfig {
         crate.setOpenLimitEnabled(s.getBoolean("open-limit-enabled", false));
         crate.setOpenLimitCooldownSeconds(s.getInt("open-limit-cooldown-seconds", 0));
         crate.setOpenLimitAmount(s.getInt("open-limit-amount", 1));
+        crate.setCooldownGlobal(CooldownRule.parse(s.getString("cooldown-global")));
+        crate.setCooldownPlayer(CooldownRule.parse(s.getString("cooldown-player")));
         crate.setModelId(s.getString("model-id"));
         crate.setModelYaw(s.getInt("model-yaw", 0));
         crate.setModelIdleAnimation(s.getString("model-idle-animation"));
@@ -175,11 +180,20 @@ public class CratesConfig {
                 if (r == null) continue;
                 ItemStack item = r.getItemStack("item");
                 if (item == null) continue;
-                CrateReward reward = new CrateReward(rewardId, item, r.getDouble("chance", 1.0),
+                // "chance" to stara nazwa wagi (przed systemem wag) - przy zapisie zamieniana na "weight"
+                double weight = r.isSet("weight") ? r.getDouble("weight") : r.getDouble("chance", DEFAULT_REWARD_WEIGHT);
+                CrateReward reward = new CrateReward(rewardId, item, weight,
                         r.getString("display-name", rewardId));
                 reward.setRarityId(r.getString("rarity-id"));
                 reward.setRewardType(RewardType.fromString(r.getString("reward-type")));
                 reward.setCommands(r.getStringList("commands"));
+                reward.setDescription(r.getStringList("description"));
+                reward.setBroadcast(r.getBoolean("broadcast", false));
+                reward.setLimitGlobal(r.getInt("limit-global", 0));
+                reward.setLimitPlayer(r.getInt("limit-player", 0));
+                reward.setCooldownGlobal(CooldownRule.parse(r.getString("cooldown-global")));
+                reward.setCooldownPlayer(CooldownRule.parse(r.getString("cooldown-player")));
+                reward.setAlternativeId(r.getString("alternative"));
                 crate.getRewards().add(reward);
             }
         }
@@ -204,6 +218,8 @@ public class CratesConfig {
         s.set("open-limit-enabled", crate.isOpenLimitEnabled());
         s.set("open-limit-cooldown-seconds", crate.getOpenLimitCooldownSeconds());
         s.set("open-limit-amount", crate.getOpenLimitAmount());
+        s.set("cooldown-global", crate.getCooldownGlobal().serialize());
+        s.set("cooldown-player", crate.getCooldownPlayer().serialize());
         s.set("model-id", crate.getModelId());
         s.set("model-yaw", crate.getModelYaw());
         s.set("model-idle-animation", crate.getModelIdleAnimation());
@@ -224,11 +240,19 @@ public class CratesConfig {
         for (CrateReward reward : crate.getRewards()) {
             String path = "rewards." + reward.getId();
             s.set(path + ".item", reward.getDisplayItem());
-            s.set(path + ".chance", reward.getChance());
+            s.set(path + ".chance", null);
+            s.set(path + ".weight", reward.getWeight());
             s.set(path + ".display-name", reward.getDisplayName());
             s.set(path + ".rarity-id", reward.getRarityId());
             s.set(path + ".reward-type", reward.getRewardType().name());
             s.set(path + ".commands", reward.getCommands());
+            s.set(path + ".description", reward.getDescription());
+            s.set(path + ".broadcast", reward.isBroadcast());
+            s.set(path + ".limit-global", reward.getLimitGlobal());
+            s.set(path + ".limit-player", reward.getLimitPlayer());
+            s.set(path + ".cooldown-global", reward.getCooldownGlobal().serialize());
+            s.set(path + ".cooldown-player", reward.getCooldownPlayer().serialize());
+            s.set(path + ".alternative", reward.getAlternativeId());
         }
     }
 }

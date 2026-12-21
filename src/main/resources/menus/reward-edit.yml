@@ -1,9 +1,9 @@
 # Wersja pliku - nie edytuj, służy do automatycznej migracji
-version: 4
+version: 14
 
 # Edycja nagrody. Przyciski: slot-<nazwa> (slot), -material (przedmiot), -name (nazwa), -lore (opis)
 title: "<black><bold>EDYCJA NAGRODY" # Tytuł
-size: 27 # Rozmiar (wielokrotność 9)
+size: 36 # Rozmiar (wielokrotność 9)
 border-material: BLACK_STAINED_GLASS_PANE # Wypełnienie pustych slotów
 preview-slot: 13 # Slot podglądu przedmiotu nagrody
 
@@ -36,12 +36,17 @@ slot-type-lore:
   - ""
   - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby wybrać"
 
-# Szansa (<value>)
-slot-chance: 11
-slot-chance-material: GOLD_NUGGET
-slot-chance-name: "<#fcb138><bold>SZANSA"
-slot-chance-lore:
-  - "<dark_gray>•</dark_gray> <white>Aktualna<dark_gray>:</dark_gray> <#fcb138><value>%"
+# Waga nagrody (<value>), suma wag skrzynki (<total-weight>), realna szansa (<chance>).
+# Szansa = waga / suma wag. Waga 0 = nagroda nigdy nie wypada.
+slot-weight: 11
+slot-weight-material: GOLD_NUGGET
+slot-weight-name: "<#fcb138><bold>WAGA"
+slot-weight-lore:
+  - "<dark_gray>•</dark_gray> <white>Waga<dark_gray>:</dark_gray> <#fcb138><value> <dark_gray>/</dark_gray> <gray><total-weight>"
+  - "<dark_gray>•</dark_gray> <white>Szansa<dark_gray>:</dark_gray> <#fcb138><chance>%"
+  - ""
+  - "<gray>Szansa <dark_gray>=</dark_gray> waga <dark_gray>/</dark_gray> suma wag nagród."
+  - "<gray>Waga <white>0</white> <dark_gray>-</dark_gray> nagroda nigdy nie wypada."
   - ""
   - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zmienić"
 
@@ -86,9 +91,78 @@ slot-delete-lore:
   - ""
   - "<color:#f01f1f>Kliknij, żeby usunąć"
 
+# Globalny limit wygranych - wspólny dla serwera (<value> - limit, <remaining> - ile zostało)
+slot-limit-global: 19
+slot-limit-global-material: HOPPER
+slot-limit-global-name: "<#fcb138><bold>LIMIT GLOBALNY"
+slot-limit-global-lore:
+  - "<dark_gray>•</dark_gray> <white>Limit<dark_gray>:</dark_gray> <#fcb138><value>"
+  - "<dark_gray>•</dark_gray> <white>Pozostało<dark_gray>:</dark_gray> <#fcb138><remaining>"
+  - "<gray>Po wyczerpaniu wypada nagroda zastępcza."
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zmienić"
+  - "<gradient:#FF6E1B:#FFAC27>SHIFT + PPM</gradient> <dark_gray>|</dark_gray> <white>wyzeruj liczniki"
+
+# Limit wygranych na gracza (<value>)
+slot-limit-player: 20
+slot-limit-player-material: PLAYER_HEAD
+slot-limit-player-name: "<#fcb138><bold>LIMIT GRACZA"
+slot-limit-player-lore:
+  - "<dark_gray>•</dark_gray> <white>Limit<dark_gray>:</dark_gray> <#fcb138><value>"
+  - "<gray>Ile razy jeden gracz może wylosować tę nagrodę."
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zmienić"
+  - "<gradient:#FF6E1B:#FFAC27>SHIFT + PPM</gradient> <dark_gray>|</dark_gray> <white>wyzeruj liczniki"
+
+# Cooldown globalny - po wygranej nikt nie wylosuje jej przez ten czas (<value>)
+slot-cooldown-global: 21
+slot-cooldown-global-material: CLOCK
+slot-cooldown-global-name: "<#fcb138><bold>COOLDOWN GLOBALNY"
+slot-cooldown-global-lore:
+  - "<dark_gray>•</dark_gray> <white>Aktualny<dark_gray>:</dark_gray> <#fcb138><value>"
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby wybrać"
+
+# Cooldown gracza - po wygranej ten gracz nie wylosuje jej przez ten czas (<value>)
+slot-cooldown-player: 22
+slot-cooldown-player-material: RECOVERY_COMPASS
+slot-cooldown-player-name: "<#fcb138><bold>COOLDOWN GRACZA"
+slot-cooldown-player-lore:
+  - "<dark_gray>•</dark_gray> <white>Aktualny<dark_gray>:</dark_gray> <#fcb138><value>"
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby wybrać"
+
+# Nagroda zastępcza - wypada zamiast tej, gdy ta jest niedostępna (<value>)
+slot-alternative: 23
+slot-alternative-material: ENDER_PEARL
+slot-alternative-name: "<#fcb138><bold>NAGRODA ZASTĘPCZA"
+slot-alternative-lore:
+  - "<dark_gray>•</dark_gray> <white>Aktualna<dark_gray>:</dark_gray> <value>"
+  - "<gray>Wypada, gdy ta nagroda ma limit lub cooldown."
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby wybrać"
+
+# Ogłoszenie wygranej na czacie (messages.yml: reward.broadcast; <value>)
+slot-broadcast: 24
+slot-broadcast-material: BELL
+slot-broadcast-name: "<#fcb138><bold>OGŁOSZENIE WYGRANEJ"
+slot-broadcast-lore:
+  - "<dark_gray>•</dark_gray> <white>Aktualnie<dark_gray>:</dark_gray> <value>"
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby wybrać"
+
+# Opis nagrody - linie pod nazwą w podglądzie, niezależne od lore przedmiotu (<amount>)
+slot-description: 25
+slot-description-material: WRITABLE_BOOK
+slot-description-name: "<#fcb138><bold>OPIS NAGRODY"
+slot-description-lore:
+  - "<dark_gray>•</dark_gray> <white>Linie<dark_gray>:</dark_gray> <#fcb138><amount>"
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zarządzać"
+
 # Powrót
-slot-back: 22
+slot-back: 31
 slot-back-material: ARROW
 slot-back-name: "<white>⏴ Powrót"
 
-main-menu-slot: 18 # Slot przycisku powrotu do menu głównego edytora (-1 = bez przycisku; wygląd w global.yml)
+main-menu-slot: 27 # Slot przycisku powrotu do menu głównego edytora (-1 = bez przycisku; wygląd w global.yml)

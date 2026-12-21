@@ -28,6 +28,10 @@ public class Rarity {
         return color;
     }
 
+    public void setColor(String color) {
+        this.color = color == null || color.isBlank() ? null : color;
+    }
+
     public String getId() {
         return id;
     }

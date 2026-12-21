@@ -23,6 +23,9 @@ import pl.dcplugins.crates.model.Crate;
 import pl.dcplugins.crates.model.CrateKey;
 import pl.dcplugins.crates.service.KeyService;
 import pl.dcplugins.crates.model.CrateLocation;
+import pl.dcplugins.crates.service.CrateBlockBinder;
+import pl.dcplugins.crates.service.CooldownService;
+import pl.dcplugins.crates.service.RewardLimitService;
 import pl.dcplugins.crates.service.CrateService;
 import pl.dcplugins.crates.service.RewardPresentationService;
 import pl.dcplugins.crates.util.ItemBuilder;
@@ -57,6 +60,10 @@ public class CrateEditorGui extends AbstractCrateGui {
     private final RewardPresentationService presentationService;
     private final Keys keys;
     private final KeyService keyService;
+    private final CrateBlockBinder binder;
+    private final CooldownService cooldowns;
+    private final RewardLimitService rewardLimits;
+    private final int slotCooldown;
 
     private final int slotName;
     private final int slotKey;
@@ -93,7 +100,11 @@ public class CrateEditorGui extends AbstractCrateGui {
                            CrateModelManager crateModelManager, CrateNexoModelManager nexoModelManager,
                            CrateEffectsManager effectsManager,
                            RaritiesConfig raritiesConfig, RewardPresentationService presentationService,
-                           Keys keys, KeyService keyService, Crate crate, Runnable onBack) {
+                           Keys keys, KeyService keyService, CrateBlockBinder binder, CooldownService cooldowns,
+                           RewardLimitService rewardLimits, Crate crate, Runnable onBack) {
+        this.binder = binder;
+        this.cooldowns = cooldowns;
+        this.rewardLimits = rewardLimits;
         this.onBack = onBack;
         this.keyService = keyService;
         this.crateModelManager = crateModelManager;
@@ -139,6 +150,7 @@ public class CrateEditorGui extends AbstractCrateGui {
         this.slotNexoModel = section.getInt("slot-nexo-model", 34);
         this.slotHologramOffset = section.getInt("slot-hologram-offset", 32);
         this.slotEffects = section.getInt("slot-effects", 33);
+        this.slotCooldown = section.getInt("slot-cooldown", 37);
         this.slotDelete = section.getInt("slot-delete", 53);
         this.slotBack = section.getInt("slot-back", 45);
 
@@ -203,6 +215,7 @@ public class CrateEditorGui extends AbstractCrateGui {
         renderOpenCommandsButton();
         renderOpenLimitButton();
         renderModelButton();
+        renderCooldownButton();
         renderNexoModelButton();
         renderHologramOffsetButton();
         if (slotEffects >= 0) {
@@ -449,6 +462,14 @@ public class CrateEditorGui extends AbstractCrateGui {
         messages.send(player, messagePath);
     }
 
+    /** Cooldowny skrzynki zapisywane w bazie: globalny (LPM) i gracza (PPM). */
+    private void renderCooldownButton() {
+        if (slotCooldown < 0 || slotCooldown >= inventory.getSize()) return;
+        inventory.setItem(slotCooldown, button("slot-cooldown", Map.of(
+                "global", cooldowns.describe(crate.getCooldownGlobal()),
+                "player", cooldowns.describe(crate.getCooldownPlayer()))));
+    }
+
     private void renderOpenLimitButton() {
         String status = crate.isOpenLimitEnabled() ? messages.raw("editor.value-enabled") : messages.raw("editor.value-disabled");
         inventory.setItem(slotOpenLimit, button("slot-open-limit", Map.of(
@@ -525,7 +546,8 @@ public class CrateEditorGui extends AbstractCrateGui {
                     });
             player.openInventory(hologramLinesGui.getInventory());
         } else if (slot == slotDescription) {
-            CrateDescriptionGui descriptionGui = new CrateDescriptionGui(guiConfig, messages, inputService, crateService, keys, crate,
+            CrateDescriptionGui descriptionGui = new CrateDescriptionGui(guiConfig, messages, inputService, keys,
+                    crate.getDisplayName(), crate.getDescription(), () -> crateService.save(crate),
                     () -> {
                         render();
                         player.openInventory(inventory);
@@ -533,7 +555,7 @@ public class CrateEditorGui extends AbstractCrateGui {
             player.openInventory(descriptionGui.getInventory());
         } else if (slot == slotRewards) {
             RewardListGui rewardListGui = new RewardListGui(guiConfig, messages, inputService, crateService,
-                    raritiesConfig, presentationService, keys, crate,
+                    raritiesConfig, presentationService, keys, cooldowns, rewardLimits, crate,
                     () -> {
                         render();
                         player.openInventory(inventory);
@@ -576,23 +598,18 @@ public class CrateEditorGui extends AbstractCrateGui {
                 refresh(player);
             });
         } else if (slot == slotBlockBind) {
-            org.bukkit.block.Block target = player.getTargetBlockExact(configManager.getBlockBindRange());
-            if (target == null || target.getType() == Material.AIR) {
+            org.bukkit.block.Block target = binder.target(player);
+            if (target == null) {
                 messages.send(player, "crate.block-not-found");
                 return;
             }
-            boolean bound = crateService.bindBlock(target, crate.getId());
-            if (bound) {
-                CrateLocation location = new CrateLocation(target.getWorld().getName(), target.getX(), target.getY(), target.getZ(), crate.getId());
-                hologramManager.spawn(location);
-                crateModelManager.spawn(location);
-            }
+            boolean bound = binder.bind(target, crate);
             Map<String, String> placeholders = new HashMap<>();
             placeholders.put("id", crate.getId());
             messages.send(player, bound ? "crate.bound" : "crate.block-already-bound", placeholders);
         } else if (slot == slotBlockUnbind) {
-            org.bukkit.block.Block target = player.getTargetBlockExact(configManager.getBlockBindRange());
-            if (target == null || target.getType() == Material.AIR || crateService.getCrateAt(target) == null) {
+            org.bukkit.block.Block target = binder.target(player);
+            if (target == null || crateService.getCrateAt(target) == null) {
                 messages.send(player, "crate.block-not-bound");
                 return;
             }
@@ -608,7 +625,7 @@ public class CrateEditorGui extends AbstractCrateGui {
         } else if (slot >= inventory.getSize()) {
             if (pickingBlockMaterial) pickBlockMaterial(player, event.getCurrentItem());
         } else if (slot == slotPreview) {
-            CratePreviewGui previewGui = new CratePreviewGui(guiConfig, presentationService, crate,
+            CratePreviewGui previewGui = new CratePreviewGui(guiConfig, presentationService, crate, player,
                     (p, mode) -> messages.send(p, "editor.preview-only"));
             player.openInventory(previewGui.getInventory());
         } else if (slot == slotCrateItem) {
@@ -642,6 +659,15 @@ public class CrateEditorGui extends AbstractCrateGui {
                         player.openInventory(inventory);
                     });
             player.openInventory(commandsGui.getInventory());
+        } else if (slot == slotCooldown && slotCooldown >= 0) {
+            boolean playerScope = event.getClick().isRightClick();
+            CooldownPicker.pick(player, inputService, messages,
+                    playerScope ? crate.getCooldownPlayer() : crate.getCooldownGlobal(), rule -> {
+                        if (playerScope) crate.setCooldownPlayer(rule); else crate.setCooldownGlobal(rule);
+                        crateService.save(crate);
+                        messages.send(player, "editor.crate-cooldown-updated");
+                        refresh(player);
+                    });
         } else if (slot == slotOpenLimit) {
             ClickType click = event.getClick();
             if (click == ClickType.SHIFT_LEFT) {

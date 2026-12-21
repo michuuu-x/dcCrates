@@ -110,9 +110,19 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
 - **Rarity Weights** - opcjonalny dwuetapowy system losowania (globalnie w `config.yml`
   lub per-skrzynka): najpierw losowana jest rzadkość proporcjonalnie do jej wagi
   (spośród rzadkości faktycznie reprezentowanych w puli danej skrzynki), a dopiero
-  potem konkretna nagroda w obrębie tej rzadkości (wg jej indywidualnej szansy).
-  Domyślnie wyłączone - bez tego system losuje bezpośrednio wg indywidualnej szansy
-  każdej nagrody, tak jak dotychczas.
+  potem konkretna nagroda w obrębie tej rzadkości (wg jej wagi). Szansa nagrody to wtedy
+  `waga rzadkości / suma wag rzadkości × waga nagrody / suma wag nagród tej rzadkości`.
+  Domyślnie wyłączone - bez tego system losuje bezpośrednio wg wagi każdej nagrody.
+- **System wag nagród** (jak w ExcellentCrates) - każda nagroda ma **wagę** (`weight`
+  w `crates/<id>.yml`, ustawianą w edytorze nagrody). Szansa na wylosowanie to
+  `waga nagrody / suma wag nagród skrzynki × 100%`, więc wagi nie muszą sumować się do 100:
+  nagroda z wagą 10 wypada dwa razy częściej niż ta z wagą 5. Waga `0` = nagroda nigdy
+  nie wypada (dalej widać ją w podglądzie, z szansą 0%); waga ujemna jest zapisywana jako 0.
+  Skrzynka bez żadnej nagrody z wagą > 0 nie otwiera się (komunikat `crate.no-rewards`, klucz
+  nie jest zabierany). Lore nagrody w podglądzie i animacjach pokazuje realną szansę
+  (`item.reward-lore-chance`, `<chance>`), a w edytorze dodatkowo wagę i sumę wag
+  (`item.reward-lore-weight`, `<weight>`, `<total-weight>`). Liczby idą przez `number-formatting`.
+  Stary klucz `chance` w plikach skrzynek jest czytany jako waga i przy zapisie zamieniany na `weight`.
 - **Typy nagród** - każda nagroda może być typu `ITEM` (daje przedmiot, jak dotychczas)
   lub `COMMAND` (wykonuje z konsoli dowolną listę komend, z placeholderem `%player%`,
   np. `eco give %player% 1000`). Ikona nagrody (displayItem) służy zawsze do prezentacji
@@ -124,8 +134,8 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
   zmiana bierze pozostałe osie z `config.yml`; zapis w `crates/<id>.yml` jako `hologram-offset.x/y/z`), opis skrzyni
   (osobne menu, analogiczne do hologramu), nagrody (osobna lista ze statusem walidacji;
   nową nagrodę dodajesz kliknięciem przedmiotu we własnym ekwipunku, na dole okna listy,
-  i podaniem szansy + pełny edytor pojedynczej nagrody: przedmiot [upuść na podgląd, aby zmienić], nazwa,
-  typ ITEM/COMMAND (wybór w oknie dialogowym), szansa, rzadkość, lista komend, flagi przedmiotu [osobne menu
+  i podaniem wagi + pełny edytor pojedynczej nagrody: przedmiot [upuść na podgląd, aby zmienić], nazwa,
+  typ ITEM/COMMAND (wybór w oknie dialogowym), waga (przycisk `slot-weight`: waga / suma wag i realna szansa), rzadkość, lista komend, flagi przedmiotu [osobne menu
   `menus/item-flags.yml`: przełączniki `HIDE_ENCHANTS`, `HIDE_ATTRIBUTES` itd. z opisem, co robi
   każda flaga (`flag-descriptions`), zapisywane
   na przedmiocie nagrody, więc działają też na przedmiocie, który dostaje gracz], usuwanie), czas animacji, tryb
@@ -178,6 +188,58 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
   układ przycisków wyboru i czas ważności przycisków: sekcja `input-dialog` w `config.yml`
   (patrz `InputRequestService`). Komenda `/crates cancelinput` została usunięta.
 
+- **Limity wygranych nagród** (edytor nagrody) - globalny (cały serwer) i na gracza, w bazie.
+  Wyczerpana nagroda nie wypada; zamiast niej może wypaść **nagroda zastępcza** (inna nagroda
+  tej skrzynki). SHIFT + PPM na przycisku limitu zeruje liczniki. Pomija: `dccrates.bypass.limit`.
+- **Cooldowny nagród i skrzynek** - globalne i gracza, `codziennie` (reset o
+  `cooldowns.daily-reset-time`, strefa `cooldowns.timezone`) albo własny czas w sekundach.
+  Cooldown skrzynki ustawia przycisk "Cooldown skrzynki" w edytorze (LPM globalny, PPM gracza).
+  Pomija: `dccrates.bypass.cooldown`. Czas w wiadomościach jako `1h 5m 3s` (`messages.yml: time.*`).
+- **Ogłoszenia wygranych** (per nagroda) - wiadomość `reward.broadcast` do wszystkich graczy.
+- **Opis nagrody** - linie pod nazwą w podglądzie, niezależne od lore przedmiotu. Lore podglądu
+  pokazuje też pozostałe wygrane, cooldown, niedostępność i nagrodę zastępczą.
+- **Sortowanie nagród** (lista nagród w edytorze) - po wadze, rzadkości, nazwie albo ID, na stałe.
+- **Strony podglądu** - nagrody ponad `reward-slots` trafiają na kolejne strony.
+- **Anty-spam kliknięć** w blok skrzynki (`crate.interact-cooldown-ms`).
+- **Historia otwarć** (`history.*`) - plik `history.log` i/lub konsola: data, gracz, skrzynka, nagroda.
+- **Nieodebrane klucze** - klucze dla gracza offline albo bez miejsca czekają w bazie; wydawane
+  po wejściu (`keys.auto-redeem-on-join`, opóźnienie `keys.redeem-delay-ticks`) albo przez
+  `/crates key redeem`.
+- **Edytor rzadkości** - przycisk "Rzadkości" w menu głównym: lista, dodawanie (ID), nazwa, waga,
+  kolor (ROLL), poświata, usuwanie. Zapis od razu do `rarities.yml`.
+- **Nazwy w animacji WORLD** - nad każdym przedmiotem taśmy TextDisplay z nazwą nagrody
+  (`animation.world.names`, tekst `animation.world-name`); nazwa podąża za przedmiotem
+  i powiększa się razem z wygraną.
+- **Bloki i meble Nexo jako skrzynki** - `/crates assign` albo "Powiąż blok" na meblu / bloku Nexo;
+  klik otwiera skrzynkę, zniszczenie jest blokowane.
+
+## Placeholdery
+
+Działają z PlaceholderAPI (`%dccrates_...%`), a bez niego są podstawiane wewnętrznie w wiadomościach
+i hologramach. Nagrodę podaje się jako `<skrzynia>;<id_nagrody>`.
+
+| Placeholder | Wartość |
+|---|---|
+| `%dccrates_keys_<klucz>%` | Klucze gracza (wirtualne albo w ekwipunku) |
+| `%dccrates_unclaimed_<klucz>%` | Nieodebrane klucze gracza |
+| `%dccrates_crate_cooldown_<skrzynia>%` | Pozostały cooldown skrzynki gracza |
+| `%dccrates_crate_global_cooldown_<skrzynia>%` | Pozostały globalny cooldown skrzynki |
+| `%dccrates_crate_total_weight_<skrzynia>%` | Suma wag nagród |
+| `%dccrates_crate_rewards_<skrzynia>%` | Liczba nagród |
+| `%dccrates_reward_chance_<skrzynia>;<nagroda>%` | Szansa nagrody w % |
+| `%dccrates_reward_weight_<skrzynia>;<nagroda>%` | Waga nagrody |
+| `%dccrates_reward_limit_global_<skrzynia>;<nagroda>%` | Pozostałe wygrane na serwerze (`-1` = bez limitu) |
+| `%dccrates_reward_limit_player_<skrzynia>;<nagroda>%` | Pozostałe wygrane gracza (`-1` = bez limitu) |
+| `%dccrates_reward_cooldown_<skrzynia>;<nagroda>%` | Pozostały cooldown nagrody dla gracza |
+
+## API dla innych pluginów
+
+`Bukkit.getServicesManager().load(pl.dcplugins.crates.api.DcCratesApi.class)` - skrzynki
+(`getCrates`, `getCrate`, `getCrateAt`), klucze (`getKeys`, `giveKeys` - offline trafiają do
+nieodebranych, `takeKeys`), `roll` (losowanie bez wydawania) i `openCrate` (darmowe otwarcie).
+Zdarzenia: `api.event.CrateOpenEvent` (przed otwarciem, anulowalne; skrzynka, ilość, czy darmowe)
+i `api.event.RewardWinEvent` (po wydaniu nagrody).
+
 ## Komendy
 
 | Komenda | Opis | Uprawnienie |
@@ -192,7 +254,12 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
 | `/crates key edit <id>` | Otwiera edytor klucza | `dccrates.admin` |
 | `/crates key delete <id>` | Usuwa klucz | `dccrates.admin` |
 | `/crates key list` | Otwiera listę kluczy bezpośrednio | `dccrates.admin` |
-| `/crates key give <gracz> <id> <ilość>` | Wydaje klucz graczowi | `dccrates.give` |
+| `/crates key give <gracz> <id> <ilość>` | Wydaje klucz graczowi; offline albo bez miejsca - do nieodebranych | `dccrates.give` |
+| `/crates key remove <gracz> <id> <ilość>` | Zabiera klucze (także offline: wirtualne i nieodebrane) | `dccrates.take` |
+| `/crates key redeem` | Odbiera nieodebrane klucze | `dccrates.redeem` |
+| `/crates open <skrzynia> [gracz]` | Otwiera skrzynkę bez klucza (z animacją skrzynki) | `dccrates.command.open` |
+| `/crates preview <skrzynia> [gracz]` | Podgląd nagród skrzynki | `dccrates.preview` / `dccrates.preview.others` |
+| `/crates assign <skrzynia>` | Przypisuje wskazany blok lub mebel Nexo do skrzynki | `dccrates.admin` |
 | `/crates keyall <skrzynia> <ilość>` (alias `giveall`) | Daje klucz powiązany ze skrzynią każdemu graczowi online (zamiast skrzyni można podać ID klucza). Gracze dostają wiadomość i tytuł (`key.keyall-received`), wydający podsumowanie z liczbą graczy | `dccrates.give` |
 | `/crates key balance <id> [gracz]` | Sprawdza liczbę posiadanych kluczy (przydatne dla wirtualnych) | brak (własne) / `dccrates.admin` (innego gracza) |
 | `/crates rarity list` | Wyświetla dostępne poziomy rzadkości | brak (każdy) |
@@ -211,6 +278,12 @@ w `command-settings.yml`.
 - `dccrates.reload` (domyślnie: op) - przeładowanie configu.
 - `dccrates.give` (domyślnie: op) - wydawanie kluczy innym graczom (`/crates key give`, `/crates keyall`).
 - `dccrates.pack` (domyślnie: op) - budowanie paczki zasobów komendą `/crates pack`.
+- `dccrates.take` (domyślnie: op) - zabieranie kluczy (`/crates key remove`).
+- `dccrates.redeem` (domyślnie: true) - odbiór nieodebranych kluczy (`/crates key redeem`).
+- `dccrates.command.open` (domyślnie: op) - `/crates open` (otwarcie bez klucza).
+- `dccrates.preview` (domyślnie: true) - `/crates preview`; `dccrates.preview.others` (op) - dla innego gracza.
+- `dccrates.bypass.limit` (domyślnie: false) - pomija limity wygranych nagród.
+- `dccrates.bypass.cooldown` (domyślnie: false) - pomija cooldowny skrzynek i nagród.
 - `dccrates.crate.<id>` - dodatkowe uprawnienie specyficzne dla jednej skrzynki,
   egzekwowane tylko gdy admin włączy "Wymaganie uprawnień" dla tej skrzynki w edytorze.
   Pojedyncze węzły są dynamiczne (nadaj je przez LuckPerms), a w `paper-plugin.yml`
@@ -231,6 +304,11 @@ w `command-settings.yml`.
   i kopiowanie paczki ROLL do Nexo (`clone-on-build`). API Nexo jest tylko w
   `integration/NexoHook`; bez Nexo klucze mają materiał zapasowy, a przycisk modelu w edytorze
   klucza pokazuje „Wyłączone”. Przy starcie w konsoli: `Detected: Nexo (<wersja>)`.
+  Bloki i meble Nexo mogą też być blokami skrzynek (klik otwiera, zniszczenie zablokowane).
+- **PacketEvents** (opcjonalnie, 2.15+) - przy `hologram.mode: auto` / `packets` hologramy są
+  wysyłane pakietami: każdy gracz w zasięgu `visibility-distance` widzi własny tekst z własnymi
+  placeholderami. API PacketEvents jest tylko w `integration/PacketEventsHook`; bez niego hologramy
+  są zwykłymi encjami. Przy starcie w konsoli: `Detected: packetevents (<wersja>)`.
 
 ## Pliki konfiguracyjne
 

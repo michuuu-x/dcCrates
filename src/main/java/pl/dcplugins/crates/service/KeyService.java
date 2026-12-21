@@ -183,12 +183,31 @@ public class KeyService {
      * Wydaje graczowi klucze zgodnie z ich rodzajem - fizyczny przedmiot do ekwipunku,
      * lub zwiększenie licznika w bazie dla kluczy wirtualnych.
      */
-    public void giveKeys(Player player, CrateKey key, int amount) {
+    /**
+     * Daje klucze graczowi online: wirtualne do bazy, fizyczne do ekwipunku.
+     *
+     * @return ile fizycznych kluczy nie zmieściło się w ekwipunku (0 = wszystkie wydane)
+     */
+    public int giveKeys(Player player, CrateKey key, int amount) {
         if (key.isVirtual()) {
             virtualKeyRepository.addAmount(player.getUniqueId(), key.getId(), amount);
-        } else {
-            player.getInventory().addItem(buildKeyItem(key, amount));
+            return 0;
         }
+        int left = 0;
+        for (ItemStack rest : player.getInventory().addItem(buildKeyItem(key, amount)).values()) {
+            left += rest.getAmount();
+        }
+        return left;
+    }
+
+    /** Dodaje (albo odejmuje) wirtualne klucze graczowi, także offline. */
+    public void addVirtualKeys(java.util.UUID playerId, String keyId, int delta) {
+        virtualKeyRepository.addAmount(playerId, keyId, delta);
+    }
+
+    /** Wirtualne klucze gracza (także offline). */
+    public int virtualKeys(java.util.UUID playerId, String keyId) {
+        return virtualKeyRepository.getAmount(playerId, keyId);
     }
 
     public KeysConfig getKeysConfig() {

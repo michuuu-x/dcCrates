@@ -29,6 +29,12 @@ subcommands:
     aliases: [] # /crates rarity list - lista rzadkości
   pack:
     aliases: [] # /crates pack - buduje paczkę zasobów animacji ROLL
+  open:
+    aliases: [] # /crates open <skrzynia> [gracz] - otwarcie skrzynki bez klucza
+  preview:
+    aliases: [] # /crates preview <skrzynia> [gracz] - podgląd nagród skrzynki
+  assign:
+    aliases: [] # /crates assign <skrzynia> - przypisanie wskazanego bloku / mebla Nexo do skrzynki
 
 # Akcje /crates key ... i ich dodatkowe skróty
 key-subcommands:
@@ -44,3 +50,7 @@ key-subcommands:
     aliases: [] # /crates key list - lista kluczy
   balance:
     aliases: [] # /crates key balance <id> [gracz] - stan kluczy
+  remove:
+    aliases: [] # /crates key remove <gracz> <id> <ilość> - zabranie kluczy
+  redeem:
+    aliases: [] # /crates key redeem - odbiór nieodebranych kluczy

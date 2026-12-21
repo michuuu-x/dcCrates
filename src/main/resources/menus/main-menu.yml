@@ -20,3 +20,11 @@ slot-keys-lore: # Opis przycisku listy kluczy
   - "<dark_gray>•</dark_gray> <white>Twórz i edytuj klucze do skrzynek."
   - ""
   - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zarządzać"
+slot-rarities: 13 # Slot przycisku edytora rzadkości
+slot-rarities-material: NETHER_STAR # Przedmiot przycisku edytora rzadkości
+slot-rarities-name: "<#fcb138><bold>RZADKOŚCI" # Nazwa przycisku edytora rzadkości
+slot-rarities-lore: # Opis przycisku edytora rzadkości
+  - "<dark_gray>•</dark_gray> <white>Twórz i edytuj rzadkości nagród"
+  - "<dark_gray>•</dark_gray> <white>(nazwa, waga, kolor, poświata)."
+  - ""
+  - "<gradient:#FF6E1B:#FFAC27>Kliknij</gradient> <dark_gray>|</dark_gray> <white>żeby zarządzać"

@@ -1,5 +1,5 @@
 # Wersja pliku - nie edytuj, służy do automatycznej migracji
-version: 4
+version: 6
 
 # Każda wiadomość to sekcja z kanałami (pomiń klucz, aby nie używać kanału):
 #   message       - linia na czacie (prefix dodawany automatycznie, chyba że linia ma <prefix> lub <error-prefix>)
@@ -31,7 +31,7 @@ general:
 
 command:
   unknown-subcommand: # Nieznana podkomenda
-    message: "<error-prefix><yellow>Nieznana podkomenda. Użyj<dark_gray>:</dark_gray> <white>/crates <dark_gray>[</dark_gray>create<dark_gray>|</dark_gray>edit<dark_gray>|</dark_gray>delete<dark_gray>|</dark_gray>list<dark_gray>|</dark_gray>key<dark_gray>|</dark_gray>keyall<dark_gray>|</dark_gray>rarity<dark_gray>|</dark_gray>pack<dark_gray>|</dark_gray>reload<dark_gray>]</dark_gray>"
+    message: "<error-prefix><yellow>Nieznana podkomenda. Użyj<dark_gray>:</dark_gray> <white>/crates <dark_gray>[</dark_gray>create<dark_gray>|</dark_gray>edit<dark_gray>|</dark_gray>delete<dark_gray>|</dark_gray>list<dark_gray>|</dark_gray>key<dark_gray>|</dark_gray>keyall<dark_gray>|</dark_gray>open<dark_gray>|</dark_gray>preview<dark_gray>|</dark_gray>assign<dark_gray>|</dark_gray>rarity<dark_gray>|</dark_gray>pack<dark_gray>|</dark_gray>reload<dark_gray>]</dark_gray>"
   pack-building: # Start /crates pack - budowanie trwa kilka sekund w tle
     message: "<yellow>Buduję paczkę zasobów..."
   pack-built: # Po /crates pack (<file>, <sha1>)
@@ -49,7 +49,7 @@ command:
   usage-delete: # Użycie /crates delete
     message: "<yellow>Użycie<dark_gray>:</dark_gray> <white>/crates delete <dark_gray>\\<</dark_gray>id<dark_gray>></dark_gray>"
   usage-key: # Użycie /crates key
-    message: "<yellow>Użycie<dark_gray>:</dark_gray> <white>/crates key <dark_gray>\\<</dark_gray>create<dark_gray>|</dark_gray>edit<dark_gray>|</dark_gray>delete<dark_gray>|</dark_gray>give<dark_gray>|</dark_gray>list<dark_gray>|</dark_gray>balance<dark_gray>></dark_gray> <dark_gray>...</dark_gray>"
+    message: "<yellow>Użycie<dark_gray>:</dark_gray> <white>/crates key <dark_gray>\\<</dark_gray>create<dark_gray>|</dark_gray>edit<dark_gray>|</dark_gray>delete<dark_gray>|</dark_gray>give<dark_gray>|</dark_gray>remove<dark_gray>|</dark_gray>redeem<dark_gray>|</dark_gray>list<dark_gray>|</dark_gray>balance<dark_gray>></dark_gray> <dark_gray>...</dark_gray>"
   usage-key-create: # Użycie /crates key create
     message: "<yellow>Użycie<dark_gray>:</dark_gray> <white>/crates key create <dark_gray>\\<</dark_gray>id<dark_gray>></dark_gray> <dark_gray>\\<</dark_gray>materiał<dark_gray>></dark_gray>"
   usage-key-delete: # Użycie /crates key delete
@@ -72,6 +72,18 @@ command:
     message: "<error-prefix><yellow>Klucz o tym ID już istnieje."
   player-must-be-online: # Gracz docelowy jest offline
     message: "<error-prefix><yellow>Gracz musi być online."
+  player-not-found: # Gracz nigdy nie był na serwerze (<player>)
+    message: "<error-prefix><yellow>Nie znaleziono gracza <white><player></white>."
+  usage-open: # Użycie /crates open
+    message: "<yellow>Użycie<dark_gray>:</dark_gray> <white>/crates open <dark_gray>\\<</dark_gray>skrzynia<dark_gray>></dark_gray> <dark_gray>[</dark_gray>gracz<dark_gray>]</dark_gray>"
+  usage-preview: # Użycie /crates preview
+    message: "<yellow>Użycie<dark_gray>:</dark_gray> <white>/crates preview <dark_gray>\\<</dark_gray>skrzynia<dark_gray>></dark_gray> <dark_gray>[</dark_gray>gracz<dark_gray>]</dark_gray>"
+  usage-assign: # Użycie /crates assign
+    message: "<yellow>Użycie<dark_gray>:</dark_gray> <white>/crates assign <dark_gray>\\<</dark_gray>skrzynia<dark_gray>></dark_gray> <gray>(patrząc na blok lub mebel Nexo)"
+  usage-key-remove: # Użycie /crates key remove
+    message: "<yellow>Użycie<dark_gray>:</dark_gray> <white>/crates key remove <dark_gray>\\<</dark_gray>gracz<dark_gray>></dark_gray> <dark_gray>\\<</dark_gray>id<dark_gray>></dark_gray> <dark_gray>\\<</dark_gray>ilość<dark_gray>></dark_gray>"
+  opened-for: # /crates open dla innego gracza (<player>, <crate>)
+    message: "<yellow>Otworzono skrzynkę <white><crate></white> graczowi <white><player></white>."
 
 crate:
   created: # Utworzono skrzynkę (<id>)
@@ -96,8 +108,14 @@ crate:
     message: "<error-prefix><yellow>Nie posiadasz wystarczającej liczby kluczy. Posiadasz<dark_gray>:</dark_gray> <white><amount></white>"
   inventory-full: # Za mało wolnych slotów w ekwipunku (<slots> - ile potrzeba, config.yml: crate.min-free-slots)
     message: "<error-prefix><yellow>Masz pełny ekwipunek! Zwolnij miejsce, aby otworzyć skrzynkę."
-  open-limit-reached: # Limit otwarć (<seconds>)
-    message: "<error-prefix><yellow>Osiągnięto limit otwarć tej skrzyni. Spróbuj ponownie za <white><seconds>s</white>."
+  open-limit-reached: # Limit otwarć (<time> - np. 1h 5m, <seconds>)
+    message: "<error-prefix><yellow>Osiągnięto limit otwarć tej skrzyni. Spróbuj ponownie za <white><time></white>."
+  cooldown-global: # Globalny cooldown skrzynki - wspólny dla wszystkich (<time>, <seconds>)
+    message: "<error-prefix><yellow>Ta skrzynka odpoczywa. Spróbuj ponownie za <white><time></white>."
+  cooldown-player: # Cooldown skrzynki gracza (<time>, <seconds>)
+    message: "<error-prefix><yellow>Możesz otworzyć tę skrzynkę ponownie za <white><time></white>."
+  no-rewards-available: # Wszystkie nagrody wyczerpały limity / mają cooldown
+    message: "<error-prefix><yellow>Wszystkie nagrody tej skrzynki są teraz niedostępne. Spróbuj później."
   opening: # Rozpoczęto otwieranie (<name>)
     message: "<yellow>Otwierasz skrzynkę <white><name></white>..."
   reward-received: # Otrzymano nagrodę (<reward>)
@@ -109,7 +127,7 @@ crate:
   quick-open-reward: # SHIFT + PPM - jedna linia na nagrodę, od najczęstszej (<count>, <reward>)
     message-list:
       - "<dark_gray>•</dark_gray> <white><count>x</white> <reward>"
-  no-rewards: # Skrzynka nie ma nagród w puli
+  no-rewards: # Skrzynka nie ma nagród, które mogą wypaść (brak nagród albo wszystkie z wagą 0)
     message: "<error-prefix><yellow>Ta skrzynka nie ma jeszcze żadnych nagród."
 
 key:
@@ -133,14 +151,53 @@ key:
     message: "<error-prefix><yellow>Skrzynka <white><crate></white> nie ma powiązanego klucza."
   balance: # Stan kluczy (<player>, <amount>, <id>)
     message: "<yellow>Gracz <white><player></white> posiada <white><amount>x</white> klucz <white><id></white>."
+  given-unclaimed: # Do wydającego - gracz offline / bez miejsca, klucze czekają (<amount>, <id>, <player>)
+    message: "<yellow>Gracz <white><player></white> odbierze <white><amount>x</white> klucz <white><id></white> przy wejściu lub przez <white>/crates key redeem</white>."
+  unclaimed-stored: # Do otrzymującego - część kluczy nie zmieściła się w ekwipunku (<amount>)
+    message: "<yellow>Brak miejsca na <white><amount>x</white> klucz<dark_gray>.</dark_gray> Odbierz je przez <white>/crates key redeem</white>."
+  unclaimed-notify: # Przy wejściu, gdy auto-odbiór jest wyłączony (<amount>)
+    message: "<yellow>Masz <white><amount></white> nieodebranych kluczy<dark_gray>.</dark_gray> Odbierz je przez <white>/crates key redeem</white>."
+  redeemed: # Odebrano nieodebrane klucze (<amount>)
+    message: "<yellow>Odebrano <white><amount>x</white> nieodebranych kluczy."
+  redeem-partial: # Część kluczy nadal czeka - brak miejsca (<amount>)
+    message: "<yellow>Brak miejsca w ekwipunku<dark_gray>:</dark_gray> <white><amount>x</white> kluczy nadal czeka na odbiór."
+  nothing-to-redeem: # Brak nieodebranych kluczy
+    message: "<error-prefix><yellow>Nie masz żadnych nieodebranych kluczy."
+  removed: # Do zabierającego (<amount>, <id>, <player>)
+    message: "<yellow>Zabrano <white><amount>x</white> klucz <white><id></white> graczowi <white><player></white>."
+  removed-target: # Do gracza, któremu zabrano klucze (<amount>, <id>)
+    message: "<yellow>Zabrano ci <white><amount>x</white> klucz <white><id></white>."
+
+reward:
+  broadcast: # Ogłoszenie wygranej do wszystkich (nagrody z włączonym "ogłoszeniem"; <player>, <reward>, <crate>, <chance>)
+    message: "<white><player></white> <yellow>wylosował <reward> <yellow>ze skrzynki <white><crate></white> <dark_gray>(</dark_gray><#fcb138><chance>%</#fcb138><dark_gray>)</dark_gray><yellow>!"
+
+# Części czasu w cooldownach (<value> - liczba), np. "1d 2h 5m 3s"
+time:
+  days: "<value>d" # Dni
+  hours: "<value>h" # Godziny
+  minutes: "<value>m" # Minuty
+  seconds: "<value>s" # Sekundy
+  separator: " " # Odstęp między częściami
+
+# Teksty animacji (zwykłe teksty)
+animation:
+  world-name: "<reward>" # Nazwa nad przedmiotem w animacji WORLD (<reward>; config.yml: animation.world.names)
 
 # Fragmenty lore przedmiotów (zwykłe teksty, nie wiadomości)
 item:
   key-lore-crate: "<dark_gray>•</dark_gray> <white>Klucz do skrzynki<dark_gray>:</dark_gray> <#fcb138><crate>" # Lore klucza - skrzynka
   key-lore-hint: "<gradient:#FF6E1B:#FFAC27>Kliknij prawym</gradient> <dark_gray>|</dark_gray> <white>na skrzynkę, żeby użyć" # Lore klucza - podpowiedź
-  reward-lore-chance: "<dark_gray>•</dark_gray> <white>Szansa<dark_gray>:</dark_gray> <#fcb138><chance>%" # Lore nagrody - szansa
+  reward-lore-chance: "<dark_gray>•</dark_gray> <white>Szansa<dark_gray>:</dark_gray> <#fcb138><chance>%" # Lore nagrody - realna szansa (waga / suma wag)
+  reward-lore-weight: "<dark_gray>•</dark_gray> <white>Waga<dark_gray>:</dark_gray> <#fcb138><weight> <dark_gray>/</dark_gray> <gray><total-weight>" # Lore nagrody w edytorze - waga / suma wag
   reward-lore-rarity: "<dark_gray>•</dark_gray> <white>Rzadkość<dark_gray>:</dark_gray> <rarity>" # Lore nagrody - rzadkość
   reward-lore-command-type: "<dark_gray>•</dark_gray> <color:#3b9dff>⚡ Nagroda specjalna <dark_gray>(</dark_gray>komenda<dark_gray>)</dark_gray>" # Lore nagrody typu COMMAND
+  reward-lore-description: "<gray><line>" # Linia opisu nagrody (<line>)
+  reward-lore-limit-global: "<dark_gray>•</dark_gray> <white>Pozostało na serwerze<dark_gray>:</dark_gray> <#fcb138><remaining> <dark_gray>/</dark_gray> <gray><limit>" # Globalny limit wygranych
+  reward-lore-limit-player: "<dark_gray>•</dark_gray> <white>Twoje pozostałe wygrane<dark_gray>:</dark_gray> <#fcb138><remaining> <dark_gray>/</dark_gray> <gray><limit>" # Limit wygranych gracza
+  reward-lore-cooldown: "<dark_gray>•</dark_gray> <white>Dostępna za<dark_gray>:</dark_gray> <#fcb138><time>" # Cooldown nagrody (<time>)
+  reward-lore-unavailable: "<dark_gray>•</dark_gray> <color:#f01f1f>✘ Teraz niedostępna" # Nagroda wyczerpana / na cooldownie
+  reward-lore-alternative: "<dark_gray>•</dark_gray> <white>Zamiast niej wypada<dark_gray>:</dark_gray> <reward>" # Nagroda zastępcza (<reward>)
 
 # Domyślne linie hologramu, gdy skrzynka nie ma własnych (zwykłe teksty)
 hologram:
@@ -160,7 +217,6 @@ rarity:
 editor:
   # Pytania o wartości (zwykłe teksty, opis nad polem w oknie dialogowym - sekcja "input")
   set-name-title: "<yellow>Podaj nową nazwę<dark_gray>:</dark_gray>" # Prompt - nazwa
-  set-chance-title: "<yellow>Podaj szansę <dark_gray>(</dark_gray>%<dark_gray>):</dark_gray>" # Prompt - szansa
   set-amount-title: "<yellow>Podaj ilość<dark_gray>:</dark_gray>" # Prompt - ilość
   set-id-title: "<yellow>Podaj ID nowej skrzynki<dark_gray>:</dark_gray>" # Prompt - ID nowej skrzynki
   set-key-id-title: "<yellow>Podaj ID nowego klucza<dark_gray>:</dark_gray>" # Prompt - ID nowego klucza
@@ -173,6 +229,41 @@ editor:
   value-disabled: "<color:#f01f1f>Wyłączone</color>" # Wyłączone
   rewards-status-ok: "<color:#05fa11>✔ OK</color>" # Pula nagród poprawna
   rewards-status-empty: "<color:#f01f1f>✘ Brak nagród</color>" # Pusta pula nagród
+  value-unlimited: "bez limitu" # Limit wyłączony (0)
+  cooldown-none: "brak" # Cooldown wyłączony
+  cooldown-daily: "codziennie" # Cooldown do następnego resetu dnia (config.yml: cooldowns.daily-reset-time)
+  cooldown-custom: "własny czas" # Opcja: cooldown w sekundach
+  sort-weight: "Waga (od najczęstszej)" # Sortowanie nagród - po wadze
+  sort-rarity: "Rzadkość" # Sortowanie nagród - po rzadkości
+  sort-name: "Nazwa (A-Z)" # Sortowanie nagród - po nazwie
+  sort-id: "ID" # Sortowanie nagród - po ID
+
+  crate-cooldown-updated: # Zmieniono cooldown skrzynki
+    message: "<yellow>Zaktualizowano cooldown skrzynki."
+  reward-rule-updated: # Zmieniono limit / cooldown / zastępczą / ogłoszenie nagrody
+    message: "<yellow>Zaktualizowano ustawienia nagrody."
+  reward-stats-reset: # SHIFT + PPM na limicie - wyzerowano licznik wygranych
+    message: "<yellow>Wyzerowano liczniki wygranych i cooldowny tej nagrody."
+  rewards-sorted: # Posortowano nagrody skrzynki
+    message: "<yellow>Posortowano nagrody skrzynki."
+  rarity-created: # Utworzono rzadkość (<id>)
+    message: "<yellow>Utworzono rzadkość <white><id></white>."
+  rarity-saved: # Zapisano rzadkość
+    message: "<yellow>Zapisano rzadkość."
+  rarity-deleted: # Usunięto rzadkość (<id>)
+    message: "<yellow>Usunięto rzadkość <white><id></white>."
+  rarity-exists: # Rzadkość o tym ID już jest (<id>)
+    message: "<error-prefix><yellow>Rzadkość <white><id></white> już istnieje."
+  rarity-invalid-id: # Złe ID rzadkości
+    message: "<error-prefix><yellow>ID może zawierać tylko małe litery, cyfry, <white>_</white> i <white>-</white>."
+  rarity-invalid-color: # Zły kolor rzadkości
+    message: "<error-prefix><yellow>Podaj kolor w formacie <white>#RRGGBB</white> albo <white>-</white>, żeby go usunąć."
+  prompt-cooldown-seconds: "<yellow>Podaj cooldown w sekundach<dark_gray>:</dark_gray>" # Prompt - własny cooldown
+  prompt-reward-limit: "<yellow>Podaj limit wygranych <dark_gray>(</dark_gray>0 <dark_gray>=</dark_gray> bez limitu<dark_gray>):</dark_gray>" # Prompt - limit nagrody
+  prompt-rarity-id: "<yellow>Podaj ID nowej rzadkości<dark_gray>:</dark_gray>" # Prompt - ID rzadkości
+  prompt-rarity-name: "<yellow>Podaj nazwę rzadkości <dark_gray>(</dark_gray>MiniMessage<dark_gray>):</dark_gray>" # Prompt - nazwa rzadkości
+  prompt-rarity-weight: "<yellow>Podaj wagę rzadkości <dark_gray>(</dark_gray>przy losowaniu z wagami rzadkości<dark_gray>):</dark_gray>" # Prompt - waga rzadkości
+  prompt-rarity-color: "<yellow>Podaj kolor tła w animacji ROLL <dark_gray>(</dark_gray>#RRGGBB, <white>-</white> <dark_gray>=</dark_gray> brak<dark_gray>):</dark_gray>" # Prompt - kolor rzadkości
 
   name-saved: # Zapisano nazwę skrzynki
     message: "<yellow>Zapisano nazwę skrzynki."
@@ -261,8 +352,8 @@ editor:
     message: "<yellow>Kliknij przedmiot w swoim ekwipunku <dark_gray>(</dark_gray>na dole okna<dark_gray>)</dark_gray>, aby dodać go jako nagrodę."
   reward-added: # Dodano nagrodę
     message: "<yellow>Dodano nagrodę do puli."
-  reward-chance-updated: # Zmieniono szansę nagrody
-    message: "<yellow>Zaktualizowano szansę nagrody."
+  reward-weight-updated: # Zmieniono wagę nagrody
+    message: "<yellow>Zaktualizowano wagę nagrody."
   reward-rarity-updated: # Zmieniono rzadkość nagrody
     message: "<yellow>Zaktualizowano rzadkość nagrody."
   reward-type-updated: # Zmieniono typ nagrody
@@ -320,8 +411,8 @@ editor:
 
   prompt-crate-name: "<yellow>Podaj nową nazwę skrzynki<dark_gray>:</dark_gray>" # Prompt - nazwa skrzynki
   prompt-hologram-line: "<yellow>Podaj nową linię hologramu <dark_gray>(</dark_gray>MiniMessage<dark_gray>):</dark_gray>" # Prompt - linia hologramu
-  prompt-reward-chance: "<yellow>Podaj szansę nagrody <dark_gray>(</dark_gray>%<dark_gray>):</dark_gray>" # Prompt - szansa nowej nagrody
-  prompt-reward-chance-edit: "<yellow>Podaj nową szansę tej nagrody <dark_gray>(</dark_gray>%<dark_gray>):</dark_gray>" # Prompt - zmiana szansy
+  prompt-reward-weight: "<yellow>Podaj wagę nagrody <dark_gray>(</dark_gray>szansa = waga / suma wag, 0 = nie wypada<dark_gray>):</dark_gray>" # Prompt - waga nowej nagrody
+  prompt-reward-weight-edit: "<yellow>Podaj nową wagę tej nagrody <dark_gray>(</dark_gray>szansa = waga / suma wag, 0 = nie wypada<dark_gray>):</dark_gray>" # Prompt - zmiana wagi
   prompt-animation-duration: "<yellow>Podaj czas trwania animacji w tickach<dark_gray>:</dark_gray>" # Prompt - czas animacji
   prompt-key-name: "<yellow>Podaj nową nazwę klucza<dark_gray>:</dark_gray>" # Prompt - nazwa klucza
   prompt-model-search: "<yellow>Podaj fragment ID modelu <dark_gray>(</dark_gray>puste <dark_gray>=</dark_gray> wszystkie modele<dark_gray>):</dark_gray>" # Prompt - wyszukiwanie modelu
@@ -344,6 +435,12 @@ input:
   prompt-animation-type: "<yellow>Wybierz tryb animacji otwierania<dark_gray>:</dark_gray>" # Pytanie - tryb animacji
   prompt-rarity-weights: "<yellow>Losowanie z wagami rzadkości<dark_gray>?</dark_gray>" # Pytanie - wagi rzadkości
   prompt-reward-type: "<yellow>Wybierz typ nagrody<dark_gray>:</dark_gray>" # Pytanie - typ nagrody
+  prompt-cooldown: "<yellow>Wybierz cooldown<dark_gray>:</dark_gray>" # Pytanie - rodzaj cooldownu
+  cooldown-daily-description: "<gray>Do następnego resetu dnia <dark_gray>(</dark_gray>config.yml<dark_gray>:</dark_gray> cooldowns.daily-reset-time<dark_gray>)</dark_gray>" # Opis opcji "codziennie"
+  prompt-reward-alternative: "<yellow>Nagroda zastępcza <dark_gray>(</dark_gray>gdy ta jest niedostępna<dark_gray>):</dark_gray>" # Pytanie - nagroda zastępcza
+  prompt-reward-broadcast: "<yellow>Ogłaszać wygraną tej nagrody na czacie<dark_gray>?</dark_gray>" # Pytanie - ogłoszenie
+  prompt-reward-sort: "<yellow>Sortuj nagrody według<dark_gray>:</dark_gray>" # Pytanie - sortowanie nagród
+  prompt-rarity-glow: "<yellow>Poświata przedmiotów tej rzadkości<dark_gray>?</dark_gray>" # Pytanie - poświata rzadkości
   cancelled: # Anulowano wprowadzanie
     message: "<yellow>Anulowano wprowadzanie wartości."
   invalid-number: # Wpisano nie-liczbę
@@ -358,7 +455,7 @@ choice-info:
     ROLL: "<gray>Pasek slotów przewijany w oknie dialogowym <dark_gray>(</dark_gray>wymaga paczki zasobów<dark_gray>)</dark_gray>" # ROLL
   rarity-weights: # Losowanie z wagami rzadkości
     enabled: "<gray>Najpierw losowana jest rzadkość <dark_gray>(</dark_gray>wg wagi<dark_gray>)</dark_gray>, potem nagroda z niej" # Włączone
-    disabled: "<gray>Liczą się tylko szanse ustawione przy nagrodach" # Wyłączone
+    disabled: "<gray>Liczą się tylko wagi ustawione przy nagrodach" # Wyłączone
   particle-shape: # Kształt cząsteczek wokół skrzynki
     RING: "<gray>Cztery punkty krążące wokół bloku" # RING
     HELIX: "<gray>Dwie spirale wznoszące się wokół bloku" # HELIX

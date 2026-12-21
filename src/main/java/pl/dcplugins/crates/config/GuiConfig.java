@@ -21,7 +21,7 @@ import java.util.Map;
  */
 public class GuiConfig {
 
-    private static final int CURRENT_VERSION = 13;
+    private static final int CURRENT_VERSION = 15;
     /** Wersja 13: menu flag o rząd wyższe - ostatnia flaga zeszła z ramki pod pierwszą flagę. */
     private static final Map<String, Integer> OLD_ITEM_FLAGS_LAYOUT = Map.of(
             "size", 27, "flag-slots.HIDE_ARMOR_TRIM", 17, "back-slot", 22, "main-menu-slot", 18);
@@ -109,7 +109,7 @@ public class GuiConfig {
     private static final List<String> MENUS = List.of(
             "preview", "opening", "mass-open-select", "mass-open-confirm", "mass-open-animation", "main-menu",
             "key-list", "crate-list", "crate-description", "hologram-lines", "rarity-select", "reward-edit", "item-flags",
-            "crate-open-commands", "command-list", "reward-list", "crate-editor", "crate-effects", "key-editor", "model-select", "animation-select", "key-select", "crate-select", "global");
+            "crate-open-commands", "command-list", "reward-list", "crate-editor", "crate-effects", "key-editor", "model-select", "animation-select", "key-select", "crate-select", "rarity-list", "rarity-edit", "global");
 
     private final JavaPlugin plugin;
     private FileConfiguration config = new YamlConfiguration();
@@ -231,6 +231,23 @@ public class GuiConfig {
         // Wersja 13: menu flag ma 4 rzędy, HIDE_ARMOR_TRIM nie stoi już na prawej ramce
         if (version < 13 && menu.equals("item-flags")) {
             replaceLayout(menuConfig, OLD_ITEM_FLAGS_LAYOUT, NEW_ITEM_FLAGS_LAYOUT);
+        }
+        // Wersja 14: przycisk "Szansa" zastąpiony przyciskiem "Waga" (system wag) - slot i materiał zostają,
+        // nazwa i opis z pliku w jarze (dopisane wcześniej), stare klucze usunięte
+        if (version < 14 && menu.equals("reward-edit")) {
+            for (String suffix : List.of("", "-material")) {
+                if (menuConfig.isSet("slot-chance" + suffix)) {
+                    menuConfig.set("slot-weight" + suffix, menuConfig.get("slot-chance" + suffix));
+                }
+            }
+            for (String suffix : List.of("", "-material", "-name", "-lore")) {
+                menuConfig.set("slot-chance" + suffix, null);
+            }
+        }
+        // Wersja 15: edycja nagrody ma 4 rzędy (limity, cooldowny, zastępcza, ogłoszenie, opis w rzędzie 3)
+        if (version < 15 && menu.equals("reward-edit")) {
+            replaceLayout(menuConfig, Map.of("size", 27, "slot-back", 22, "main-menu-slot", 18),
+                    Map.of("size", 36, "slot-back", 31, "main-menu-slot", 27));
         }
         // Wersja 11: SHIFT + PPM usuwa ostatnią linię lore klucza (dopisane pod linią o szablonie)
         if (version < 11 && menu.equals("key-editor")) {

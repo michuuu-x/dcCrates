@@ -31,6 +31,8 @@ public class Crate {
     private boolean openLimitEnabled = false;
     private int openLimitCooldownSeconds = 0;
     private int openLimitAmount = 1; // ile otwarć dozwolonych w oknie cooldownu
+    private CooldownRule cooldownGlobal = CooldownRule.NONE;
+    private CooldownRule cooldownPlayer = CooldownRule.NONE;
     private String modelId = null; // model ModelEngine na bloku skrzynki; null = bez modelu
     private int modelYaw = 0; // obrót modelu w stopniach (0, 90, 180, 270)
     private String nexoModelId; // przedmiot Nexo jako model na bloku (ItemDisplay)
@@ -304,5 +306,32 @@ public class Crate {
 
     public void setOpenLimitAmount(int openLimitAmount) {
         this.openLimitAmount = Math.max(1, openLimitAmount);
+    }
+
+    /** Cooldown otwierania na całym serwerze (po każdym otwarciu przez kogokolwiek), zapisywany w bazie. */
+    public CooldownRule getCooldownGlobal() {
+        return cooldownGlobal;
+    }
+
+    public void setCooldownGlobal(CooldownRule cooldownGlobal) {
+        this.cooldownGlobal = cooldownGlobal == null ? CooldownRule.NONE : cooldownGlobal;
+    }
+
+    /** Cooldown otwierania dla gracza (po jego otwarciu), zapisywany w bazie. */
+    public CooldownRule getCooldownPlayer() {
+        return cooldownPlayer;
+    }
+
+    public void setCooldownPlayer(CooldownRule cooldownPlayer) {
+        this.cooldownPlayer = cooldownPlayer == null ? CooldownRule.NONE : cooldownPlayer;
+    }
+
+    /** Nagroda o danym ID albo {@code null}. */
+    public CrateReward getReward(String rewardId) {
+        if (rewardId == null) return null;
+        for (CrateReward reward : rewards) {
+            if (reward.getId().equals(rewardId)) return reward;
+        }
+        return null;
     }
 }

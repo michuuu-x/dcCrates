@@ -27,6 +27,11 @@ repositories {
         forRepository { maven("https://repo.nexomc.com/releases") }
         filter { includeGroup("com.nexomc") }
     }
+    // PacketEvents (hologramy na pakietach) tylko z repozytorium CodeMC
+    exclusiveContent {
+        forRepository { maven("https://repo.codemc.io/repository/maven-releases/") }
+        filter { includeGroup("com.github.retrooper") }
+    }
 }
 
 dependencies {
@@ -36,6 +41,8 @@ dependencies {
     compileOnly("com.ticxo.modelengine:ModelEngine:R4.2.0")
     // Opcjonalny wygląd kluczy z przedmiotów Nexo (material: nexo:<id>); Nexo dostarcza serwer
     compileOnly("com.nexomc:nexo:1.30.2") { isTransitive = false }
+    // Opcjonalne hologramy na pakietach (tekst osobny dla każdego gracza); PacketEvents dostarcza serwer
+    compileOnly("com.github.retrooper:packetevents-api:2.15.1") { isTransitive = false }
     // Sterownik SQLite dostarcza serwer Paper w runtime, więc nie pakujemy go do jara
     compileOnly("org.xerial:sqlite-jdbc:3.49.1.0")
 }

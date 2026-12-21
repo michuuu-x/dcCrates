@@ -4,6 +4,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
@@ -14,21 +15,28 @@ import org.joml.Vector3f;
 import pl.dcplugins.crates.config.ConfigManager;
 import pl.dcplugins.crates.config.HologramSettings;
 import pl.dcplugins.crates.config.MessagesManager;
+import pl.dcplugins.crates.integration.PacketEventsHook;
 import pl.dcplugins.crates.integration.PlaceholderApiHook;
 import pl.dcplugins.crates.model.Crate;
 import pl.dcplugins.crates.model.CrateLocation;
-import pl.dcplugins.crates.service.CrateService;
 import pl.dcplugins.crates.util.TextUtil;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
- * Hologramy (encje TextDisplay) nad fizycznymi blokami skrzynek - jedna encja na linię.
- * Wygląd pochodzi w całości z sekcji "hologram" w config.yml ({@link HologramSettings}),
- * a tekst (z placeholderami PlaceholderAPI) odświeża się co {@code update-interval-ticks}.
+ * Hologramy nad blokami skrzynek, jedna linia = jeden TextDisplay. Dwa tryby ({@code hologram.mode}):
+ * <ul>
+ *     <li>{@code entity} - prawdziwe encje TextDisplay, placeholdery PAPI wspólne dla wszystkich,</li>
+ *     <li>{@code packet} - TextDisplay wysyłane pakietami PacketEvents osobno każdemu graczowi w zasięgu
+ *     ({@code visibility-distance}), z jego własnymi placeholderami PAPI.</li>
+ * </ul>
+ * {@code auto} wybiera pakiety, gdy PacketEvents jest na serwerze. Wygląd z sekcji "hologram" w config.yml,
+ * tekst odświeżany co {@code update-interval-ticks}.
  */
 public class HologramManager {
 
@@ -40,17 +48,25 @@ public class HologramManager {
     private final MessagesManager messages;
     private final CrateService crateService;
     private final PlaceholderApiHook placeholderApi;
+    private final PacketEventsHook packets;
 
     private final Map<String, List<HologramLine>> hologramsByLocation = new HashMap<>();
+    private final Map<String, PacketHologram> packetHolograms = new HashMap<>();
     private BukkitTask refreshTask;
 
     public HologramManager(JavaPlugin plugin, ConfigManager configManager, MessagesManager messages,
-                           CrateService crateService, PlaceholderApiHook placeholderApi) {
+                           CrateService crateService, PlaceholderApiHook placeholderApi, PacketEventsHook packets) {
         this.plugin = plugin;
         this.configManager = configManager;
         this.messages = messages;
         this.crateService = crateService;
         this.placeholderApi = placeholderApi;
+        this.packets = packets;
+    }
+
+    /** Czy hologramy są wysyłane pakietami (packet / auto z PacketEvents; bez PacketEvents zawsze encje). */
+    public boolean usesPackets() {
+        return !"entity".equals(configManager.getHologramMode()) && packets.available();
     }
 
     public void spawnAll() {
@@ -78,12 +94,25 @@ public class HologramManager {
         }
 
         Location anchor = anchor(base, offsetFor(crate), settings);
+        List<Location> positions = new ArrayList<>();
+        for (int index = 0; index < textLines.size(); index++) {
+            double lift = (textLines.size() - 1 - index) * settings.lineSpacing();
+            positions.add(anchor.clone().add(0, lift, 0));
+        }
+
+        if (usesPackets()) {
+            List<Integer> ids = new ArrayList<>();
+            positions.forEach(position -> ids.add(packets.nextEntityId()));
+            PacketHologram hologram = new PacketHologram(anchor, List.copyOf(textLines), positions, ids, new HashMap<>());
+            packetHolograms.put(crateLocation.key(), hologram);
+            updateViewers(hologram, settings);
+            return;
+        }
+
         List<HologramLine> lines = new ArrayList<>();
         for (int index = 0; index < textLines.size(); index++) {
             String raw = textLines.get(index);
-            double lift = (textLines.size() - 1 - index) * settings.lineSpacing();
-            Location loc = anchor.clone().add(0, lift, 0);
-            TextDisplay display = base.getWorld().spawn(loc, TextDisplay.class, d -> {
+            TextDisplay display = base.getWorld().spawn(positions.get(index), TextDisplay.class, d -> {
                 applySettings(d, settings);
                 d.text(TextUtil.parse(placeholderApi.apply(null, raw)));
                 d.setPersistent(true);
@@ -131,13 +160,17 @@ public class HologramManager {
     }
 
     /**
-     * Usuwa hologram danej lokalizacji: encje z mapy oraz "osierocone" TextDisplay wokół bloku
-     * (gdyby mapa rozjechała się ze światem, np. po natywnym /reload lub crashu).
+     * Usuwa hologram danej lokalizacji: encje z mapy, pakiety u graczy oraz "osierocone" TextDisplay wokół
+     * bloku (gdyby mapa rozjechała się ze światem, np. po natywnym /reload lub crashu).
      */
     public void remove(CrateLocation crateLocation) {
         List<HologramLine> existing = hologramsByLocation.remove(crateLocation.key());
         if (existing != null) {
             existing.forEach(line -> removeEntity(line.display()));
+        }
+        PacketHologram packetHologram = packetHolograms.remove(crateLocation.key());
+        if (packetHologram != null) {
+            hideFromAll(packetHologram);
         }
 
         Location base = crateService.toBukkitLocation(crateLocation);
@@ -158,6 +191,8 @@ public class HologramManager {
             lines.forEach(line -> removeEntity(line.display()));
         }
         hologramsByLocation.clear();
+        packetHolograms.values().forEach(this::hideFromAll);
+        packetHolograms.clear();
     }
 
     private static void removeEntity(TextDisplay display) {
@@ -166,14 +201,14 @@ public class HologramManager {
         }
     }
 
-    /** Co update-interval-ticks odświeża tekst linii (placeholdery PlaceholderAPI). */
+    /** Co update-interval-ticks odświeża tekst linii (placeholdery PAPI) i graczy w zasięgu hologramów pakietowych. */
     public void startAutoRefresh() {
         stopAutoRefresh();
         int interval = configManager.getHologramSettings().updateIntervalTicks();
-        refreshTask = Bukkit.getScheduler().runTaskTimer(plugin, this::refreshTexts, interval, interval);
+        refreshTask = Bukkit.getScheduler().runTaskTimer(plugin, this::refresh, interval, interval);
     }
 
-    private void refreshTexts() {
+    private void refresh() {
         for (List<HologramLine> lines : hologramsByLocation.values()) {
             for (HologramLine line : lines) {
                 if (line.display().isValid() && line.raw().indexOf('%') >= 0) {
@@ -181,6 +216,59 @@ public class HologramManager {
                 }
             }
         }
+        if (!packetHolograms.isEmpty()) {
+            HologramSettings settings = configManager.getHologramSettings();
+            packetHolograms.values().forEach(hologram -> updateViewers(hologram, settings));
+        }
+    }
+
+    /**
+     * Pokazuje hologram pakietowy graczom, którzy weszli w zasięg (także po ponownym wejściu na serwer),
+     * chowa go tym, którzy z niego wyszli, a reszcie odświeża tekst z ich placeholderami.
+     */
+    private void updateViewers(PacketHologram hologram, HologramSettings settings) {
+        double maxDistance = settings.visibilityDistance() * settings.visibilityDistance();
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            boolean inRange = player.getWorld().equals(hologram.anchor().getWorld())
+                    && player.getLocation().distanceSquared(hologram.anchor()) <= maxDistance;
+            Player shown = hologram.viewers().get(player.getUniqueId());
+            if (!inRange) {
+                if (shown != null) {
+                    hologram.viewers().remove(player.getUniqueId());
+                    packets.destroy(player, hologram.ids());
+                }
+                continue;
+            }
+            if (shown != player) {
+                hologram.viewers().put(player.getUniqueId(), player);
+                for (int i = 0; i < hologram.ids().size(); i++) {
+                    packets.spawnText(player, hologram.ids().get(i), hologram.positions().get(i),
+                            text(player, hologram.lines().get(i)), settings);
+                }
+            } else {
+                for (int i = 0; i < hologram.ids().size(); i++) {
+                    if (hologram.lines().get(i).indexOf('%') >= 0) {
+                        packets.updateText(player, hologram.ids().get(i), text(player, hologram.lines().get(i)), settings);
+                    }
+                }
+            }
+        }
+        // Gracze, którzy wyszli z serwera - po ponownym wejściu dostaną hologram od nowa
+        Iterator<Map.Entry<UUID, Player>> iterator = hologram.viewers().entrySet().iterator();
+        while (iterator.hasNext()) {
+            if (!iterator.next().getValue().isOnline()) iterator.remove();
+        }
+    }
+
+    private void hideFromAll(PacketHologram hologram) {
+        for (Player viewer : hologram.viewers().values()) {
+            if (viewer.isOnline()) packets.destroy(viewer, hologram.ids());
+        }
+        hologram.viewers().clear();
+    }
+
+    private net.kyori.adventure.text.Component text(Player player, String raw) {
+        return TextUtil.parse(placeholderApi.apply(player, raw));
     }
 
     public void stopAutoRefresh() {
@@ -191,5 +279,10 @@ public class HologramManager {
     }
 
     private record HologramLine(TextDisplay display, String raw) {
+    }
+
+    /** Hologram wysyłany pakietami: linie, ich pozycje i ID encji oraz gracze, którzy go teraz widzą. */
+    private record PacketHologram(Location anchor, List<String> lines, List<Location> positions, List<Integer> ids,
+                                  Map<UUID, Player> viewers) {
     }
 }
