@@ -68,7 +68,8 @@ masowym otwieraniem, hologramami (TextDisplay) oraz w pełni graficznym edytorem
       przewijające się itemy w `roulette-slots`, zatrzymują się na `final-slot`; dalej `title`,
       `size`, `filler-material`, `marker-material` i `marker-slots` (znaczniki slotu wygranej).
       Kliknięcia w tym menu nic nie robią, więc w trakcie animacji nie da się otworzyć skrzynki
-      drugi raz. Migracja `config.yml` do wersji 5 przenosi stare `animation.roulette-slots`
+      drugi raz. Przy `lock-while-rolling: true` (domyślnie; to samo w `menus/mass-open-animation.yml`)
+      menu nie da się zamknąć, dopóki ruletka się kręci - Escape / E otwiera je z powrotem. Migracja `config.yml` do wersji 5 przenosi stare `animation.roulette-slots`
       i `animation.final-slot` do tego menu,
     - `WORLD` - fizyczna ruletka z encji `ItemDisplay` unoszących się nad blokiem skrzynki:
       taśma przedmiotów płynnie przesuwa się w bok i łagodnie zwalnia (ease-out), przedmioty
@@ -288,6 +289,8 @@ automatycznie z domyślnego pliku (razem z komentarzami), istniejące wartości 
   `rarity-opacity-top` / `rarity-opacity-bottom` (półprzezroczyste tło rzadkości w slocie:
   krycie w % u góry i u dołu, domyślnie 20 i 70 - gradient zapisany w paczce),
   `frames-per-row` (najwięcej ramek w rzędzie okna wygranej przy masowym otwieraniu, domyślnie 5),
+  `frame-count-scale` (wielkość liczby sztuk w prawym dolnym rogu ramki wygranej względem zwykłego
+  tekstu, 1.0-2.0, domyślnie 1.5; zapisana w paczce),
   kolory (`colors.*`: pasek, tło slotu bez rzadkości, wskaźnik, końcówki, liczba sztuk;
   `#FFFFFF` = oryginalne kolory tekstur), przycisk `skip-button`, napisy ile kluczy zostało
   (`keys-left-one`/`-few`/`-many`, `no-keys-left`) i przyciski `claim-button`,

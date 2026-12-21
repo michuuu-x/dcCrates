@@ -202,7 +202,8 @@ public final class RollCanvas {
             sprite(rowLine, left, RollTextures.FRAME, NamedTextColor.WHITE);
             sprite(rowLine, left + px(RollLayout.FRAME_INSIDE), RollTextures.RARITY_BIG, cell.background());
             icon(rowLine, left + px(RollLayout.BIG_ICON_INSET), cell, true);
-            count(rowLine, left + px(RollLayout.FRAME - RollLayout.BIG_COUNT_RIGHT_INSET), cell.count(), true, colors.count());
+            // +1: po ostatniej cyfrze kursor ma 1 px odstępu, widoczna prawa krawędź cyfr = BIG_COUNT_RIGHT
+            count(rowLine, left + px(RollLayout.BIG_COUNT_RIGHT) + 1, cell.count(), true, colors.count());
         }
         return places;
     }
@@ -213,7 +214,7 @@ public final class RollCanvas {
     public void centeredText(int line, int centerX, Component text, String plain, boolean bold) {
         ensure(line + 1);
         int textWidth = textWidth(plain, bold);
-        add(line, centerX - textWidth / 2, text.font(DEFAULT_FONT), textWidth);
+        add(line, centerX - textWidth / 2, text.font(textFont()), textWidth);
     }
 
     /**
@@ -222,8 +223,16 @@ public final class RollCanvas {
      */
     public void centeredText(int line, int centerX, Component text, int textWidth, int scale) {
         ensure(line + (scale <= 1 ? 1 : NameFont.lines(scale)));
-        Key font = scale <= 1 ? DEFAULT_FONT : atlases.icons().nameFont();
+        Key font = scale <= 1 ? textFont() : atlases.icons().nameFont();
         add(line, centerX - textWidth / 2, text.font(font), textWidth);
+    }
+
+    /**
+     * Czcionka tekstu zwykłej wielkości: własna czcionka paczki ze znakami z kopii ascii.png, więc tekst ma
+     * dokładnie policzoną szerokość nawet przy czcionce Minecrafta podmienionej przez paczkę serwera.
+     */
+    private Key textFont() {
+        return atlases.icons().ascii() != null ? atlases.icons().textFont() : DEFAULT_FONT;
     }
 
     /** Szerokość tekstu zwykłą czcionką Minecrafta (przybliżona dla znaków spoza ASCII). */
@@ -287,11 +296,14 @@ public final class RollCanvas {
         add(line, x, component, icons.advance(glyph, big));
     }
 
-    /** Liczba sztuk wyrównana do prawej krawędzi {@code right}; {@code null} = bez liczby. */
+    /**
+     * Liczba sztuk wyrównana do prawej krawędzi {@code right} (koniec przesunięcia kursora: widoczne cyfry kończą
+     * się 1 px wcześniej); {@code null} = bez liczby.
+     */
     private void count(int line, int right, @Nullable String text, boolean big, TextColor color) {
         IconAtlas icons = atlases.icons();
         if (text == null || text.isEmpty() || icons.ascii() == null) return;
-        int textWidth = icons.textWidth(text, icons.countScale(big), false);
+        int textWidth = icons.countWidth(text, big);
         Component component = Component.text(text)
                 .font(big ? icons.bigCountFont() : icons.countFont())
                 .color(color);

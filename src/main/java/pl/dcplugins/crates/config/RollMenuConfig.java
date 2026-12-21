@@ -119,6 +119,11 @@ public class RollMenuConfig {
         return Math.clamp(config.getInt("reward-name-scale", 2), MIN_SCALE, MAX_SCALE);
     }
 
+    /** Powiększenie liczby sztuk w ramce wygranej względem zwykłego tekstu (1-2, np. 1.5). */
+    public double frameCountScale() {
+        return Math.clamp(config.getDouble("frame-count-scale", 1.5), 1.0, 2.0);
+    }
+
     /** Czy przy masowym otwieraniu nad każdym rzędem paska jest nazwa nagrody pod wskaźnikiem. */
     public boolean massRewardNames() {
         return config.getBoolean("mass-reward-names", true);

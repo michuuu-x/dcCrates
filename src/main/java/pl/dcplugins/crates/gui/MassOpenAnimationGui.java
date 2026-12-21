@@ -52,6 +52,7 @@ public class MassOpenAnimationGui extends AbstractCrateGui {
         create(TextUtil.parse(section.getString("title", "<white>Otwieranie x<amount>: <crate_name>"), placeholders), size);
 
         this.targetColumn = section.getInt("target-column", 4);
+        if (section.getBoolean("lock-while-rolling", true)) lockClose(plugin);
         Material markerMaterial = Material.matchMaterial(section.getString("marker-material", "LIME_STAINED_GLASS_PANE"));
 
         int markerRow = amount;
@@ -87,6 +88,7 @@ public class MassOpenAnimationGui extends AbstractCrateGui {
                     }
                     player.playSound(player.getLocation(), finishSound,
                             (float) configManager.getSoundFinishVolume(), (float) configManager.getSoundFinishPitch());
+                    unlockClose();
                     onFinish.accept(player, finalRewards);
                     return;
                 }

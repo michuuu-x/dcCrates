@@ -3,9 +3,12 @@ package pl.dcplugins.crates.gui;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.java.JavaPlugin;
 import pl.dcplugins.crates.config.GuiConfig;
 import pl.dcplugins.crates.util.ItemBuilder;
 
@@ -17,6 +20,8 @@ public abstract class AbstractCrateGui implements CrateGui, InventoryHolder {
 
     protected Inventory inventory;
     private int mainMenuSlot = NO_SLOT;
+    /** Plugin do ponownego otwarcia menu, gdy zamykanie jest zablokowane; {@code null} = bez blokady. */
+    private JavaPlugin closeLockPlugin;
 
     protected Inventory create(Component title, int size) {
         this.inventory = org.bukkit.Bukkit.createInventory(this, size, title);
@@ -52,6 +57,31 @@ public abstract class AbstractCrateGui implements CrateGui, InventoryHolder {
     /** Czy {@code slot} to przycisk powrotu do menu głównego edytora. */
     public boolean isMainMenuSlot(int slot) {
         return mainMenuSlot != NO_SLOT && slot == mainMenuSlot;
+    }
+
+    /**
+     * Blokuje zamykanie menu przez gracza (Escape / E): menu otwiera się z powrotem tick później.
+     * Zamknięcia z innych powodów (wyjście z serwera, śmierć, inne menu) nie są blokowane.
+     */
+    protected void lockClose(JavaPlugin plugin) {
+        this.closeLockPlugin = plugin;
+    }
+
+    /** Zdejmuje blokadę z {@link #lockClose} - od teraz gracz może zamknąć menu. */
+    public void unlockClose() {
+        this.closeLockPlugin = null;
+    }
+
+    @Override
+    public void onClose(Player player, InventoryCloseEvent.Reason reason) {
+        JavaPlugin plugin = closeLockPlugin;
+        if (plugin == null || reason != InventoryCloseEvent.Reason.PLAYER) {
+            onClose(player);
+            return;
+        }
+        plugin.getServer().getScheduler().runTask(plugin, () -> {
+            if (closeLockPlugin != null && player.isOnline()) player.openInventory(inventory);
+        });
     }
 
     @Override

@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -36,13 +37,20 @@ public final class NameFont {
         return Math.max(1, (DEFAULT_HEIGHT * scale + DialogAtlas.LINE - 1) / DialogAtlas.LINE);
     }
 
-    /** Definicja czcionki: dostawcy bitmap i odstępów vanilla, wysokość i odstępy × {@code scale}. */
-    public static JsonObject json(ClassLoader loader, int scale) throws IOException {
+    /**
+     * Definicja czcionki: dostawcy bitmap i odstępów vanilla, wysokość i odstępy × {@code scale}.
+     *
+     * @param ascii dostawca znaków ASCII z kopii ascii.png w paczce pluginu, stawiany przed vanilla (wygrywa
+     *              z nimi), żeby szerokość nazwy nie zależała od czcionki podmienionej przez paczkę serwera;
+     *              {@code null} = same znaki vanilla
+     */
+    public static JsonObject json(ClassLoader loader, int scale, @Nullable JsonObject ascii) throws IOException {
         JsonArray providers = new JsonArray();
         for (JsonElement element : providers(loader, SPACE_FONT)) {
             JsonObject provider = element.getAsJsonObject();
             if ("space".equals(provider.get("type").getAsString())) providers.add(scaledSpace(provider, scale));
         }
+        if (ascii != null) providers.add(ascii);
         for (JsonElement element : providers(loader, DEFAULT_FONT)) {
             JsonObject provider = element.getAsJsonObject();
             if ("bitmap".equals(provider.get("type").getAsString())) providers.add(scaledBitmap(provider, scale));

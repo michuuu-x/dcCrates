@@ -7,6 +7,18 @@ Wszystkie znaczące zmiany w tym projekcie będą dokumentowane w tym pliku.
 Ukończone zadania od ostatniej wersji: 0/3
 
 ### build
+- **Wersja `0.1.0-b23`** (3 ukończone zadania od `0.1.0-b22`). Jar: `build/libs/dcCrates-0.1.0-b23.jar`.
+
+### fix (liczba sztuk w ramce wygranej)
+- Liczba sztuk w ramce wygranej ROLL była 2× większa od zwykłego tekstu i dotykała krawędzi wnętrza ramki. Teraz jest mniejsza (domyślnie 1,5×) i stoi dokładnie w prawym dolnym rogu wnętrza ramki, z 2 px odstępu od krawędzi z prawej i od dołu. Wielkość ustawia nowy klucz `frame-count-scale` w `menus/roll.yml` (1.0-2.0, zapisany w paczce: po zmianie nowa paczka dla graczy).
+
+### fix (nazwy nagród pod ramkami przy podmienionej czcionce)
+- Nazwy pod ramkami wygranej ROLL rozjeżdżały się (pierwsze w prawo, ostatnie w lewo), gdy paczka zasobów serwera podmienia czcionkę Minecrafta na węższą: plugin liczył szerokość nazw według czcionki vanilla. Nazwy w rysunku okna (pod ramkami, nad rzędami paska i powiększona nazwa nad paskiem) używają teraz własnej czcionki paczki pluginu ze znakami ASCII z kopii `ascii.png` (nowa czcionka `reward_text`), więc szerokość zawsze się zgadza. Znaki spoza ASCII (polskie litery) dalej z czcionki klienta.
+
+### feat (blokada zamykania menu ruletki GUI)
+- W trybie animacji `GUI` (pojedyncze i masowe otwieranie) menu ruletki nie da się zamknąć (Escape / E), dopóki się kręci - otwiera się z powrotem. Po zatrzymaniu ruletki można je zamknąć normalnie. Wyjście z serwera, śmierć czy otwarcie innego menu przez serwer nie są blokowane. Nowy klucz `lock-while-rolling` (domyślnie `true`) w `menus/opening.yml` i `menus/mass-open-animation.yml`, dopisywany sam do istniejących plików.
+
+### build
 - **Wersja `0.1.0-b22`** (3 ukończone zadania od `0.1.0-b21`). Jar: `build/libs/dcCrates-0.1.0-b22.jar`.
 
 ### fix (ikona skrzyni z modelem Nexo w menu)

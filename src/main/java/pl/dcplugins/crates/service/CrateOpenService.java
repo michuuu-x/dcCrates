@@ -231,7 +231,10 @@ public class CrateOpenService {
                 finalReward, duration, interval, tick, finish,
                 (float) configManager.getSoundTickVolume(), (float) configManager.getSoundTickPitch(),
                 (float) configManager.getSoundFinishVolume(), (float) configManager.getSoundFinishPitch(),
-                reward -> giveReward(player, crate, reward)
+                reward -> {
+                    menu.unlockClose();
+                    giveReward(player, crate, reward);
+                }
         );
         animation.start();
     }

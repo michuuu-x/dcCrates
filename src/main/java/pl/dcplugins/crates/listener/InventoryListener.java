@@ -53,7 +53,7 @@ public class InventoryListener implements Listener {
             return;
         }
         if (event.getPlayer() instanceof Player player) {
-            gui.onClose(player);
+            gui.onClose(player, event.getReason());
         }
     }
 }

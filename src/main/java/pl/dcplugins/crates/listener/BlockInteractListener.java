@@ -177,7 +177,7 @@ public class BlockInteractListener implements Listener {
                     rollService.openSingle(player, crate);
                 } else {
                     crateOpenService.openWithAnimation(player, crate, block.getLocation(),
-                            () -> new CrateOpeningGui(guiConfig, crate));
+                            () -> new CrateOpeningGui(plugin, guiConfig, crate));
                 }
             }
             case INSTANT -> {

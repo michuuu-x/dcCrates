@@ -9,3 +9,4 @@ marker-material: LIME_STAINED_GLASS_PANE # Znacznik wskazujący slot wygranej
 marker-slots: [4, 22] # Sloty znaczników ([] = bez znaczników)
 roulette-slots: [10, 11, 12, 13, 14, 15, 16] # Sloty, po których "leci" ruletka
 final-slot: 13 # Slot, na którym zatrzymuje się wylosowana nagroda
+lock-while-rolling: true # Menu nie da się zamknąć, dopóki ruletka się kręci

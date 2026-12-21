@@ -5,6 +5,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.java.JavaPlugin;
 import pl.dcplugins.crates.config.GuiConfig;
 import pl.dcplugins.crates.model.Crate;
 import pl.dcplugins.crates.util.ItemBuilder;
@@ -16,7 +17,8 @@ import java.util.Map;
 /**
  * Osobne menu animacji otwierania w trybie GUI (menus/opening.yml). Ruletka kręci się w nim zamiast
  * w podglądzie skrzynki, więc w trakcie animacji nie ma przycisków, którymi dałoby się otworzyć
- * skrzynkę drugi raz. Wszystkie kliknięcia są blokowane.
+ * skrzynkę drugi raz. Wszystkie kliknięcia są blokowane, a przy {@code lock-while-rolling}
+ * menu nie da się zamknąć, dopóki ruletka się kręci.
  */
 public class CrateOpeningGui extends AbstractCrateGui {
 
@@ -26,9 +28,11 @@ public class CrateOpeningGui extends AbstractCrateGui {
     private final List<Integer> rouletteSlots;
     private final int finalSlot;
 
-    public CrateOpeningGui(GuiConfig guiConfig, Crate crate) {
+    public CrateOpeningGui(JavaPlugin plugin, GuiConfig guiConfig, Crate crate) {
         ConfigurationSection section = guiConfig.raw().getConfigurationSection("opening");
         if (section == null) section = new org.bukkit.configuration.MemoryConfiguration();
+        // Blokada zdejmowana po zatrzymaniu ruletki (CrateOpenService)
+        if (section.getBoolean("lock-while-rolling", true)) lockClose(plugin);
 
         int size = Math.clamp(section.getInt("size", 27) / ROW * ROW, ROW, MAX_SIZE);
         create(TextUtil.parse(section.getString("title", ""), Map.of("crate_name", crate.getDisplayName())), size);

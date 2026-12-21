@@ -5,3 +5,4 @@ version: 4
 title: "<black><bold>OTWIERANIE <amount>x <crate_name>" # Tytuł (<amount>, <crate_name>)
 target-column: 4 # Kolumna (0-8), na której zatrzymuje się animacja w każdym rzędzie
 marker-material: LIME_STAINED_GLASS_PANE # Znacznik kolumny docelowej pod ostatnim rzędem
+lock-while-rolling: true # Menu nie da się zamknąć, dopóki animacja trwa

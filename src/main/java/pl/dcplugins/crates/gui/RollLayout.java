@@ -64,9 +64,13 @@ final class RollLayout {
     static final int FRAME_INSIDE = MARKER_HOLE * FRAME_SCALE;
     static final int BIG_ICON = 40;
     static final int BIG_ICON_INSET = (FRAME - BIG_ICON) / 2;
-    /** Duże cyfry (2× większe) w prawym dolnym rogu ikony. */
-    static final int BIG_COUNT_OFFSET = BIG_ICON_INSET + BIG_ICON - 16;
-    static final int BIG_COUNT_RIGHT_INSET = BIG_ICON_INSET - 4;
+    /**
+     * Duże cyfry ({@code frame-count-scale}) w prawym dolnym rogu wnętrza ramki, {@link #BIG_COUNT_MARGIN} px od
+     * jego krawędzi: prawa krawędź cyfr i dolna krawędź cyfr (bez pustego wiersza pod nimi w ascii.png).
+     */
+    static final int BIG_COUNT_MARGIN = 2;
+    static final int BIG_COUNT_RIGHT = FRAME - FRAME_INSIDE - BIG_COUNT_MARGIN;
+    static final int BIG_COUNT_BOTTOM = FRAME - FRAME_INSIDE - BIG_COUNT_MARGIN;
     /** Szerokość miejsca na jedną ramkę (z nazwą pod nią) i jej lewy margines. */
     static final int FRAME_PITCH = 82;
     static final int FRAME_MARGIN = (FRAME_PITCH - FRAME) / 2;

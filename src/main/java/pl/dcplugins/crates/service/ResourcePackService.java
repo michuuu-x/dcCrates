@@ -74,7 +74,8 @@ public class ResourcePackService {
     private volatile RollCanvas.Atlases atlases;
 
     private record BuildInput(PackSettings settings, int scale, int opacityTop, int opacityBottom, int blockModelDetail,
-                              Function<Material, String> texture, int nameScale, boolean nexoItems) {
+                              Function<Material, String> texture, int nameScale, boolean nexoItems,
+                              double frameCountScale) {
     }
 
     public ResourcePackService(JavaPlugin plugin, ConfigManager config, IconsConfig iconsConfig, RollMenuConfig rollMenu,
@@ -90,7 +91,7 @@ public class ResourcePackService {
         String namespace = config.getPackSettings().namespace();
         int scale = rollMenu.scale();
         this.atlases = new RollCanvas.Atlases(DialogAtlas.build(namespace, RollCanvas.textureSpecs(loader(), scale, rollMenu.rarityOpacity(true), rollMenu.rarityOpacity(false))),
-                IconAtlas.empty(namespace, scale), scale);
+                IconAtlas.empty(namespace, scale, rollMenu.frameCountScale()), scale);
     }
 
     /** Atlasy okna ROLL odpowiadające ostatnio zbudowanej paczce. */
@@ -157,7 +158,8 @@ public class ResourcePackService {
     /** Ustawienia odczytane na głównym wątku, zanim budowanie przejdzie w tło. */
     private BuildInput input() {
         return new BuildInput(config.getPackSettings(), rollMenu.scale(), rollMenu.rarityOpacity(true), rollMenu.rarityOpacity(false),
-                iconsConfig.blockModelDetail(), iconsConfig::texture, rollMenu.rewardNameScale(), iconsConfig.nexoItems());
+                iconsConfig.blockModelDetail(), iconsConfig::texture, rollMenu.rewardNameScale(), iconsConfig.nexoItems(),
+                rollMenu.frameCountScale());
     }
 
     /** Atlasy w skali z menus/roll.yml (skala jest zapisana w czcionkach paczki). */
@@ -165,7 +167,7 @@ public class ResourcePackService {
         String namespace = input.settings().namespace();
         DialogAtlas dialog = DialogAtlas.build(namespace, RollCanvas.textureSpecs(loader(), input.scale(), input.opacityTop(), input.opacityBottom()));
         IconAtlas icons = IconAtlas.build(namespace, input.texture(), input.blockModelDetail(), loader(), input.scale(),
-                input.nexoItems() ? nexoIcons() : Map.of(), input.nexoItems() ? nexoTextures.assetsFolder() : null);
+                input.frameCountScale(), input.nexoItems() ? nexoIcons() : Map.of(), input.nexoItems() ? nexoTextures.assetsFolder() : null);
         return new RollCanvas.Atlases(dialog, icons, input.scale());
     }
 
@@ -245,10 +247,14 @@ public class ResourcePackService {
             files.put(assets + "font/" + icons.countFont().value() + ".json", json(icons.countFontJson(false)));
             files.put(assets + "font/" + icons.bigCountFont().value() + ".json", json(icons.countFontJson(true)));
             files.put(assets + "textures/" + IconAtlas.ASCII_FILE, png(icons.ascii()));
+            // Nazwy pod ramkami: znaki ASCII z kopii ascii.png, więc wyśrodkowanie zgadza się z każdą czcionką klienta
+            files.put(assets + "font/" + icons.textFont().value() + ".json",
+                    json(NameFont.json(loader(), 1, icons.nameAsciiProvider(1))));
         }
-        // Powiększona czcionka nazwy nagrody nad paskiem (tekstury znaków ma klient)
+        // Powiększona czcionka nazwy nagrody nad paskiem (znaki spoza ASCII z tekstur klienta)
         if (nameScale > 1) {
-            files.put(assets + "font/" + icons.nameFont().value() + ".json", json(NameFont.json(loader(), nameScale)));
+            files.put(assets + "font/" + icons.nameFont().value() + ".json",
+                    json(NameFont.json(loader(), nameScale, icons.nameAsciiProvider(nameScale))));
         }
         return files;
     }

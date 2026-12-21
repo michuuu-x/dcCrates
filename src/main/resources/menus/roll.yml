@@ -32,6 +32,9 @@ result-top-padding: 35 # Okno wygranej (ramka) - jest wyższe, więc odstęp mni
 # Najwięcej ramek w rzędzie okna wygranej przy masowym otwieraniu (1-10); więcej nagród = kolejne rzędy.
 # Okno jest tak szerokie jak rząd ramek - zmniejsz, jeśli przy dużej skali GUI nie mieści się na ekranie
 frames-per-row: 5
+# Wielkość liczby sztuk w ramce wygranej względem zwykłego tekstu (1.0-2.0); stoi w prawym dolnym rogu
+# ramki. Zapisane w paczce: po zmianie nowa paczka dla graczy
+frame-count-scale: 1.5
 # Tło rzadkości we wnętrzu slotu: półprzezroczysty gradient, krycie w % (0-100) u góry i u dołu slotu.
 # Zapisane w paczce: po zmianie nowa paczka dla graczy
 rarity-opacity-top: 20 # Krycie u góry slotu

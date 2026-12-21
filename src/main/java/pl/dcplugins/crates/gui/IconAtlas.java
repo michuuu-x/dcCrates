@@ -49,8 +49,6 @@ public final class IconAtlas {
     private static final String ASCII_RESOURCE = "font/ascii.png";
     private static final int FIRST_CODEPOINT = 0xF0000;
     private static final String LEGACY_PREFIX = "LEGACY_";
-    /** Duże cyfry w ramce są 2× większe od zwykłych. */
-    private static final int BIG_COUNT_SCALE = 2;
     /** Siatka znaków font/ascii.png: 16x16 komórek. */
     private static final int ASCII_GRID = 16;
     private static final int ASCII_FIRST_ROW = 2;
@@ -60,6 +58,8 @@ public final class IconAtlas {
     /** Szerokość znaku spoza font/ascii.png (np. polskie litery) - przybliżenie dla czcionki Minecrafta. */
     private static final int OTHER_ADVANCE = 6;
     private static final int DEFAULT_TEXT_HEIGHT = 8;
+    /** Wiersze komórki ascii.png zajęte przez cyfry (ostatni, 8., jest pusty). */
+    private static final int DIGIT_ROWS = 7;
 
     /** Obraz ikony zapisany od razu jako PNG (setki ikon w pamięci): wysokość i szerokość widocznej części w px. */
     public record Image(byte[] png, int height, int visible) {
@@ -96,16 +96,19 @@ public final class IconAtlas {
 
     private final String namespace;
     private final int scale;
+    /** Powiększenie liczby sztuk w ramce wygranej względem zwykłego tekstu ({@code frame-count-scale}). */
+    private final double frameCountScale;
     private final Map<Material, Glyph> byMaterial;
     private final Map<String, Glyph> byPath;
     private final Map<String, Glyph> byKey;
     private final @Nullable BufferedImage ascii;
     private final int[] asciiWidth;
 
-    private IconAtlas(String namespace, int scale, Map<Material, Glyph> byMaterial, Map<String, Glyph> byPath,
-                      Map<String, Glyph> byKey, @Nullable BufferedImage ascii) {
+    private IconAtlas(String namespace, int scale, double frameCountScale, Map<Material, Glyph> byMaterial,
+                      Map<String, Glyph> byPath, Map<String, Glyph> byKey, @Nullable BufferedImage ascii) {
         this.namespace = namespace;
         this.scale = scale;
+        this.frameCountScale = frameCountScale;
         this.byMaterial = byMaterial;
         this.byPath = byPath;
         this.byKey = byKey;
@@ -114,8 +117,8 @@ public final class IconAtlas {
     }
 
     /** Pusty atlas (przed zbudowaniem paczki): brak ikon. */
-    public static IconAtlas empty(String namespace, int scale) {
-        return new IconAtlas(namespace, scale, Map.of(), Map.of(), Map.of(), null);
+    public static IconAtlas empty(String namespace, int scale, double frameCountScale) {
+        return new IconAtlas(namespace, scale, frameCountScale, Map.of(), Map.of(), Map.of(), null);
     }
 
     /**
@@ -123,10 +126,11 @@ public final class IconAtlas {
      * @param blockModelDetail bloki jako ikony 3D z modeli Minecrafta (jak w ekwipunku): pikseli obrazu na piksel
      *                         GUI; 0 = płaskie tekstury
      * @param scale       powiększenie okna: ikony i cyfry w czcionkach są {@code scale} razy większe
+     * @param frameCountScale powiększenie liczby sztuk w ramce wygranej względem zwykłego tekstu
      * @param modelAssets folder {@code assets} paczki z modelami 3D ikon dodatkowych (np. Nexo) albo {@code null}
      */
     public static IconAtlas build(String namespace, Function<Material, String> texturePath, int blockModelDetail,
-                                  ClassLoader loader, int scale, Map<String, ExtraIcon> extraIcons,
+                                  ClassLoader loader, int scale, double frameCountScale, Map<String, ExtraIcon> extraIcons,
                                   @Nullable Path modelAssets) throws IOException {
         Map<Material, Glyph> byMaterial = new EnumMap<>(Material.class);
         Map<String, Glyph> byPath = new LinkedHashMap<>();
@@ -186,7 +190,7 @@ public final class IconAtlas {
             }
             if (glyph != null) byKey.put(entry.getKey(), glyph);
         }
-        return new IconAtlas(namespace, scale, Collections.unmodifiableMap(byMaterial),
+        return new IconAtlas(namespace, scale, frameCountScale, Collections.unmodifiableMap(byMaterial),
                 Collections.unmodifiableMap(byPath), Collections.unmodifiableMap(byKey),
                 loadImage(loader, ASCII_RESOURCE));
     }
@@ -217,9 +221,21 @@ public final class IconAtlas {
         return (int) (0.5f + image.visible() * (float) height / image.height()) + 1;
     }
 
-    /** Powiększenie cyfr liczby sztuk względem zwykłego tekstu (w ramce 2× większe). */
-    public int countScale(boolean big) {
-        return (big ? BIG_COUNT_SCALE : 1) * scale;
+    /** Wysokość znaków liczby sztuk w px okna: w slocie jak zwykły tekst, w ramce {@code frame-count-scale} razy większa. */
+    public int countHeight(boolean big) {
+        return (int) Math.round(DEFAULT_TEXT_HEIGHT * (big ? frameCountScale : 1.0) * scale);
+    }
+
+    /** Szerokość liczby sztuk w px okna, tak jak liczy ją klient (także przy ułamkowym powiększeniu). */
+    public int countWidth(String text, boolean big) {
+        double textScale = countHeight(big) / (double) DEFAULT_TEXT_HEIGHT;
+        int width = 0;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            int glyph = c < asciiWidth.length && asciiWidth[c] > 0 ? asciiWidth[c] - 1 : OTHER_ADVANCE - 1;
+            width += (int) (0.5 + glyph * textScale) + 1;
+        }
+        return width;
     }
 
     public Key iconFont() {
@@ -297,21 +313,47 @@ public final class IconAtlas {
 
     /** Czcionka cyfr: font/ascii.png z przesunięciem w dół; tylko drukowalne znaki ASCII. */
     public JsonObject countFontJson(boolean big) {
+        int height = countHeight(big);
+        // W ramce dolna krawędź cyfr (7 z 8 wierszy komórki znaku) w rogu wnętrza, niezależnie od wielkości cyfr
+        int offset = big
+                ? RollLayout.BIG_COUNT_BOTTOM * scale - Math.round(height * DIGIT_ROWS / (float) DEFAULT_TEXT_HEIGHT)
+                : RollLayout.COUNT_OFFSET * scale;
+        JsonArray providers = new JsonArray();
+        providers.add(FontJson.bitmap(namespace + ":" + ASCII_FILE, height, DialogAtlas.LINE_TOP_ASCENT - offset,
+                asciiRows(true)));
+        return FontJson.root(providers);
+    }
+
+    /** Czcionka nazw nagród zwykłej wielkości w rysunku okna ROLL ({@link NameFont} w skali 1). */
+    public Key textFont() {
+        return Key.key(namespace, "reward_text");
+    }
+
+    /**
+     * Znaki ASCII nazw nagród z kopii font/ascii.png w paczce pluginu, {@code textScale} razy większe. Szerokości
+     * znaków są wtedy dokładnie takie, jak liczy {@link #textWidth} - także gdy paczka serwera podmienia czcionkę
+     * Minecrafta. Spacja zostaje z dostawcy odstępów czcionki; {@code null} = brak kopii ascii.png.
+     */
+    public @Nullable JsonObject nameAsciiProvider(int textScale) {
+        if (ascii == null) return null;
+        return FontJson.bitmap(namespace + ":" + ASCII_FILE, DEFAULT_TEXT_HEIGHT * textScale,
+                DialogAtlas.LINE_TOP_ASCENT, asciiRows(false));
+    }
+
+    /** Wiersze siatki font/ascii.png: drukowalne znaki ASCII, reszta pusta; {@code withSpace} = ze spacją. */
+    private static String[] asciiRows(boolean withSpace) {
         String[] rows = new String[ASCII_GRID];
         for (int row = 0; row < ASCII_GRID; row++) {
             StringBuilder chars = new StringBuilder();
             for (int column = 0; column < ASCII_GRID; column++) {
                 int c = row * ASCII_GRID + column;
-                boolean printable = row >= ASCII_FIRST_ROW && row <= ASCII_LAST_ROW && c != ASCII_DELETE;
+                boolean printable = row >= ASCII_FIRST_ROW && row <= ASCII_LAST_ROW && c != ASCII_DELETE
+                        && (withSpace || c != ' ');
                 chars.append(printable ? (char) c : '\u0000');
             }
             rows[row] = chars.toString();
         }
-        int height = DEFAULT_TEXT_HEIGHT * countScale(big);
-        int offset = (big ? RollLayout.BIG_COUNT_OFFSET : RollLayout.COUNT_OFFSET) * scale;
-        JsonArray providers = new JsonArray();
-        providers.add(FontJson.bitmap(namespace + ":" + ASCII_FILE, height, DialogAtlas.LINE_TOP_ASCENT - offset, rows));
-        return FontJson.root(providers);
+        return rows;
     }
 
     /** Szerokość widocznej części każdej komórki font/ascii.png + 1 (0 = brak znaku). */
